@@ -245,6 +245,14 @@ function Application() {
         {!online && !(offlineReady || cached) && <span>Sem conexão</span>}
         <span className="app-copyright">
           © {new Date().getFullYear()} LCA Solutions
+          <a
+            className="app-legal"
+            href={`${import.meta.env.BASE_URL}legal/`}
+            target="_blank"
+            rel="noopener"
+          >
+            Termos e Privacidade
+          </a>
         </span>
       </div>
     </div>
