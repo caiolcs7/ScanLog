@@ -160,10 +160,11 @@ async function doProtheus(codigos: string[]) {
       lotes.push(codigos.slice(i, i + 150));
     const partes = await Promise.all(
       lotes.map(async (lote) => {
-        const { data, error } = await db
-          .from('protheus_produtos')
-          .select('codigo,descricao,tipo,saldo_estoque,custo,moeda')
-          .in('codigo', lote);
+        // A tabela não é lida direto (catálogo inteiro); só pela função,
+        // que devolve os códigos pedidos.
+        const { data, error } = await db.rpc('protheus_consulta', {
+          p_codigos: lote,
+        });
         if (error) throw error;
         return data as Produto[];
       }),

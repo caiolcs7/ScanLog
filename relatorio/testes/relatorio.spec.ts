@@ -1,0 +1,69 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// Página montada antes pelo script (npm run test:relatorio).
+const pagina = pathToFileURL(path.resolve('dist-relatorio/pagina.html')).href;
+
+test.beforeEach(async ({ page }) => {
+  // Sem internet para CDNs no teste: o 3D e as fontes podem falhar sem quebrar a página.
+  const erros: string[] = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  await page.goto(pagina, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.tabs button')).toHaveCount(3);
+  (page as unknown as { erros: string[] }).erros = erros;
+});
+
+test.afterEach(async ({ page }) => {
+  expect((page as unknown as { erros: string[] }).erros).toEqual([]);
+});
+
+test('título da aba e rodapé legal', async ({ page }) => {
+  await expect(page).toHaveTitle('Relatório Almoxarifado');
+  await expect(page.locator('body')).toContainText('LCA Solutions');
+});
+
+test('abas abrem sem erro', async ({ page }) => {
+  for (const i of [1, 2, 0]) {
+    await page.locator('.tabs button').nth(i).click();
+    await expect(page.locator('.tabs button').nth(i)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  }
+});
+
+test('pesquisa acha item de galão, de container e produto sem galão', async ({
+  page,
+}) => {
+  await page.locator('.tabs button').nth(1).click();
+  const q = page.locator('#sx-q');
+  await q.fill('parafuso');
+  await expect(page.locator('.sr').first()).toContainText('TESTPAR001');
+  await q.fill('TESTCAB001');
+  await expect(page.locator('.sr').first()).toContainText('TESTCAB001');
+  await q.fill('TESTDIS001');
+  const card = page.locator('.sr').first();
+  await expect(card).toContainText('R16A2C02EP01');
+  await card.click();
+  await expect(page.locator('#fi-b')).toContainText('Onde encontrar');
+  await expect(page.locator('#fi-b')).toContainText('R16A2C02EP01');
+  await page.keyboard.press('Escape');
+  await q.fill('TESTETQ001');
+  await expect(page.locator('.sr').first()).toContainText(
+    'Endereço não informado',
+  );
+});
+
+test('troca de idioma e volta', async ({ page }) => {
+  await page.locator('.flag').nth(2).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+  await page.locator('.flag').nth(0).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+});
+
+test('galão abre a folha com o item', async ({ page }) => {
+  await page.locator('.tabs button').nth(1).click();
+  await page.locator('.gl').first().click();
+  await expect(page.locator('.gs:not([hidden])')).toContainText('TESTPAR001');
+});

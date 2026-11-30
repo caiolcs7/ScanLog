@@ -39,7 +39,10 @@ if (!entrada || !saida) {
   process.exit(1);
 }
 
-function get(caminho) {
+// A tabela não é lida direto (migração 0015): só pela função
+// protheus_consulta, que devolve códigos pedidos (até 500) ou, de 1000 em
+// 1000, os produtos com galão no descritivo ou com saldo.
+function rpc(args) {
   const out = execFileSync(
     'curl',
     [
@@ -52,7 +55,11 @@ function get(caminho) {
       '5',
       '-H',
       `apikey: ${CHAVE}`,
-      `${SUPABASE}/${caminho}`,
+      '-H',
+      'Content-Type: application/json',
+      '-d',
+      JSON.stringify(args),
+      `${SUPABASE}/rpc/protheus_consulta`,
     ],
     {
       maxBuffer: 256 * 1024 * 1024,
@@ -60,32 +67,27 @@ function get(caminho) {
   );
   return JSON.parse(out.toString('utf8'));
 }
-
-// A tabela tem centenas de milhares de códigos; só interessam os que já
-// estão no Relatório e os que têm "ESTOQUE" (galão) no descritivo.
-function paginado(filtro) {
-  const todos = [];
-  for (let de = 0; ; de += 1000) {
-    const parte = get(
-      `protheus_produtos?select=*&${filtro}&order=codigo&offset=${de}&limit=1000`,
-    );
-    todos.push(...parte);
-    if (parte.length < 1000) return todos;
-  }
+function get(caminho) {
+  const out = execFileSync(
+    'curl',
+    ['-sS', '--fail', '-H', `apikey: ${CHAVE}`, `${SUPABASE}/${caminho}`],
+    { maxBuffer: 16 * 1024 * 1024 },
+  );
+  return JSON.parse(out.toString('utf8'));
 }
+
 function produtos(codigos) {
   const porCodigo = new Map();
-  for (const r of paginado('descricao=ilike.*ESTOQUE*'))
-    porCodigo.set(r.codigo, r);
-  const faltam = [...codigos].filter((c) => !porCodigo.has(c));
-  for (let i = 0; i < faltam.length; i += 150) {
-    const lista = faltam
-      .slice(i, i + 150)
-      .map((c) => `"${c.replace(/"/g, '')}"`)
-      .join(',');
-    for (const r of paginado(`codigo=in.(${encodeURIComponent(lista)})`))
-      porCodigo.set(r.codigo, r);
+  for (let depois = ''; ;) {
+    const parte = rpc({ p_modo: 'estoque', p_depois: depois });
+    for (const r of parte) porCodigo.set(r.codigo, r);
+    if (parte.length < 1000) break;
+    depois = parte[parte.length - 1].codigo;
   }
+  const faltam = [...codigos].filter((c) => !porCodigo.has(c));
+  for (let i = 0; i < faltam.length; i += 500)
+    for (const r of rpc({ p_codigos: faltam.slice(i, i + 500) }))
+      porCodigo.set(r.codigo, r);
   return [...porCodigo.values()];
 }
 

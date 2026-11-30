@@ -26,6 +26,7 @@ jobs:
           BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:relatorio
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

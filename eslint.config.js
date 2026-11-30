@@ -12,6 +12,10 @@ export default tseslint.config(
       'artifacts/**',
       'playwright-report/**',
       'test-results/**',
+      'dist-relatorio/**',
+      // Código do Relatório (Artifact): JS de navegador escrito à mão, sem módulos.
+      'relatorio/src/**',
+      'public/relatorio/vendor/**',
     ],
   },
   js.configs.recommended,
