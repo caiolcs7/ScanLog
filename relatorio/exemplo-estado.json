@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "c": { "C01": { "s": "ok", "t": 1764500000000 }, "C02": { "s": "no", "t": 1764500000000 } },
+  "ru": {
+    "R01A1": {
+      "e": "R01A1", "r": "01", "a": "A1", "t": 1764500000000,
+      "k": { "G": { "n": 6 } },
+      "g": {
+        "G1": { "v": false, "i": [{ "c": "TESTPAR001", "d": "PARAFUSO SEXTAVADO INOX M6 X 20MM PESO: 0,005 KG *ESTOQUE R01G01", "p": 5, "t": "MP" }] },
+        "G2": { "v": false, "i": [{ "c": "TESTPOR001", "d": "PORCA SEXTAVADA INOX M6 *ESTOQUE R01G02", "p": null, "t": "MP" }] },
+        "G3": { "v": true, "i": [] }
+      }
+    },
+    "R02A2": {
+      "e": "R02A2", "r": "02", "a": "A2", "t": 1764500000000,
+      "k": { "G": { "n": 4 } },
+      "g": { "G1": { "v": false, "i": [{ "c": "TESTARR001", "d": "ARRUELA LISA INOX M6 *ESTOQUE R02G01S", "p": 1, "t": "MP" }] } }
+    }
+  },
+  "ad": {
+    "TESTPAR001": ["R01A1C01EP01"],
+    "TESTDIS001": ["R16A2C02EP01"]
+  },
+  "inf": {
+    "TESTPAR001": [120, "UN", 0, 0, "ACME", ["ACME"], ["BRL"], [0.35, "BRL"]],
+    "TESTDIS001": [4, "UN", 0, 0, "", [], [], [89.9, "BRL"]]
+  },
+  "infT": "30/11/2026, 07:00",
+  "tr": {},
+  "ct": { "TESTCAB001": ["CABO FLEXIVEL 2,5MM PRETO", ["EXTA2C300P00"], 0] },
+  "ctT": "30/11/2026, 07:00",
+  "px": {
+    "TESTDIS001": ["DISJUNTOR TRIPOLAR 63A CURVA C", 0],
+    "TESTETQ001": ["ETIQUETA ADESIVA VERMELHA 80X30MM", 0]
+  }
+}

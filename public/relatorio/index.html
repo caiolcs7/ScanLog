@@ -48,6 +48,17 @@
             '.then(function(r){return r.ok?r.json():[]}).then(function(r){if(r[0]&&r[0].atualizado>L){novo=true;vai()}}).catch(function(){})}' +
             'setInterval(tick,30000);document.addEventListener("visibilitychange",tick)})();<\/script>';
         }
+        /* Google Fonts, jsDelivr e cdnjs falham na China: fontes e bibliotecas vêm deste mesmo site.
+           O chinês usa a fonte do próprio aparelho (Microsoft YaHei, PingFang...). */
+        function local(html) {
+          var base = new URL('./', location.href).href;
+          return html
+            .replace(/<link[^>]+href="https:\/\/fonts\.googleapis\.com\/[^"]*"[^>]*>/g, '<link rel="stylesheet" href="' + base + 'fontes/fontes.css">')
+            .replace(/https:\/\/fonts\.googleapis\.com\/css2\?[^'"]*/g, base + 'fontes/fontes.css')
+            .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\/three\.module\.min\.js/g, base + 'vendor/three.module.min.js')
+            .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/exceljs@[\d.]+\/dist\/exceljs\.min\.js/g, base + 'vendor/exceljs.min.js')
+            .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/xlsx\/[\d.]+\/xlsx\.full\.min\.js/g, base + 'vendor/xlsx.full.min.js');
+        }
         get('?select=chave,valor,atualizado')
           .then(function (rows) {
             var st = { ru: {} }, html = null, last = '';
@@ -62,6 +73,7 @@
             var j = html.indexOf('<\/script>', i);
             var json = JSON.stringify(st).replace(/</g, '\\u003c');
             html = html.slice(0, i + S.length) + json + html.slice(j);
+            html = local(html);
             var e = html.lastIndexOf('</body>');
             html = e < 0 ? html + watcher(last) : html.slice(0, e) + watcher(last) + html.slice(e);
             document.open();
