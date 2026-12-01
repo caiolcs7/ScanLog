@@ -1078,7 +1078,7 @@ function keyframes(nome) {
 
 return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
 (function(){
-  var TITLE='Relatório Almoxarifado';
+  var TITLE='Stoq · Almoxarifado';
   var FONTS='https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=Geist:wght@400..700&family=Merriweather:wght@700;900&family=Geist+Mono:wght@500..600&family=Noto+Sans+SC:wght@400;500;700&display=swap';
   var LS='patio-containers-v1';
   /* Idiomas: português (base), inglês e chinês simplificado. Os textos da tela passam por tl()/TL();
@@ -1453,9 +1453,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var ICT='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.8" y="5" width="16.4" height="10.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.4 7.7v5.2M8.4 7.7v5.2M11.4 7.7v5.2M14.4 7.7v5.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var IRU='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.6 2.5v15M17.4 2.5v15M2.6 9.4h14.8M2.6 16.6h14.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="4.6" y="4.6" width="4.2" height="4" rx=".8" fill="currentColor"/><circle cx="12.4" cy="6.7" r="1.9" fill="currentColor"/><rect x="9.6" y="11.8" width="5.6" height="4" rx=".8" fill="currentColor"/></svg>';
   var XI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  app.appendChild(h('<header class="top"><div class="top-bar"><div class="brand" role="img" aria-label="ScanLog">'
-    +'<svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" transform="translate(14.64 14.64) scale(0.71) rotate(45 50 50)"><rect x="3" y="3" width="58" height="28" rx="7"/><rect x="67" y="3" width="30" height="58" rx="7"/><rect x="39" y="69" width="58" height="28" rx="7"/><rect x="3" y="39" width="30" height="58" rx="7"/><rect x="43" y="43" width="14" height="14" rx="3"/></g></svg>'
-    +'<svg class="brand-word" viewBox="0 0 521 101" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M49.67 20.48 A22 22 0 1 0 29 50 A22 22 0 1 1 8.33 79.52"/><path d="M126.55 45.6 A29 29 0 1 0 126.55 84.4"/><path d="M212 65 A29 29 0 1 0 154 65 A29 29 0 1 0 212 65 M212 36 V94"/><path d="M239 94 V36 M239 61 A25 25 0 0 1 289 61 V94"/><path d="M318 6 V94 H356"/><path d="M514 65 A29 29 0 1 0 456 65 A29 29 0 1 0 514 65 M514 36 V104 A29 26 0 0 1 459 116"/><path d="M403 34 L434 65 L403 96 L372 65 Z" stroke="var(--accent)"/></g><rect x="397.5" y="59.5" width="11" height="11" rx="2" fill="var(--accent)" transform="rotate(45 403 65)"/></svg>'
+  app.appendChild(h('<header class="top"><div class="top-bar"><div class="brand" role="img" aria-label="Stoq Almoxarifado">'
+    +'<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="3" y="13" width="42" height="3"/><rect x="3" y="28" width="42" height="3"/><rect x="3" y="43" width="42" height="3"/><rect x="5" y="4" width="11" height="9" rx="1.5"/><rect x="18.5" y="4" width="11" height="9" rx="1.5"/><rect x="32" y="4" width="11" height="9" rx="1.5"/><rect x="5" y="19" width="11" height="9" rx="1.5"/><rect x="32" y="19" width="11" height="9" rx="1.5"/><rect x="5" y="34" width="11" height="9" rx="1.5"/><rect x="18.5" y="34" width="11" height="9" rx="1.5"/></g><rect x="18.5" y="19" width="11" height="9" rx="1.5" fill="var(--accent)"/></svg>'
+    +'<span class="brand-word"><b>Stoq</b><small>Almoxarifado</small></span>'
     +'</div><div class="lang" id="lang" role="group" aria-label="Idioma / Language / 语言">'+LANGS.map(flagBtn).join('')+'</div><span class="save" id="save" data-k="loading"><i></i><span>'+tl('Carregando…')+'</span></span></div>'
     +'<h1 class="ttl"><span class="ttl-a">Relatório dos</span><span class="ttl-b"><span class="ttl-w">Containers</span></span></h1>'
     +'<p class="meta" id="meta"><span id="upd"></span><span id="esp"></span></p>'
