@@ -1455,7 +1455,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var XI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   app.appendChild(h('<header class="top"><div class="top-bar"><div class="brand" role="img" aria-label="Stoq">'
     +'<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="3" y="13" width="42" height="3"/><rect x="3" y="28" width="42" height="3"/><rect x="3" y="43" width="42" height="3"/><rect x="5" y="4" width="11" height="9" rx="1.5"/><rect x="18.5" y="4" width="11" height="9" rx="1.5"/><rect x="32" y="4" width="11" height="9" rx="1.5"/><rect x="5" y="19" width="11" height="9" rx="1.5"/><rect x="32" y="19" width="11" height="9" rx="1.5"/><rect x="5" y="34" width="11" height="9" rx="1.5"/><rect x="18.5" y="34" width="11" height="9" rx="1.5"/></g><rect x="18.5" y="19" width="11" height="9" rx="1.5" fill="var(--accent)"/></svg>'
-    +'<span class="brand-word"><b>Stoq</b></span>'
+    +'<span class="brand-word"><b>Stoq</b><small>LCA Solutions</small></span>'
     +'</div><div class="lang" id="lang" role="group" aria-label="Idioma / Language / 语言">'+LANGS.map(flagBtn).join('')+'</div><span class="save" id="save" data-k="loading"><i></i><span>'+tl('Carregando…')+'</span></span></div>'
     +'<h1 class="ttl"><span class="ttl-a">Relatório dos</span><span class="ttl-b"><span class="ttl-w">Containers</span></span></h1>'
     +'<p class="meta" id="meta"><span id="upd"></span><span id="esp"></span></p>'
