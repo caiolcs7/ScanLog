@@ -34,8 +34,11 @@ svg{display:block}
 .top{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "ttl" "meta" "stage" "tabs"}
 .top-bar{grid-area:bar;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
 .brand{display:flex;align-items:center;gap:7px;color:var(--ink)}
-.brand-mark{width:28px;height:28px;flex:none;color:var(--brand)}
-.brand-word{height:20px;width:auto;flex:none;overflow:visible}
+.brand{gap:9px}
+.brand-mark{width:28px;height:28px;flex:none;color:var(--ink)}
+.brand-word{display:flex;flex-direction:column;line-height:1}
+.brand-word b{font-size:19px;font-weight:700;letter-spacing:-.025em}
+.brand-word small{margin-top:3px;font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .save{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px 0 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
 .save i{width:7px;height:7px;border-radius:50%;background:var(--line-2);flex:none}
 .save[data-k="ok"] i{background:var(--ok)}

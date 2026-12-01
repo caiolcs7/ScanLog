@@ -19,7 +19,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test('título da aba e rodapé legal', async ({ page }) => {
-  await expect(page).toHaveTitle('Relatório Almoxarifado');
+  await expect(page).toHaveTitle('Stoq · Almoxarifado');
   await expect(page.locator('body')).toContainText('LCA Solutions');
 });
 
