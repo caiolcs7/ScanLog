@@ -9,17 +9,21 @@ export function posicoes(d) {
   const m = /\*?\s*ESTOQUE\b\s*:?([\s\S]*)$/i.exec(lastEstoque(d));
   if (!m) return [];
   // Endereços de container (EXTA1C75P00) não são galão.
-  const txt = m[1].toUpperCase().replace(/EXT\w*/g, ' ');
+  const txt = m[1].toUpperCase().replace(/EXT\w*/g, ' ')
+    // "G59S/G62G": G no fim depois de lista com S é erro de digitação do S.
+    .replace(/(\dS\s*\/\s*G\s*\d+)G(?![A-Z0-9])/g, '$1S');
   const out = [];
-  const re = /R\s*(\d{1,2})|([GCB])\s*(\d{1,4})(S?)|\bA\b|(\d{1,4})(S?)/g;
+  // "R17G30 / 18G14": número colado em G/C/B logo depois de uma barra é a rua.
+  const re =
+    /R\s*(\d{1,2})|([GCB])\s*(\d{1,4}(?:[A-RT-Z](?![A-Z0-9]))?)(S?)|\bA\b|(\d{1,4})(S?)|\/\s*(\d{1,2})(?=[GCB]\s*\d)/g;
   let rua = null,
     letra = null,
     faixa = false,
     ultimo = null,
     x;
   while ((x = re.exec(txt))) {
-    if (x[1]) {
-      rua = +x[1];
+    if (x[1] || x[7]) {
+      rua = +(x[1] || x[7]);
       letra = null;
       continue;
     }
@@ -28,17 +32,19 @@ export function posicoes(d) {
       continue;
     }
     if (rua == null) continue;
-    let n, s;
+    let n, s, sub = '';
     if (x[2]) {
       letra = x[2];
-      n = +x[3];
+      // caio (02/12): "R04G25A" = galão G25A, sempre no 2º andar.
+      sub = /[A-Z]$/.test(x[3]) ? x[3].slice(-1) : '';
+      n = parseInt(x[3], 10);
       s = x[4];
     } else if (letra) {
       n = +x[5];
       s = x[6];
     } else continue;
     if (!n) continue;
-    const andar = s ? 'A2' : 'A1';
+    const andar = s || sub ? 'A2' : 'A1';
     if (
       faixa &&
       ultimo &&
@@ -49,7 +55,8 @@ export function posicoes(d) {
     ) {
       for (let k = ultimo.n + 1; k <= n; k++)
         out.push({ rua, andar: ultimo.andar, letra, n: k });
-    } else out.push({ rua, andar, letra, n });
+    } else if (sub) out.push({ rua, andar, letra, n, sub });
+    else out.push({ rua, andar, letra, n });
     faixa = false;
     ultimo = out[out.length - 1];
   }
@@ -74,7 +81,7 @@ function lastEstoque(d) {
 }
 
 export const chave = (p) =>
-  `R${String(p.rua).padStart(2, '0')}${p.andar}|${p.letra}${p.n}`;
+  `R${String(p.rua).padStart(2, '0')}${p.andar}|${p.letra}${p.n}${p.sub || ''}`;
 
 // Peso em gramas do texto "PESO: 1,149KG" / "PESO 59 G". Sem unidade = kg.
 // Devolve null quando não há peso legível (0, vários diferentes, "PESO: KG",
