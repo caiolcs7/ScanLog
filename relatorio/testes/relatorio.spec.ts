@@ -67,3 +67,13 @@ test('galão abre a folha com o item', async ({ page }) => {
   await page.locator('.gl').first().click();
   await expect(page.locator('.gs:not([hidden])')).toContainText('TESTPAR001');
 });
+
+test('galão com letra aparece depois do número e abre', async ({ page }) => {
+  await page.locator('.tabs button').nth(1).click();
+  const nomes = await page.locator('.gl').allTextContents();
+  const i = nomes.findIndex((t) => t.includes('G02A'));
+  expect(i).toBeGreaterThan(-1);
+  expect(nomes[i - 1]).toContain('G02');
+  await page.locator('.gl', { hasText: 'G02A' }).click();
+  await expect(page.locator('.gs:not([hidden])')).toContainText('TESTVED001');
+});

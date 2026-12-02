@@ -11,11 +11,13 @@ function posicoes(d) {
   const m = /\*?\s*ESTOQUE\b\s*:?([\s\S]*)$/i.exec(lastEstoque(d));
   if (!m) return [];
   // Endereços de container (EXTA1C75P00) não são galão.
-  const txt = m[1].toUpperCase().replace(/EXT\w*/g, ' ');
+  const txt = m[1].toUpperCase().replace(/EXT\w*/g, ' ')
+    // "G59S/G62G": G no fim depois de lista com S é erro de digitação do S.
+    .replace(/(\dS\s*\/\s*G\s*\d+)G(?![A-Z0-9])/g, '$1S');
   const out = [];
   // "R17G30 / 18G14": número colado em G/C/B logo depois de uma barra é a rua.
   const re =
-    /R\s*(\d{1,2})|([GCB])\s*(\d{1,4})(S?)|\bA\b|(\d{1,4})(S?)|\/\s*(\d{1,2})(?=[GCB]\s*\d)/g;
+    /R\s*(\d{1,2})|([GCB])\s*(\d{1,4}(?:[A-RT-Z](?![A-Z0-9]))?)(S?)|\bA\b|(\d{1,4})(S?)|\/\s*(\d{1,2})(?=[GCB]\s*\d)/g;
   let rua = null,
     letra = null,
     faixa = false,
@@ -32,17 +34,19 @@ function posicoes(d) {
       continue;
     }
     if (rua == null) continue;
-    let n, s;
+    let n, s, sub = '';
     if (x[2]) {
       letra = x[2];
-      n = +x[3];
+      // caio (02/12): "R04G25A" = galão G25A, sempre no 2º andar.
+      sub = /[A-Z]$/.test(x[3]) ? x[3].slice(-1) : '';
+      n = parseInt(x[3], 10);
       s = x[4];
     } else if (letra) {
       n = +x[5];
       s = x[6];
     } else continue;
     if (!n) continue;
-    const andar = s ? 'A2' : 'A1';
+    const andar = s || sub ? 'A2' : 'A1';
     if (
       faixa &&
       ultimo &&
@@ -53,7 +57,8 @@ function posicoes(d) {
     ) {
       for (let k = ultimo.n + 1; k <= n; k++)
         out.push({ rua, andar: ultimo.andar, letra, n: k });
-    } else out.push({ rua, andar, letra, n });
+    } else if (sub) out.push({ rua, andar, letra, n, sub });
+    else out.push({ rua, andar, letra, n });
     faixa = false;
     ultimo = out[out.length - 1];
   }
@@ -78,7 +83,7 @@ function lastEstoque(d) {
 }
 
 const chave = (p) =>
-  `R${String(p.rua).padStart(2, '0')}${p.andar}|${p.letra}${p.n}`;
+  `R${String(p.rua).padStart(2, '0')}${p.andar}|${p.letra}${p.n}${p.sub || ''}`;
 
 // Peso em gramas do texto "PESO: 1,149KG" / "PESO 59 G". Sem unidade = kg.
 // Devolve null quando não há peso legível (0, vários diferentes, "PESO: KG",
@@ -183,6 +188,11 @@ const andaresDoEndereco = (codigo, rua) =>
 
 // Posição do texto -> chave da rua no Relatório e chave do galão.
 function resolver(p, codigo) {
+  // caio (02/12): galão com letra (R04G25A) é posição própria no 2º andar.
+  if (p.sub) {
+    const rua = `R${String(p.rua).padStart(2, '0')}A2`;
+    return { rua, g: `${p.letra}${p.n}${p.sub}`, letra: p.letra, n: p.n, sub: p.sub };
+  }
   // caio (10/11): na R08, "R08G15S" é a bombona B15 do R08A1.
   if (p.rua === 8 && p.letra === 'G' && p.andar === 'A2')
     return { rua: 'R08A1', g: `B${p.n}`, letra: 'B', n: p.n };
@@ -303,7 +313,7 @@ for (const [codigo, r] of px) {
     const ultimo = ru.k[p.letra]?.n || 0;
     let gal = ru.g[p.g];
     const obs = [];
-    if (p.n > ultimo) {
+    if (!p.sub && p.n > ultimo) {
       ru.k[p.letra] = { ...ru.k[p.letra], n: p.n };
       obs.push(`rua passou de ${ultimo} para ${p.n}`);
     }
@@ -1721,7 +1731,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   try{sel=localStorage.getItem(LS+'-rua');sk=localStorage.getItem(LS+'-tipo')}catch(e){}
   var HDL=null;try{var hm=/[#&]baixar=(R\d{2}A[12])/i.exec(location.hash||'');if(hm){HDL=hm[1].toUpperCase();sel=HDL}}catch(e){}
   function keepSel(){try{localStorage.setItem(LS+'-rua',sel||'');localStorage.setItem(LS+'-tipo',sk||'')}catch(e){}}
-  function p2(n){return String(n).padStart(2,'0')}
+  function p2(n){var s=String(n),m=/^(\d+)(\D*)$/.exec(s);return m?m[1].padStart(2,'0')+m[2]:s}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function kn(k,pl){var x=KN[k];return x?x[pl?1:0]:tl(pl?'posições':'posição')+' '+k}
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
@@ -1734,7 +1744,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function gcf(d,k,n){var g=gal(d,k,n);return g&&g.pc&&g.pc.length?g.pc:null}
   function gkg(d,k,n){var g=gal(d,k,n);return !!(g&&g.i&&g.i.length&&g.i.every(function(x){return x.c===SC||x.p>0}))}
   function gclone(d,k,n){var g=gal(d,k,n),o={v:!!(g&&g.v),i:g&&g.i?JSON.parse(JSON.stringify(g.i)):[]};if(g&&g.pc)o.pc=JSON.parse(JSON.stringify(g.pc));return o}
-  function pkey(key){var m=/^([A-Z])(\d+)$/.exec(key);return m?{k:m[1],n:+m[2]}:null}
+  function pkey(key){var m=/^([A-Z])(\d+)([A-Z]?)$/.exec(key);return m?{k:m[1],n:m[3]?m[2]+m[3]:+m[2]}:null}
+  /* caio (02/12): galão com letra (R04G25A) é posição própria, logo depois do número */
+  function nord(a,b){return (parseInt(a,10)-parseInt(b,10))||(String(a)<String(b)?-1:String(a)>String(b)?1:0)}
+  function nums(d,k){var N=d.k[k]?d.k[k].n:0,a=[],i;for(i=1;i<=N;i++)a.push(i);Object.keys(d.g||{}).forEach(function(key){var p=pkey(key);if(p&&p.k===k&&typeof p.n==='string')a.push(p.n)});return a.sort(nord)}
   function andar(d){return tl('Andar {0}',d.a.slice(1))}
   function ids(){return Object.keys(rdocs).sort(function(a,b){var x=rdocs[a],y=rdocs[b];return (parseInt(x.r,10)-parseInt(y.r,10))||(x.a<y.a?-1:x.a>y.a?1:0)})}
   /* Peso digitado em gramas: "720", "0,5", "1.250,5". null = vazio, NaN = inválido */
@@ -1943,11 +1956,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     return MKC[k]=e}
   function buildIdx(docs,tr){
     var by={},list=[];
-    Object.keys(docs).forEach(function(id){var d=docs[id];Object.keys(d.g||{}).forEach(function(key){var m=/^([A-Z])(\d+)$/.exec(key);if(!m)return;(d.g[key].i||[]).forEach(function(x){
+    Object.keys(docs).forEach(function(id){var d=docs[id];Object.keys(d.g||{}).forEach(function(key){var m=/^([A-Z])(\d+)([A-Z]?)$/.exec(key);if(!m)return;(d.g[key].i||[]).forEach(function(x){
       if(!x.c||x.c===SC)return;
       var e=by[x.c];if(!e){e=by[x.c]=mkE(x.c,x.d);list.push(e)}
       if(x.p>0&&!(e.p>0))e.p=x.p;
-      e.pos.push({e:id,r:d.r,a:d.a,k:m[1],n:+m[2]});
+      e.pos.push({e:id,r:d.r,a:d.a,k:m[1],n:m[3]?m[2]+m[3]:+m[2]});
     })})});
     /* Itens dos containers (Consulta de estoque, só códigos não bloqueados): entram na pesquisa mesmo sem estar nas ruas */
     var CT=state.ct||{};Object.keys(CT).forEach(function(c){var v=CT[c],e=by[c];if(!e){e=by[c]=mkE(c,v[0]);list.push(e)}e.ct=v[1];if(!(e.p>0)&&v[2]>0)e.p=v[2]});
@@ -2395,7 +2408,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var out=[];
     ids().forEach(function(id){
       var d=rdocs[id];
-      Object.keys(d.g||{}).map(pkey).filter(Boolean).sort(function(a,b){return kord(a.k,b.k)||a.n-b.n}).forEach(function(p){
+      Object.keys(d.g||{}).map(pkey).filter(Boolean).sort(function(a,b){return kord(a.k,b.k)||nord(a.n,b.n)}).forEach(function(p){
         var g=d.g[p.k+p.n];(g&&g.i||[]).forEach(function(x){if(x.m)out.push({e:id,d:d,k:p.k,n:p.n,x:x})});
       });
     });
@@ -2424,7 +2437,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(ks.indexOf(sk)<0)sk=ks[0];
     list.forEach(function(id){var x=rdocs[id];(ruas[x.r]||(ruas[x.r]=[])).push(id)});
     /* Cada rua mostra quanto já foi feito (todos os andares e tipos) na linha de baixo do botão */
-    var rp=rpC;if(!rp){rp=rpC={};list.forEach(function(id){var x=rdocs[id],p=rp[x.r]||(rp[x.r]={t:0,d:0});kinds(x).forEach(function(k){var N=x.k[k].n;p.t+=N;for(var j=1;j<=N;j++)if(gst(x,k,j)!=='todo')p.d++})})}
+    var rp=rpC;if(!rp){rp=rpC={};list.forEach(function(id){var x=rdocs[id],p=rp[x.r]||(rp[x.r]={t:0,d:0});kinds(x).forEach(function(k){var L=nums(x,k);p.t+=L.length;L.forEach(function(j){if(gst(x,k,j)!=='todo')p.d++})})})}
     var rk0=Object.keys(ruas).sort(function(a,b){return a-b});
     $('ru-pn').textContent=tl(rk0.length>1?'{0} ruas':'{0} rua',rk0.length);
     $('ru-chips').innerHTML=rk0.map(function(r){var p=rp[r],pc=p&&p.t?Math.round(p.d/p.t*100):0;return '<button class="chip" type="button" data-rua="'+r+'" aria-pressed="'+(d.r===r)+'" aria-label="Rua '+r+', '+pc+'% feita"><span>R'+r+'</span><i style="width:'+pc+'%"></i></button>'}).join('');
@@ -2434,8 +2447,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var ke=$('ru-kind');
     ke.style.gridTemplateColumns='repeat('+ks.length+',minmax(0,1fr))';ke.innerHTML=ks.map(function(k){return '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===sk)+'"'+(ks.length<2?' data-one="1"':'')+'><span>'+cap(kn(k,1))+'</span><small>'+k+'</small></button>'}).join('');
     if(rk){var rs={r:d.r,a:d.a,k:sk};clearTimeout(rkT);rkT=setTimeout(function(){rk.set(rs)},60)}
-    var c={ok:0,sc:0,no:0,todo:0,kg0:0,cf:0},html='',N=d.k[sk].n;
-    for(var i=1;i<=N;i++){
+    var c={ok:0,sc:0,no:0,todo:0,kg0:0,cf:0},html='',L=nums(d,sk),N=L.length;
+    for(var li=0;li<N;li++){var i=L[li];
       var s=gst(d,sk,i),kg=s==='ok'&&gkg(d,sk,i),cf=!!gcf(d,sk,i),gc=gcode(d,sk,i);c[s]++;if(s==='ok'&&!kg)c.kg0++;if(cf)c.cf++;
       if(!(rf==='all'||rf===s||(rf==='kg0'&&s==='ok'&&!kg)||(rf==='cf'&&cf)))continue;
       html+='<button class="ct gl" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+sk+p2(i)+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
@@ -2626,7 +2639,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     Promise.all([loadX(),f.arrayBuffer()]).then(function(r){return parseInv(r[0],r[0].read(r[1],{type:'array'}),f.name)}).then(function(doc){
       var old=rdocs[doc.e],lost=0;
       if(old)Object.keys(old.g||{}).forEach(function(key){(old.g[key].i||[]).forEach(function(x){if(x.m)lost++})});
-      var parts=kinds(doc).map(function(k){var N=doc.k[k].n,ok=0;for(var i=1;i<=N;i++)if(doc.g[k+i])ok++;return N+' '+kn(k,N>1)+' ('+ok+' com material)'});
+      var parts=kinds(doc).map(function(k){var L=nums(doc,k),N=L.length,ok=0;L.forEach(function(i){if(doc.g[k+i])ok++});return N+' '+kn(k,N>1)+' ('+ok+' com material)'});
       var ds=parts.join(', ')+'.'+(old?' A rua atual será trocada por esta planilha.'+(lost?' '+(lost>1?'As '+lost+' alterações':'A alteração')+' que você fez nesta rua '+(lost>1?'serão apagadas':'será apagada')+'; exporte antes se precisar.':''):'');
       tst.hidden=true;
       return confirmBox((old?'Substituir ':'Importar ')+doc.e+'?',ds,old?'Substituir':'Importar').then(function(ok){
@@ -2693,11 +2706,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       ws.columns=[{key:'g',width:14},{key:'c',width:30},{key:'d',width:80},{key:'p',width:16},{key:'s',width:20}];
       var linhas=[],cnt={ok:0,sc:0,no:0,todo:0},pos=0,itens=0;
       kinds(d).forEach(function(k){
-        for(var n=1;n<=d.k[k].n;n++){
+        nums(d,k).forEach(function(n){
           var g=gal(d,k,n),s=gst(d,k,n),gc=gcode(d,k,n);pos++;cnt[s]++;
           if(g&&g.i&&g.i.length)g.i.forEach(function(x){itens++;linhas.push({g:gc,c:x.c,d:trD(x.d||''),p:x.p>0?x.p/1000:null,s:s})});
           else linhas.push({g:gc,c:'',d:'',p:null,s:s});
-        }
+        });
       });
       var dt=new Date(),hoje=p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'/'+dt.getFullYear();
       ws.mergeCells('A1:E1');var t=ws.getCell('A1');
@@ -2740,7 +2753,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var d=rdocs[sel];if(!d){toast('Escolha uma rua.');return}
     var linhas=[];
     kinds(d).forEach(function(k){
-      for(var n=1;n<=d.k[k].n;n++){var s=gst(d,k,n);if(s!=='ok')linhas.push({g:gcode(d,k,n)+(d.a==='A2'?'S':''),s:s})}
+      nums(d,k).forEach(function(n){var s=gst(d,k,n);if(s!=='ok')linhas.push({g:gcode(d,k,n)+(d.a==='A2'&&typeof n!=='string'?'S':''),s:s})});
     });
     if(!linhas.length){toast('Nada para imprimir: todas as posições estão feitas.');return}
     /* caio (16/11): escolher quais situações saem na folha, em qualquer combinação. */
@@ -3216,7 +3229,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(b.dataset.kind){sk=b.dataset.kind;rf='all';keepSel();ruRender();return}
     if(b.dataset.rf){rf=rf===b.dataset.rf?'all':b.dataset.rf;ruRender();return}
     if(b.id==='ru-all'){rf='all';ruRender();return}
-    if(b.dataset.n){openSheet(sk,+b.dataset.n);return}
+    if(b.dataset.n){var bn=b.dataset.n;openSheet(sk,/^\d+$/.test(bn)?+bn:bn);return}
     if(b.id==='ru-dl'){ruaXlsx();return}
     if(b.id==='ru-pr'){ruaPrint();return}
     if(!ruEdit)return;

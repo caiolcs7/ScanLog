@@ -176,6 +176,11 @@ const andaresDoEndereco = (codigo, rua) =>
 
 // Posição do texto -> chave da rua no Relatório e chave do galão.
 function resolver(p, codigo) {
+  // caio (02/12): galão com letra (R04G25A) é posição própria no 2º andar.
+  if (p.sub) {
+    const rua = `R${String(p.rua).padStart(2, '0')}A2`;
+    return { rua, g: `${p.letra}${p.n}${p.sub}`, letra: p.letra, n: p.n, sub: p.sub };
+  }
   const andares = andaresDoEndereco(codigo, p.rua);
   const andar = andares.size === 1 ? [...andares][0] : p.andar;
   const rua = `R${String(p.rua).padStart(2, '0')}${andar}`;
@@ -238,7 +243,7 @@ for (const [codigo, r] of px) {
     const ultimo = ru.k[p.letra]?.n || 0;
     let gal = ru.g[p.g];
     const obs = [];
-    if (p.n > ultimo) {
+    if (!p.sub && p.n > ultimo) {
       ru.k[p.letra] = { ...ru.k[p.letra], n: p.n };
       obs.push(`rua passou de ${ultimo} para ${p.n}`);
     }
