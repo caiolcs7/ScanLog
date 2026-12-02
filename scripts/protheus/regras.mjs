@@ -13,15 +13,17 @@ export function posicoes(d) {
     // "G59S/G62G": G no fim depois de lista com S é erro de digitação do S.
     .replace(/(\dS\s*\/\s*G\s*\d+)G(?![A-Z0-9])/g, '$1S');
   const out = [];
-  const re = /R\s*(\d{1,2})|([GCB])\s*(\d{1,4}(?:[A-RT-Z](?![A-Z0-9]))?)(S?)|\bA\b|(\d{1,4})(S?)/g;
+  // "R17G30 / 18G14": número colado em G/C/B logo depois de uma barra é a rua.
+  const re =
+    /R\s*(\d{1,2})|([GCB])\s*(\d{1,4}(?:[A-RT-Z](?![A-Z0-9]))?)(S?)|\bA\b|(\d{1,4})(S?)|\/\s*(\d{1,2})(?=[GCB]\s*\d)/g;
   let rua = null,
     letra = null,
     faixa = false,
     ultimo = null,
     x;
   while ((x = re.exec(txt))) {
-    if (x[1]) {
-      rua = +x[1];
+    if (x[1] || x[7]) {
+      rua = +(x[1] || x[7]);
       letra = null;
       continue;
     }
