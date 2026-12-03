@@ -839,7 +839,8 @@ html.esp .gx[data-s="todo"] .ct-s{display:none}
   html.esp .gx-c.gx-m{font-size:10.5pt}
   html.esp .gx-c.gx-l{font-size:9pt}
   /* Duas linhas para escrever à mão (código, descritivo curto ou correção) */
-  html.esp .gx-w{display:block;flex:none;height:16mm;margin-top:1.5mm;background:repeating-linear-gradient(180deg,transparent 0 7.4mm,#9aa1a6 7.4mm 7.65mm,transparent 7.65mm 8mm)}
+  html.esp .gx-w{display:block;flex:none;position:relative;height:16mm;margin-top:1.5mm;border-bottom:.6pt solid #8d959a}
+  html.esp .gx-w::before{content:"";position:absolute;left:0;right:0;top:8mm;border-top:.6pt solid #8d959a}
   html.esp .lgf{max-width:none;margin-top:6mm;padding:2mm 0 0;font-size:8pt;color:#333}
   html.esp .lgf button{font-size:8pt;color:#333;text-decoration:none}
 }
