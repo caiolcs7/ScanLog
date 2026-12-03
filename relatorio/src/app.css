@@ -815,6 +815,26 @@ html.esp .gx[data-s="todo"] .ct-s{display:none}
 .gx-c.gx-l{font-size:11px;letter-spacing:-.03em}
 .gx-c .gx-m{font-family:var(--f-body);font-size:11.5px;font-weight:500;color:var(--muted)}
 .gx-w{display:none}
+/* Na tela: cartão tingido (fundo suave na cor da situação, número e ícone na cor). A folha impressa mantém a faixa. */
+@media screen{
+  html.esp .ggrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  html.esp .gl.gx{--soft:#e9f5ee;--deep:#0f5e2e;background:var(--soft);border:1px solid color-mix(in srgb,var(--gx) 35%,transparent);border-radius:10px;box-shadow:none}
+  html.esp .gl.gx[data-s="sc"]{--soft:#fff7d1;--deep:#6b4a00}
+  html.esp .gl.gx[data-s="no"]{--soft:#e9effd;--deep:#1d43a8}
+  html.esp .gl.gx[data-s="todo"]{--soft:#f4f5f6;--deep:#4b5358;border:1.5px dashed #a3abb0}
+  html.esp .gl.gx:hover{border-color:var(--gx);box-shadow:0 6px 18px -12px color-mix(in srgb,var(--deep) 60%,transparent)}
+  html.esp .gl.gx[data-s="todo"]:hover{border-color:#6f787d}
+  html.esp .gx-h{background:none;color:var(--deep);min-height:0;padding:12px 12px 0}
+  html.esp .gx-n{font-size:20px;font-weight:650}
+  html.esp .gx .ct-s{width:22px;height:22px;border-radius:50%;background:var(--gx);color:var(--gx-ink);display:grid;place-items:center}
+  html.esp .gx .ct-s svg{width:12px;height:12px}
+  html.esp .gx-kg{background:none;border:1px solid color-mix(in srgb,var(--deep) 35%,transparent);color:var(--deep)}
+  html.esp .gx-b{min-height:0;padding:8px 12px 13px}
+  html.esp .gx-c{font-size:15px}
+  html.esp .gx-c.gx-m{font-size:13.5px}
+  html.esp .gx-c.gx-l{font-size:12px}
+  html.esp .gx-t{color:color-mix(in srgb,var(--deep) 80%,#000);font-size:13px}
+}
 @media print{
   @page{size:A3 portrait;margin:10mm}
   html.esp,html.esp body{background:#fff!important}
