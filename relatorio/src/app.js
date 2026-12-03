@@ -2435,6 +2435,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
 
   /* Espelho: texto embaixo do número. Com material ou "conferir": só o(s) código(s); senão a situação por extenso */
+  /* Espelho: etiqueta da posição. Faixa colorida com o número (cor = situação), corpo branco com o código
+     ou a situação por extenso e, na folha impressa, linhas para escrever à mão. */
+  function gxTile(d,k,n,s,cf,kg,gc){
+    return '<button class="ct gl gx" type="button" data-n="'+n+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'">'
+      +'<span class="gx-h">'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+'<b class="gx-n">'+k+p2(n)+'</b>'+(kg?'<i class="gx-kg">kg</i>':'')+'<span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span></span>'
+      +'<span class="gx-b">'+gxTxt(d,k,n,s,cf)+'<span class="gx-w" aria-hidden="true"></span></span></button>';
+  }
   function gxTxt(d,k,n,s,cf){
     var g=gal(d,k,n),cs=((g&&g.i)||[]).map(function(x){return x.c}).filter(function(c){return c&&c!==SC});
     var pc=cf&&gcf(d,k,n);if(pc&&!cs.length)cs=pc.map(function(x){return x&&x.c}).filter(Boolean);
@@ -2473,7 +2480,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     for(var li=0;li<N;li++){var i=L[li];
       var s=gst(d,sk,i),kg=s==='ok'&&gkg(d,sk,i),cf=!!gcf(d,sk,i),gc=gcode(d,sk,i);c[s]++;if(s==='ok'&&!kg)c.kg0++;if(cf)c.cf++;
       if(!(rf==='all'||rf===s||(rf==='kg0'&&s==='ok'&&!kg)||(rf==='cf'&&cf)))continue;
-      html+='<button class="ct gl'+(ESPS?' gx':'')+'" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+(ESPS?'<b class="gx-n">'+sk+p2(i)+'</b>'+gxTxt(d,sk,i,s,cf):sk+p2(i))+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
+      html+=ESPS?gxTile(d,sk,i,s,cf,kg,gc):'<button class="ct gl" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+sk+p2(i)+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
     }
     $('ru-grid').innerHTML=html;$('ru-empty').hidden=!!html;
     $('ru-title').textContent='R'+d.r+' · '+andar(d)+' · '+cap(kn(sk,1));
