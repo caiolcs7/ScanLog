@@ -2437,11 +2437,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Espelho: texto embaixo do número. Com material ou "conferir": só o(s) código(s); senão a situação por extenso */
   /* Espelho: etiqueta da posição. Faixa colorida com o número (cor = situação), corpo branco com o código
      ou a situação por extenso e, na folha impressa, linhas para escrever à mão. */
-  function gxTile(d,k,n,s,cf,kg,gc){
-    return '<button class="ct gl gx" type="button" data-n="'+n+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'">'
+  function gxTile(d,k,n,s,cf,kg,gc,vi){
+    return '<button class="ct gl gx" type="button" style="--i:'+Math.min(vi,24)+'" data-n="'+n+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'">'
       +'<span class="gx-h">'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+'<b class="gx-n">'+k+p2(n)+'</b>'+(kg?'<i class="gx-kg">kg</i>':'')+'<span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span></span>'
       +'<span class="gx-b">'+gxTxt(d,k,n,s,cf)+'<span class="gx-w" aria-hidden="true"></span></span></button>';
   }
+  var gxK='';
   function gxTxt(d,k,n,s,cf){
     var g=gal(d,k,n),cs=((g&&g.i)||[]).map(function(x){return x.c}).filter(function(c){return c&&c!==SC});
     var pc=cf&&gcf(d,k,n);if(pc&&!cs.length)cs=pc.map(function(x){return x&&x.c}).filter(Boolean);
@@ -2477,12 +2478,15 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ke.style.gridTemplateColumns='repeat('+ks.length+',minmax(0,1fr))';ke.innerHTML=ks.map(function(k){return '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===sk)+'"'+(ks.length<2?' data-one="1"':'')+'><span>'+cap(kn(k,1))+'</span><small>'+k+'</small></button>'}).join('');
     if(rk){var rs={r:d.r,a:d.a,k:sk};clearTimeout(rkT);rkT=setTimeout(function(){rk.set(rs)},60)}
     var c={ok:0,sc:0,no:0,todo:0,kg0:0,cf:0},html='',L=nums(d,sk),N=L.length;
-    for(var li=0;li<N;li++){var i=L[li];
+    for(var li=0,vi=0;li<N;li++){var i=L[li];
       var s=gst(d,sk,i),kg=s==='ok'&&gkg(d,sk,i),cf=!!gcf(d,sk,i),gc=gcode(d,sk,i);c[s]++;if(s==='ok'&&!kg)c.kg0++;if(cf)c.cf++;
       if(!(rf==='all'||rf===s||(rf==='kg0'&&s==='ok'&&!kg)||(rf==='cf'&&cf)))continue;
-      html+=ESPS?gxTile(d,sk,i,s,cf,kg,gc):'<button class="ct gl" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+sk+p2(i)+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
+      html+=ESPS?gxTile(d,sk,i,s,cf,kg,gc,vi++):'<button class="ct gl" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+sk+p2(i)+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
     }
-    $('ru-grid').innerHTML=html;$('ru-empty').hidden=!!html;
+    /* Espelho: as etiquetas entram em sequência só quando muda a rua, o andar, o tipo ou o filtro (não a cada redesenho) */
+    var gk=sel+'|'+sk+'|'+rf,gg=$('ru-grid');
+    gg.innerHTML=html;$('ru-empty').hidden=!!html;
+    if(ESPS){gg.classList.remove('gx-in');if(gk!==gxK){gxK=gk;void gg.offsetWidth;gg.classList.add('gx-in')}}
     $('ru-title').textContent='R'+d.r+' · '+andar(d)+' · '+cap(kn(sk,1));
     $('ru-sub').textContent=N+' '+kn(sk,N>1)+' · '+tl('endereço')+' R'+d.r+d.a;
     $('ru-cnt').textContent=ruEdit&&d.t?tl('Atualizado em {0}',fmtWhen(d.t)):'';

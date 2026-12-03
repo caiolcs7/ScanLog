@@ -815,26 +815,38 @@ html.esp .gx[data-s="todo"] .ct-s{display:none}
 .gx-c.gx-l{font-size:11px;letter-spacing:-.03em}
 .gx-c .gx-m{font-family:var(--f-body);font-size:11.5px;font-weight:500;color:var(--muted)}
 .gx-w{display:none}
-/* Na tela: cartão tingido (fundo suave na cor da situação, número e ícone na cor). A folha impressa mantém a faixa. */
+/* Na tela (modelo C escolhido pelo caio): chave colorida à esquerda com o número, código ao lado.
+   Animação só quando muda a rua/andar/filtro (etiquetas entram em sequência) e no toque; nada em loop. */
 @media screen{
-  html.esp .ggrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-  html.esp .gl.gx{--soft:#e9f5ee;--deep:#0f5e2e;background:var(--soft);border:1px solid color-mix(in srgb,var(--gx) 35%,transparent);border-radius:10px;box-shadow:none}
-  html.esp .gl.gx[data-s="sc"]{--soft:#fff7d1;--deep:#6b4a00}
-  html.esp .gl.gx[data-s="no"]{--soft:#e9effd;--deep:#1d43a8}
-  html.esp .gl.gx[data-s="todo"]{--soft:#f4f5f6;--deep:#4b5358;border:1.5px dashed #a3abb0}
-  html.esp .gl.gx:hover{border-color:var(--gx);box-shadow:0 6px 18px -12px color-mix(in srgb,var(--deep) 60%,transparent)}
-  html.esp .gl.gx[data-s="todo"]:hover{border-color:#6f787d}
-  html.esp .gx-h{background:none;color:var(--deep);min-height:0;padding:12px 12px 0}
-  html.esp .gx-n{font-size:20px;font-weight:650}
-  html.esp .gx .ct-s{width:22px;height:22px;border-radius:50%;background:var(--gx);color:var(--gx-ink);display:grid;place-items:center}
-  html.esp .gx .ct-s svg{width:12px;height:12px}
-  html.esp .gx-kg{background:none;border:1px solid color-mix(in srgb,var(--deep) 35%,transparent);color:var(--deep)}
-  html.esp .gx-b{min-height:0;padding:8px 12px 13px}
-  html.esp .gx-c{font-size:15px}
-  html.esp .gx-c.gx-m{font-size:13.5px}
-  html.esp .gx-c.gx-l{font-size:12px}
-  html.esp .gx-t{color:color-mix(in srgb,var(--deep) 80%,#000);font-size:13px}
+  html.esp .ggrid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+  html.esp .gl.gx{display:grid;grid-template-columns:66px minmax(0,1fr);border-radius:10px;border-color:#d5d9d4;box-shadow:0 1px 2px rgba(20,24,27,.05);
+    transition:transform .16s var(--gx-ease),box-shadow .16s var(--gx-ease),border-color .16s ease}
+  html.esp .gl.gx[data-s="todo"]{border-color:#a3abb0}
+  html.esp .gx-h{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;padding:12px 4px;min-height:66px;position:relative}
+  html.esp .gx-n{flex:1 0 100%;text-align:center;font-size:19px}
+  html.esp .gx .ct-s{position:absolute;top:6px;right:6px;width:11px;height:11px;margin:0}
+  html.esp .gx .ct-s svg{width:11px;height:11px}
+  html.esp .gx .gl-cf{position:absolute;top:5px;left:5px}
+  html.esp .gx-kg{margin:0;font-size:10px}
+  html.esp .gx-b{padding:10px 12px;min-height:0;justify-content:center}
+  html.esp .gx-c{font-size:14.5px}
+  html.esp .gx-t{font-size:13px}
+  html.esp .gl.gx:active{transform:scale(.98)}
+  html.esp .ggrid.gx-in .gx{animation:gxIn .32s var(--gx-ease) both;animation-delay:calc(var(--i,0) * 14ms)}
+  html.esp .ggrid.gx-in .gx-h{animation:gxPaint .42s var(--gx-ease) both;animation-delay:calc(var(--i,0) * 14ms + 40ms)}
 }
+:root{--gx-ease:cubic-bezier(0.23,1,0.32,1)}
+@keyframes gxIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes gxPaint{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media screen and (hover:hover) and (pointer:fine){
+  html.esp .gl.gx:hover{transform:translateY(-2px);border-color:var(--gx-line);box-shadow:0 10px 22px -14px rgba(20,24,27,.45)}
+}
+@media (prefers-reduced-motion:reduce){
+  html.esp .ggrid.gx-in .gx{animation:gxFade .2s ease both;animation-delay:0s}
+  html.esp .ggrid.gx-in .gx-h{animation:none}
+  html.esp .gl.gx,html.esp .gl.gx:hover,html.esp .gl.gx:active{transform:none}
+}
+@keyframes gxFade{from{opacity:0}}
 @media print{
   @page{size:A3 portrait;margin:10mm}
   html.esp,html.esp body{background:#fff!important}
