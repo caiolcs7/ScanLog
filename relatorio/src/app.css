@@ -847,6 +847,26 @@ html.esp .gx[data-s="todo"] .ct-s{display:none}
   html.esp .gl.gx,html.esp .gl.gx:hover,html.esp .gl.gx:active{transform:none}
 }
 @keyframes gxFade{from{opacity:0}}
+/* Modelo E escolhido pelo caio (03/12): ticket com chave destacável e picote; o código desliza ao entrar e ao passar o mouse */
+@media screen{
+  html.esp .gl.gx{border:0;border-radius:9px;background:transparent;box-shadow:none;overflow:visible;grid-template-columns:66px minmax(0,1fr);filter:drop-shadow(0 1px 1.5px rgba(20,24,27,.16))}
+  html.esp .gx-h{border-radius:9px 0 0 9px;
+    -webkit-mask:radial-gradient(circle 7px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 7px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+  html.esp .gl.gx[data-s="todo"] .gx-h{background:repeating-linear-gradient(135deg,#e3e6e8 0 7px,#f2f3f4 7px 14px)}
+  html.esp .gx-b{position:relative;background:#fffdf8;border-radius:0 9px 9px 0;
+    -webkit-mask:radial-gradient(circle 7px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 7px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;transition:transform .18s var(--gx-ease)}
+  html.esp .gx-b::before{content:"";position:absolute;left:0;top:10px;bottom:10px;border-left:2px dotted #c4c0b2}
+  html.esp .gx-c{font-size:15px}
+  html.esp .ggrid.gx-in .gx-b{animation:gxTear .4s var(--gx-ease) both;animation-delay:calc(var(--i,0) * 14ms + 70ms)}
+}
+@media screen and (hover:hover) and (pointer:fine){
+  html.esp .gl.gx:hover{box-shadow:none;transform:none}
+  html.esp .gl.gx:hover .gx-b{transform:translateX(4px) rotate(.6deg)}
+}
+@keyframes gxTear{from{transform:translateX(-12px);opacity:0}}
+@media (prefers-reduced-motion:reduce){html.esp .ggrid.gx-in .gx-b{animation:none}html.esp .gl.gx:hover .gx-b{transform:none}}
 @media print{
   @page{size:A3 portrait;margin:10mm}
   html.esp,html.esp body{background:#fff!important}
