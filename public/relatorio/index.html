@@ -75,6 +75,8 @@
             var json = JSON.stringify(st).replace(/</g, '\\u003c');
             html = html.slice(0, i + S.length) + json + html.slice(j);
             html = local(html);
+            /* Marca o site espelho: o mapa das ruas mostra o código em cada quadrado (para imprimir). */
+            html = html.replace(S, '<script>window.ESPELHO=1<\/script>' + S);
             var e = html.lastIndexOf('</body>');
             html = e < 0 ? html + watcher(last) : html.slice(0, e) + watcher(last) + html.slice(e);
             document.open();
