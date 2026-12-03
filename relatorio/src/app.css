@@ -787,3 +787,112 @@ svg{display:block}
 .lgd-b p,.lgd-b ul{margin:0 0 8px}.lgd-b ul{padding-left:18px}
 .lgd-b .lg-v{font-size:12px;color:var(--muted)}
 .lgd-b section{scroll-margin-top:64px}
+/* Site espelho: mapa da rua como etiquetas de prateleira. Faixa na cor da situação com o número; corpo branco com o
+   código (ou a situação por extenso) e, na folha impressa, linhas para escrever à mão. Só vale com html.esp. */
+html.esp .ru-key{display:none}
+html.esp .ggrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+html.esp .gl.gx{--gx:var(--r-ok);--gx-ink:#fff;--gx-line:#0f6a31;height:auto;min-height:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  overflow:hidden;border-radius:7px;border:1px solid var(--gx-line);background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(20,24,27,.05);text-align:left;font-size:inherit;transition:border-color .15s ease,box-shadow .15s ease}
+html.esp .gl.gx[data-s="sc"]{--gx:var(--r-sc);--gx-ink:var(--r-sc-ink);--gx-line:var(--r-sc-line)}
+html.esp .gl.gx[data-s="no"]{--gx:var(--r-no);--gx-ink:#fff;--gx-line:#1d4fc4}
+html.esp .gl.gx[data-s="todo"]{--gx:#e6e9eb;--gx-ink:#3b4347;--gx-line:var(--r-todo-line);border-style:dashed}
+html.esp .gl.gx:hover{filter:none;border-color:var(--ink);box-shadow:0 4px 14px -8px rgba(20,24,27,.35)}
+html.esp .gl.gx:active{transform:translateY(1px)}
+.gx-h{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;background:var(--gx);color:var(--gx-ink)}
+.gx-n{font-family:var(--f-code);font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+html.esp .gx .gl-cf{position:static;flex:none;width:15px;height:15px;margin-right:-1px;background:#fff;border-radius:50%;color:var(--r-cf)}
+html.esp .gx .gl-cf svg{width:15px;height:15px}
+.gx-kg{margin-left:auto;font-style:normal;font-family:var(--f-body);font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1;padding:3px 5px;border-radius:4px;background:color-mix(in srgb,var(--gx-ink) 18%,transparent)}
+html.esp .gx .ct-s{position:static;flex:none;width:14px;height:14px;margin-left:auto}
+html.esp .gx .gx-kg+.ct-s{margin-left:0}
+html.esp .gx .ct-s svg{width:14px;height:14px}
+html.esp .gx[data-s="todo"] .ct-s{display:none}
+.gx-b{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:46px;padding:8px 10px 9px}
+.gx-t{display:flex;flex-direction:column;gap:1px;max-width:100%;font-family:var(--f-body);font-size:12.5px;font-weight:500;line-height:1.25;color:var(--muted)}
+.gx-c{font-family:var(--f-code);font-size:14px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.gx-c span{max-width:100%;overflow-wrap:anywhere}
+.gx-c.gx-m{font-size:12.5px}
+.gx-c.gx-l{font-size:11px;letter-spacing:-.03em}
+.gx-c .gx-m{font-family:var(--f-body);font-size:11.5px;font-weight:500;color:var(--muted)}
+.gx-w{display:none}
+/* Na tela (modelo C escolhido pelo caio): chave colorida à esquerda com o número, código ao lado.
+   Animação só quando muda a rua/andar/filtro (etiquetas entram em sequência) e no toque; nada em loop. */
+@media screen{
+  html.esp .ggrid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+  html.esp .gl.gx{display:grid;grid-template-columns:66px minmax(0,1fr);border-radius:10px;border-color:#d5d9d4;box-shadow:0 1px 2px rgba(20,24,27,.05);
+    transition:transform .16s var(--gx-ease),box-shadow .16s var(--gx-ease),border-color .16s ease}
+  html.esp .gl.gx[data-s="todo"]{border-color:#a3abb0}
+  html.esp .gx-h{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;padding:12px 4px;min-height:66px;position:relative}
+  html.esp .gx-n{flex:1 0 100%;text-align:center;font-size:19px}
+  html.esp .gx .ct-s{position:absolute;top:6px;right:6px;width:11px;height:11px;margin:0}
+  html.esp .gx .ct-s svg{width:11px;height:11px}
+  html.esp .gx .gl-cf{position:absolute;top:5px;left:5px}
+  html.esp .gx-kg{margin:0;font-size:10px}
+  html.esp .gx-b{padding:10px 12px;min-height:0;justify-content:center}
+  html.esp .gx-c{font-size:14.5px}
+  html.esp .gx-t{font-size:13px}
+  html.esp .gl.gx:active{transform:scale(.98)}
+  html.esp .ggrid.gx-in .gx{animation:gxIn .32s var(--gx-ease) both;animation-delay:calc(var(--i,0) * 14ms)}
+  html.esp .ggrid.gx-in .gx-h{animation:gxPaint .42s var(--gx-ease) both;animation-delay:calc(var(--i,0) * 14ms + 40ms)}
+}
+:root{--gx-ease:cubic-bezier(0.23,1,0.32,1)}
+@keyframes gxIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes gxPaint{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media screen and (hover:hover) and (pointer:fine){
+  html.esp .gl.gx:hover{transform:translateY(-2px);border-color:var(--gx-line);box-shadow:0 10px 22px -14px rgba(20,24,27,.45)}
+}
+@media (prefers-reduced-motion:reduce){
+  html.esp .ggrid.gx-in .gx{animation:gxFade .2s ease both;animation-delay:0s}
+  html.esp .ggrid.gx-in .gx-h{animation:none}
+  html.esp .gl.gx,html.esp .gl.gx:hover,html.esp .gl.gx:active{transform:none}
+}
+@keyframes gxFade{from{opacity:0}}
+/* Modelo E escolhido pelo caio (03/12): ticket com chave destacável e picote; o código desliza ao entrar e ao passar o mouse */
+@media screen{
+  html.esp .gl.gx{border:0;border-radius:9px;background:transparent;box-shadow:none;overflow:visible;grid-template-columns:66px minmax(0,1fr);filter:drop-shadow(0 1px 1.5px rgba(20,24,27,.16))}
+  html.esp .gx-h{border-radius:9px 0 0 9px;
+    -webkit-mask:radial-gradient(circle 7px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 7px at 100% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 100% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+  html.esp .gl.gx[data-s="todo"] .gx-h{background:repeating-linear-gradient(135deg,#e3e6e8 0 7px,#f2f3f4 7px 14px)}
+  html.esp .gx-b{position:relative;background:#fffdf8;border-radius:0 9px 9px 0;
+    -webkit-mask:radial-gradient(circle 7px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 7px at 0 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,#0000 98%,#000) bottom/100% 51% no-repeat;transition:transform .18s var(--gx-ease)}
+  html.esp .gx-b::before{content:"";position:absolute;left:0;top:10px;bottom:10px;border-left:2px dotted #c4c0b2}
+  html.esp .gx-c{font-size:15px}
+  html.esp .ggrid.gx-in .gx-b{animation:gxTear .4s var(--gx-ease) both;animation-delay:calc(var(--i,0) * 14ms + 70ms)}
+}
+@media screen and (hover:hover) and (pointer:fine){
+  html.esp .gl.gx:hover{box-shadow:none;transform:none}
+  html.esp .gl.gx:hover .gx-b{transform:translateX(4px) rotate(.6deg)}
+}
+@keyframes gxTear{from{transform:translateX(-12px);opacity:0}}
+@media (prefers-reduced-motion:reduce){html.esp .ggrid.gx-in .gx-b{animation:none}html.esp .gl.gx:hover .gx-b{transform:none}}
+@media print{
+  @page{size:A3 portrait;margin:10mm}
+  html.esp,html.esp body{background:#fff!important}
+  html.esp *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  html.esp .page{max-width:none;padding:0;gap:0}
+  html.esp .page:has(#v-ru:not([hidden]))>*:not(#v-ru),html.esp #v-ru>*:not(#ru-lane),html.esp .ru-dl,html.esp .toast,html.esp .cf,html.esp .lgd{display:none!important}
+  html.esp .lane{gap:0}
+  html.esp .lane-h{margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:1.5pt solid #000;color:#000}
+  html.esp .lane-h h2{font-size:22pt}
+  html.esp .lane-s{font-size:11pt;color:#000}
+  html.esp .ggrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3mm}
+  html.esp .gl.gx{border-width:.8pt;border-radius:1.6mm;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  html.esp .gl.gx[data-s="todo"]{border-width:1pt}
+  html.esp .gx-h{min-height:9mm;padding:0 2.5mm;gap:1.5mm}
+  html.esp .gx-n{font-size:16pt}
+  html.esp .gx-kg{font-size:8pt;padding:.6mm 1.2mm}
+  html.esp .gx .ct-s,html.esp .gx .ct-s svg{width:4mm;height:4mm}
+  html.esp .gx .gl-cf,html.esp .gx .gl-cf svg{width:4.2mm;height:4.2mm}
+  html.esp .gx-b{min-height:0;padding:2mm 2.5mm 2mm;gap:.5mm;justify-content:flex-start}
+  html.esp .gx-t{font-size:10pt;color:#333;font-weight:500}
+  html.esp .gx-c{font-size:12pt;color:#000}
+  html.esp .gx-c.gx-m{font-size:10.5pt}
+  html.esp .gx-c.gx-l{font-size:9pt}
+  /* Duas linhas para escrever à mão (código, descritivo curto ou correção) */
+  html.esp .gx-w{display:block;flex:none;position:relative;height:16mm;margin-top:1.5mm;border-bottom:.6pt solid #8d959a}
+  html.esp .gx-w::before{content:"";position:absolute;left:0;right:0;top:8mm;border-top:.6pt solid #8d959a}
+  html.esp .lgf{max-width:none;margin-top:6mm;padding:2mm 0 0;font-size:8pt;color:#333}
+  html.esp .lgf button{font-size:8pt;color:#333;text-decoration:none}
+}

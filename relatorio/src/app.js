@@ -187,7 +187,12 @@ const andaresDoEndereco = (codigo, rua) =>
   );
 
 // Posição do texto -> chave da rua no Relatório e chave do galão.
+// caio (02/12): descritivo errado no Protheus; vale a posição certa.
+const CORRIGE = { 'ITPC148N0114CV|3|G|9|': { rua: 3, andar: 'A2', n: 93 } };
 function resolver(p, codigo) {
+  const fix = CORRIGE[`${codigo}|${p.rua}|${p.letra}|${p.n}|${p.sub || ''}`];
+  if (fix) p = { ...p, ...fix };
+  if (fix) return { rua: `R${String(p.rua).padStart(2, '0')}${p.andar}`, g: `${p.letra}${p.n}`, letra: p.letra, n: p.n };
   // caio (02/12): galão com letra (R04G25A) é posição própria no 2º andar.
   if (p.sub) {
     const rua = `R${String(p.rua).padStart(2, '0')}A2`;
@@ -1096,6 +1101,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var LANGS=['pt','en','zh'],LOCS={pt:'pt-BR',en:'en-US',zh:'zh-CN'},LANG='pt';
   try{var lg0=localStorage.getItem(LS+'-lang');if(LANGS.indexOf(lg0)>=0)LANG=lg0}catch(e){}
   var LI=LANG==='zh'?1:0,LOC=LOCS[LANG];
+  /* Site espelho (dono da empresa): o mapa da rua mostra em cada posição o código ou a situação por escrito,
+     em quadrados maiores, para imprimir e conferir andando na rua. O Relatório do caio continua como está. */
+  var ESPS=!!window.ESPELHO||/(^|\.)github\.io$/i.test(location.hostname);
+  if(ESPS)document.documentElement.classList.add('esp');
   var I18={
     'Carregando…':['Loading…','加载中…'],
     'Containers':['Containers','集装箱'],
@@ -1148,6 +1157,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     'Marcações zeradas.':['Marks cleared.','标记已清除。'],
     'Com material':['With material','有物料'],
     'Sem código':['No code','无编码'],
+    'Vazio e sem código':['Empty, no code','空，无编码'],
+    'Não colocado no sistema':['Not in the system','未录入系统'],
+    'Imprimir mapa da rua':['Print aisle map','打印巷道图'],
     'Vazio':['Empty','空'],
     'Vazios':['Empty','空'],
     'Não feito':['Not done','未检查'],
@@ -2051,7 +2063,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     +'<section class="panel prog" id="ru-prog" aria-label="Andamento" hidden><div class="prog-top"><h2 class="h2" id="ru-ph">'+tl('Andamento')+'</h2><p class="pct" id="ru-pct"></p></div><div class="bar" aria-hidden="true"><i class="b-ok" id="ru-bok"></i><i class="b-sc" id="ru-bsc"></i><i class="b-no" id="ru-bno"></i></div><div class="legend legend6" role="group" aria-label="Filtrar">'
     +['ok','sc','no','todo','kg0','cf'].map(function(k){return '<button class="rl" type="button" data-rf="'+k+'" aria-pressed="false"><span class="lg-n">'+(k==='kg0'?'<span class="ic ic-kg">'+KG+'</span>':k==='sc'?'<span class="ic ic-sc">'+SCI+'</span>':k==='cf'?'<span class="ic ic-cf">'+CFI+'</span>':ic(k))+'<span id="ru-n-'+k+'">0</span></span><span class="lg-t">'+TL(RNP0[k])+'</span></button>'}).join('')
     +'</div><p class="filter-note" id="ru-fnote" hidden></p></section>'
-    +'<section class="lane" id="ru-lane" hidden><div class="lane-h"><h2 id="ru-title"></h2><span class="lane-s" id="ru-sub"></span><span class="lane-c" id="ru-cnt"></span></div>'+'<div class="ru-key" role="note" aria-label="Legenda das cores"><p class="ru-key-t">'+TL('O que cada cor quer dizer')+'</p><ul>'+'<li><span class="kt" data-s="ok">G01</span><span class="kt-x"><b>'+TL('Feito')+'</b><span>'+TL('Verde: colocado no sistema')+'</span></span></li>'+'<li><span class="kt" data-s="sc">G01</span><span class="kt-x"><b>'+TL('Sem código')+'</b><span>'+TL('Amarelo: material sem código no sistema')+'</span></span></li>'+'<li><span class="kt" data-s="no">G01</span><span class="kt-x"><b>'+TL('Vazio')+'</b><span>'+TL('Azul: sem material dentro do galão')+'</span></span></li>'+'<li><span class="kt" data-s="todo">G01</span><span class="kt-x"><b>'+TL('Não feito')+'</b><span>'+TL('Cinza: não colocado no sistema')+'</span></span></li>'+'<li><span class="kt" data-s="ok"><span class="gl-cf">'+CFI+'</span>G01</span><span class="kt-x"><b>'+TL('Conferir')+'</b><span>'+TL('Bolinha vermelha: conferir o código')+'</span></span></li>'+'<li><span class="kt" data-s="ok">G01<i class="gl-kg">kg</i></span><span class="kt-x"><b>'+TL('Com peso')+'</b><span>'+TL('kg: com peso no sistema')+'</span></span></li>'+'</ul></div>'+'<div class="ggrid" id="ru-grid"></div><p class="empty" id="ru-empty" hidden>'+TL('Nada nesta situação.')+'</p><div class="ru-dl"><button class="btn" type="button" id="ru-dl"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14.5V16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'+TL('Baixar planilha da rua')+'</button><button class="btn" type="button" id="ru-pr"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 7V3h8v4M6 14H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M6 11h8v6H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'+TL('Imprimir não feitos')+'</button><button class="btn-ghost-s ru-more" type="button" id="ru-more" hidden>'+TL('Criar mais galões ou caixas')+'</button></div></section>'
+    +'<section class="lane" id="ru-lane" hidden><div class="lane-h"><h2 id="ru-title"></h2><span class="lane-s" id="ru-sub"></span><span class="lane-c" id="ru-cnt"></span></div>'+'<div class="ru-key" role="note" aria-label="Legenda das cores"><p class="ru-key-t">'+TL('O que cada cor quer dizer')+'</p><ul>'+'<li><span class="kt" data-s="ok">G01</span><span class="kt-x"><b>'+TL('Feito')+'</b><span>'+TL('Verde: colocado no sistema')+'</span></span></li>'+'<li><span class="kt" data-s="sc">G01</span><span class="kt-x"><b>'+TL('Sem código')+'</b><span>'+TL('Amarelo: material sem código no sistema')+'</span></span></li>'+'<li><span class="kt" data-s="no">G01</span><span class="kt-x"><b>'+TL('Vazio')+'</b><span>'+TL('Azul: sem material dentro do galão')+'</span></span></li>'+'<li><span class="kt" data-s="todo">G01</span><span class="kt-x"><b>'+TL('Não feito')+'</b><span>'+TL('Cinza: não colocado no sistema')+'</span></span></li>'+'<li><span class="kt" data-s="ok"><span class="gl-cf">'+CFI+'</span>G01</span><span class="kt-x"><b>'+TL('Conferir')+'</b><span>'+TL('Bolinha vermelha: conferir o código')+'</span></span></li>'+'<li><span class="kt" data-s="ok">G01<i class="gl-kg">kg</i></span><span class="kt-x"><b>'+TL('Com peso')+'</b><span>'+TL('kg: com peso no sistema')+'</span></span></li>'+'</ul></div>'+'<div class="ggrid" id="ru-grid"></div><p class="empty" id="ru-empty" hidden>'+TL('Nada nesta situação.')+'</p><div class="ru-dl">'+(ESPS?'<button class="btn" type="button" id="ru-map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 7V3h8v4M6 14H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M6 11h8v6H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'+TL('Imprimir mapa da rua')+'</button>':'')+'<button class="btn" type="button" id="ru-dl"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14.5V16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'+TL('Baixar planilha da rua')+'</button><button class="btn" type="button" id="ru-pr"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 7V3h8v4M6 14H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M6 11h8v6H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'+TL('Imprimir não feitos')+'</button><button class="btn-ghost-s ru-more" type="button" id="ru-more" hidden>'+TL('Criar mais galões ou caixas')+'</button></div></section>'
     +'<section class="panel sum" id="ru-own" aria-label="Planilhas" hidden><h2 class="h2">'+TL('Planilhas')+'</h2><div class="acts"><button class="btn" type="button" id="ru-exp">'+tl('Exportar alterações')+'</button><button class="btn-ghost-s" type="button" id="ru-imp">'+TL('Importar planilha')+'</button><button class="btn-link" type="button" id="ru-new">'+TL('Criar rua sem planilha')+'</button><button class="btn-ghost-s" type="button" id="ru-tr" hidden></button></div><details class="chg" id="ru-chg" hidden><summary id="ru-chg-s"></summary><div id="ru-chg-b"></div></details><input type="file" id="ru-file" accept=".xlsx,.xls" hidden></section>'
     +'</div>');
   app.appendChild(vru);
@@ -2422,6 +2434,24 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     $('ru-chg-b').innerHTML=N?'<table><thead><tr><th>'+tl('Endereço')+'</th><th>'+tl('Posição')+'</th><th>'+tl('Código')+'</th><th>'+tl('Peso')+'</th></tr></thead><tbody>'+ch.map(function(c){return '<tr><td>'+c.e+'</td><td>'+gcode(c.d,c.k,c.n)+'</td><td>'+esc(c.x.c)+'</td><td>'+(c.x.p>0?fmtKg(c.x.p):'—')+'</td></tr>'}).join('')+'</tbody></table>':'';
   }
 
+  /* Espelho: texto embaixo do número. Com material ou "conferir": só o(s) código(s); senão a situação por extenso */
+  /* Espelho: etiqueta da posição. Faixa colorida com o número (cor = situação), corpo branco com o código
+     ou a situação por extenso e, na folha impressa, linhas para escrever à mão. */
+  function gxTile(d,k,n,s,cf,kg,gc,vi){
+    return '<button class="ct gl gx" type="button" style="--i:'+Math.min(vi,24)+'" data-n="'+n+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'">'
+      +'<span class="gx-h">'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+'<b class="gx-n">'+k+p2(n)+'</b>'+(kg?'<i class="gx-kg">kg</i>':'')+'<span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span></span>'
+      +'<span class="gx-b">'+gxTxt(d,k,n,s,cf)+'<span class="gx-w" aria-hidden="true"></span></span></button>';
+  }
+  var gxK='';
+  function gxTxt(d,k,n,s,cf){
+    var g=gal(d,k,n),cs=((g&&g.i)||[]).map(function(x){return x.c}).filter(function(c){return c&&c!==SC});
+    var pc=cf&&gcf(d,k,n);if(pc&&!cs.length)cs=pc.map(function(x){return x&&x.c}).filter(Boolean);
+    if(cs.length){
+      var M=cs.length>3?2:cs.length,lg=Math.max.apply(null,cs.slice(0,M).map(function(c){return c.length}));
+      return '<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+cs.slice(0,M).map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+(cs.length>M?'<span class="gx-m">+'+(cs.length-M)+'</span>':'')+'</span>';
+    }
+    return '<span class="gx-t">'+esc(tl(s==='no'?'Vazio e sem código':s==='sc'?'Sem código':s==='todo'?'Não colocado no sistema':''))+'</span>';
+  }
   function ruRender(){
     if(vru.hidden)return;
     var list=ids(),has=list.length>0,msg=$('ru-msg');
@@ -2448,12 +2478,15 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ke.style.gridTemplateColumns='repeat('+ks.length+',minmax(0,1fr))';ke.innerHTML=ks.map(function(k){return '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===sk)+'"'+(ks.length<2?' data-one="1"':'')+'><span>'+cap(kn(k,1))+'</span><small>'+k+'</small></button>'}).join('');
     if(rk){var rs={r:d.r,a:d.a,k:sk};clearTimeout(rkT);rkT=setTimeout(function(){rk.set(rs)},60)}
     var c={ok:0,sc:0,no:0,todo:0,kg0:0,cf:0},html='',L=nums(d,sk),N=L.length;
-    for(var li=0;li<N;li++){var i=L[li];
+    for(var li=0,vi=0;li<N;li++){var i=L[li];
       var s=gst(d,sk,i),kg=s==='ok'&&gkg(d,sk,i),cf=!!gcf(d,sk,i),gc=gcode(d,sk,i);c[s]++;if(s==='ok'&&!kg)c.kg0++;if(cf)c.cf++;
       if(!(rf==='all'||rf===s||(rf==='kg0'&&s==='ok'&&!kg)||(rf==='cf'&&cf)))continue;
-      html+='<button class="ct gl" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+sk+p2(i)+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
+      html+=ESPS?gxTile(d,sk,i,s,cf,kg,gc,vi++):'<button class="ct gl" type="button" data-n="'+i+'" data-s="'+s+'" title="'+gc+'" aria-label="'+gc+', '+RN[s]+(s==='ok'?', '+tl(kg?'com peso':'sem peso'):'')+(cf?', '+tl('conferir'):'')+'"><span class="ct-s">'+(s==='todo'?'':s==='sc'?SCI:SYM[s])+'</span>'+(cf?'<span class="gl-cf">'+CFI+'</span>':'')+sk+p2(i)+(kg?'<i class="gl-kg">kg</i>':'')+'</button>';
     }
-    $('ru-grid').innerHTML=html;$('ru-empty').hidden=!!html;
+    /* Espelho: as etiquetas entram em sequência só quando muda a rua, o andar, o tipo ou o filtro (não a cada redesenho) */
+    var gk=sel+'|'+sk+'|'+rf,gg=$('ru-grid');
+    gg.innerHTML=html;$('ru-empty').hidden=!!html;
+    if(ESPS){gg.classList.remove('gx-in');if(gk!==gxK){gxK=gk;void gg.offsetWidth;gg.classList.add('gx-in')}}
     $('ru-title').textContent='R'+d.r+' · '+andar(d)+' · '+cap(kn(sk,1));
     $('ru-sub').textContent=N+' '+kn(sk,N>1)+' · '+tl('endereço')+' R'+d.r+d.a;
     $('ru-cnt').textContent=ruEdit&&d.t?tl('Atualizado em {0}',fmtWhen(d.t)):'';
@@ -3232,6 +3265,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(b.dataset.n){var bn=b.dataset.n;openSheet(sk,/^\d+$/.test(bn)?+bn:bn);return}
     if(b.id==='ru-dl'){ruaXlsx();return}
     if(b.id==='ru-pr'){ruaPrint();return}
+    if(b.id==='ru-map'){window.print();return}
     if(!ruEdit)return;
     if(b.id==='ru-tr'){trNew(true);return}
     if(b.id==='ru-more')moreGal();

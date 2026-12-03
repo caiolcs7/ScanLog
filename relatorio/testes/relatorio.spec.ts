@@ -77,3 +77,25 @@ test('galão com letra aparece depois do número e abre', async ({ page }) => {
   await page.locator('.gl', { hasText: 'G02A' }).click();
   await expect(page.locator('.gs:not([hidden])')).toContainText('TESTVED001');
 });
+
+test('Relatório normal: quadrado pequeno, legenda visível', async ({ page }) => {
+  await page.locator('.tabs button').nth(1).click();
+  await expect(page.locator('.ru-key')).toBeVisible();
+  await expect(page.locator('.gl.gx')).toHaveCount(0);
+  await expect(page.locator('#ru-map')).toHaveCount(0);
+});
+
+test('espelho: código embaixo do número, sem legenda, botão imprimir', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.tabs button').nth(1).click();
+  await expect(page.locator('.ru-key')).toBeHidden();
+  await expect(page.locator('#ru-map')).toBeVisible();
+  const g = page.locator('.gl.gx').first();
+  await expect(g.locator('.gx-n')).toHaveText(/^G0?1$/);
+  await expect(g.locator('.gx-t')).toContainText('TESTPAR001');
+  const textos = await page.locator('.gl.gx .gx-t').allTextContents();
+  expect(textos.every((t) => t.trim().length > 0)).toBe(true);
+});
