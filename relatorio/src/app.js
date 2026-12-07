@@ -2736,7 +2736,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       var nome='R'+d.r+' '+d.a,ws=wb.addWorksheet(nome,{views:[{state:'frozen',ySplit:4,showGridLines:false}],
         pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.6,header:.3,footer:.3}}});
       ws.headerFooter.oddFooter='&L&8'+nome+'&R&8'+tl('Página &P de &N');
-      ws.columns=[{key:'g',width:14},{key:'c',width:30},{key:'d',width:80},{key:'p',width:16},{key:'s',width:20}];
+      ws.columns=[{key:'g',width:14},{key:'c',width:24},{key:'d',width:50},{key:'p',width:12},{key:'s',width:16}];
       var linhas=[],cnt={ok:0,sc:0,no:0,todo:0},pos=0,itens=0;
       kinds(d).forEach(function(k){
         nums(d,k).forEach(function(n){
@@ -2762,14 +2762,14 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         var r=ws.addRow({g:l.g,c:l.c||(l.s==='no'?'—':''),d:l.d,p:l.p,s:RN[l.s]});
         var fill=band?C.band:'FFFFFFFF',sc=C[l.s];
         r.eachCell({includeEmpty:true},function(cl,i){
-          cl.font={name:i<=2?'Consolas':'Calibri',size:13,bold:i===1,color:{argb:i===1||i===2?C.ink:'FF2C3236'}};
+          cl.font={name:i<=2?'Consolas':'Calibri',size:16,bold:i===1,color:{argb:i===1||i===2?C.ink:'FF2C3236'}};
           cl.fill={type:'pattern',pattern:'solid',fgColor:{argb:fill}};
           cl.border={bottom:{style:'thin',color:{argb:C.line}}};
-          cl.alignment={vertical:'middle',wrapText:i===3,horizontal:i===4?'right':i===5?'center':'left',indent:i===3||i===2?1:0};
+          cl.alignment={vertical:'middle',wrapText:i===3||i===5,horizontal:i===4?'right':i===5?'center':'left',indent:i===3||i===2?1:0};
         });
-        r.height=28;var sx=r.getCell(5);sx.fill={type:'pattern',pattern:'solid',fgColor:{argb:sc[0]}};sx.font={name:'Calibri',size:12,bold:true,color:{argb:sc[1]}};
+        r.height=Math.max(48,26*Math.ceil((l.d||'').length/30)+10);var sx=r.getCell(5);sx.fill={type:'pattern',pattern:'solid',fgColor:{argb:sc[0]}};sx.font={name:'Calibri',size:14,bold:true,color:{argb:sc[1]}};
         r.getCell(4).numFmt='0.000###';
-        if(l.c===SC)r.getCell(2).font={name:'Calibri',size:13,italic:true,color:{argb:C.sc[1]}};
+        if(l.c===SC)r.getCell(2).font={name:'Calibri',size:16,italic:true,color:{argb:C.sc[1]}};
       });
       ws.autoFilter={from:'A4',to:'E'+(4+linhas.length)};
       ws.pageSetup.printTitlesRow='4:4';
