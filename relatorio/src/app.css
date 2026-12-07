@@ -410,6 +410,7 @@ svg{display:block}
 .cx-pad{position:absolute;width:12.6em;height:12.6em;left:-6.3em;top:-6.3em;border-radius:50%;transform:translateY(3.02em) rotateX(90deg);
   border:.13em solid color-mix(in srgb,var(--paint) 85%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--ink) 5%,transparent) 0,transparent 70%)}
 .cx-ring{position:absolute;inset:.7em;border-radius:50%;border:.05em solid color-mix(in srgb,var(--paint) 55%,transparent)}
+.cx-pad{display:none}
 .cx-gnd{position:absolute;width:10em;height:4em;left:-5em;top:-2em;transform:translateY(2.98em) rotateX(90deg)}
 .cx-shd{position:absolute;inset:-.1em;border-radius:.5em;background:var(--c-shadow);filter:blur(.32em);animation:cxShd 4.6s ease-in-out infinite alternate}
 @keyframes cxBob{from{transform:translateY(0)}to{transform:translateY(-.26em)}}
