@@ -1,16 +1,19 @@
 # Sincronizador Protheus → Supabase
 
-O Protheus (`http://10.10.10.3:8600/rest/MACWS009/consultar/produto`) só existe
-na rede da empresa. Este script roda num PC de lá, seg a sex às 0h30, e copia os
-produtos **desbloqueados** para `public.protheus_produtos` (migração
-`supabase/migrations/0007_protheus.sql`). As páginas leem só do Supabase.
+O Protheus só existe na rede da empresa (endereço do tipo
+`http://SERVIDOR:PORTA/rest/MODULO/consultar/produto`). Este script roda num PC
+de lá, seg a sex às 0h30, e copia os produtos **desbloqueados** para
+`public.protheus_produtos` (migração `supabase/migrations/0007_protheus.sql`).
+As páginas leem só do Supabase.
 
 - Instalar: copiar `instalar.bat`, `instalar.ps1`, `sync.ps1` e
   `0007_protheus.sql` para uma pasta no PC e abrir `instalar.bat`. Ele pede
-  usuário/senha do Protheus, agenda a tarefa "ScanLog Sync Protheus", copia o
-  SQL para colar no SQL Editor e roda um teste de 3 páginas.
-- Segredos ficam em `%LOCALAPPDATA%\ScanLogSync` criptografados pelo Windows
-  (DPAPI). O banco guarda só o sha256 do token. Nada disso vai para o repositório.
+  usuário/senha **e o endereço do Protheus**, agenda a tarefa "ScanLog Sync
+  Protheus", copia o SQL para colar no SQL Editor e roda um teste de 3 páginas.
+- Segredos e o endereço do Protheus ficam em `%LOCALAPPDATA%\ScanLogSync`
+  (usuário/senha criptografados pelo Windows/DPAPI; endereço em
+  `protheus-url.txt`). O banco guarda só o sha256 do token. Nada disso — nem o
+  endereço interno — vai para o repositório, que é público.
 - Log: `%LOCALAPPDATA%\ScanLogSync\sync.log`.
 - Atualizar o `sync.ps1` num PC já instalado: `atualizar.bat` (não pede senha).
 

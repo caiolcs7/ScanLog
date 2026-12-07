@@ -1,4 +1,4 @@
--- Cópia diária dos produtos do Protheus (rota MACWS009/consultar/produto).
+-- Cópia diária dos produtos do Protheus (via sincronizador no PC da empresa).
 -- O Protheus só existe na rede da empresa, então quem lê é um script num PC de
 -- lá (sync-protheus/), que grava aqui pelas funções protheus_*. As páginas leem
 -- só daqui. O script se identifica com um token aleatório que nunca sai do PC:
