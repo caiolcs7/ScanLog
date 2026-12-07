@@ -2767,7 +2767,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
           cl.border={bottom:{style:'thin',color:{argb:C.line}}};
           cl.alignment={vertical:'middle',wrapText:i===3||i===5,horizontal:i===4?'right':i===5?'center':'left',indent:i===3||i===2?1:0};
         });
-        r.height=Math.max(48,26*Math.ceil((l.d||'').length/30)+10);var sx=r.getCell(5);sx.fill={type:'pattern',pattern:'solid',fgColor:{argb:sc[0]}};sx.font={name:'Calibri',size:14,bold:true,color:{argb:sc[1]}};
+        r.height=42;var sx=r.getCell(5);sx.fill={type:'pattern',pattern:'solid',fgColor:{argb:sc[0]}};sx.font={name:'Calibri',size:14,bold:true,color:{argb:sc[1]}};
         r.getCell(4).numFmt='0.000###';
         if(l.c===SC)r.getCell(2).font={name:'Calibri',size:16,italic:true,color:{argb:C.sc[1]}};
       });
