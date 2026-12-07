@@ -878,22 +878,24 @@ html.esp .gx[data-s="todo"] .ct-s{display:none}
   html.esp .lane-h{margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:1.5pt solid #000;color:#000}
   html.esp .lane-h h2{font-size:22pt}
   html.esp .lane-s{font-size:11pt;color:#000}
-  html.esp .ggrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3mm}
+  html.esp .ggrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4mm}
   html.esp .gl.gx{border-width:.8pt;border-radius:1.6mm;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
   html.esp .gl.gx[data-s="todo"]{border-width:1pt}
-  html.esp .gx-h{min-height:9mm;padding:0 2.5mm;gap:1.5mm}
-  html.esp .gx-n{font-size:16pt}
-  html.esp .gx-kg{font-size:8pt;padding:.6mm 1.2mm}
+  html.esp .gx-h{min-height:12mm;padding:0 3mm;gap:2mm}
+  html.esp .gx-n{font-size:22pt}
+  html.esp .gx-kg{font-size:10pt;padding:.6mm 1.2mm}
   html.esp .gx .ct-s,html.esp .gx .ct-s svg{width:4mm;height:4mm}
   html.esp .gx .gl-cf,html.esp .gx .gl-cf svg{width:4.2mm;height:4.2mm}
   html.esp .gx-b{min-height:0;padding:2mm 2.5mm 2mm;gap:.5mm;justify-content:flex-start}
-  html.esp .gx-t{font-size:10pt;color:#333;font-weight:500}
-  html.esp .gx-c{font-size:12pt;color:#000}
-  html.esp .gx-c.gx-m{font-size:10.5pt}
-  html.esp .gx-c.gx-l{font-size:9pt}
-  /* Duas linhas para escrever à mão (código, descritivo curto ou correção) */
-  html.esp .gx-w{display:block;flex:none;position:relative;height:16mm;margin-top:1.5mm;border-bottom:.6pt solid #8d959a}
-  html.esp .gx-w::before{content:"";position:absolute;left:0;right:0;top:8mm;border-top:.6pt solid #8d959a}
+  html.esp .gx-t{font-size:13pt;color:#333;font-weight:500}
+  html.esp .gx-c{font-size:16pt;color:#000}
+  html.esp .gx-c.gx-m{font-size:14pt}
+  html.esp .gx-c.gx-l{font-size:12pt}
+  /* Três linhas de 12 mm para escrever à mão de caneta (código, descritivo curto ou correção) */
+  html.esp .gx-w{display:block;flex:none;position:relative;height:36mm;margin-top:2mm;border-bottom:.8pt solid #6b7378}
+  html.esp .gx-w::before,html.esp .gx-w::after{content:"";position:absolute;left:0;right:0;border-top:.8pt solid #6b7378}
+  html.esp .gx-w::before{top:12mm}
+  html.esp .gx-w::after{top:24mm}
   html.esp .lgf{max-width:none;margin-top:6mm;padding:2mm 0 0;font-size:8pt;color:#333}
   html.esp .lgf button{font-size:8pt;color:#333;text-decoration:none}
 }
