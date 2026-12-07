@@ -9,7 +9,11 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Dir = Join-Path $env:LOCALAPPDATA 'ScanLogSync'
-$Protheus = 'http://10.10.10.3:8600/rest/MACWS009/consultar/produto'
+# Endereco do Protheus: fica so neste PC (gravado pelo instalar.ps1), fora do
+# repositorio publico. Sem o arquivo nao da para rodar: rode o instalar.bat.
+$UrlFile = Join-Path $Dir 'protheus-url.txt'
+if (-not (Test-Path $UrlFile)) { throw 'Falta o endereco do Protheus. Rode o instalar.bat neste PC.' }
+$Protheus = (Get-Content $UrlFile -Raw -Encoding UTF8).Trim()
 $Supabase = 'https://pygedyytlcplfweibenv.supabase.co/rest/v1/rpc/'
 $Chave = 'sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ'
 $Tamanho = 100   # paginas de 500 ou mais o servidor devolve vazias

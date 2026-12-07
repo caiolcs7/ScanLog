@@ -13,6 +13,16 @@ $u = Read-Host 'Usuario'
 $s = Read-Host 'Senha' -AsSecureString
 New-Object Management.Automation.PSCredential($u, $s) | Export-Clixml (Join-Path $Dir 'protheus.xml')
 
+# Endereco do Protheus: fica so neste PC (fora do repositorio publico). Pedido
+# so na instalacao; o sync diario le deste arquivo e nao pergunta nada.
+$UrlFile = Join-Path $Dir 'protheus-url.txt'
+$urlAtual = if (Test-Path $UrlFile) { (Get-Content $UrlFile -Raw -Encoding UTF8).Trim() } else { '' }
+$pergunta = if ($urlAtual) { "Endereco do Protheus [Enter mantem: $urlAtual]" } else { 'Endereco do Protheus (ex.: http://SERVIDOR:PORTA/rest/MODULO/consultar/produto)' }
+$url = Read-Host $pergunta
+if (-not $url -and $urlAtual) { $url = $urlAtual }
+if (-not $url) { throw 'Precisa do endereco do Protheus.' }
+[IO.File]::WriteAllText($UrlFile, $url.Trim(), (New-Object Text.UTF8Encoding($false)))
+
 # Token que identifica este PC no Supabase. O banco guarda so o sha256 dele.
 $tokenFile = Join-Path $Dir 'token.xml'
 if (-not (Test-Path $tokenFile)) {
