@@ -6,7 +6,7 @@
 --   - Descr.Espec. no formato de galão (R..G../C../B..) vira o "*ESTOQUE: ..."
 --     (substitui o do texto, se houver; senão é acrescentado).
 --   - Descr.Espec. fora desse formato (ex.: "H - 09-A") é ignorado.
---   - Peso Liquido > 0 vira "PESO: x KG" quando o texto não tem PESO.
+--   - Peso Liquido > 0 substitui o PESO do texto ("PESO: x KG"); 0 mantém o texto.
 -- Os valores crus ficam nas colunas novas.
 
 alter table public.protheus_produtos
@@ -23,8 +23,8 @@ immutable
 set search_path = ''
 as $$
   select nullif(btrim(
-    case when coalesce(p_peso, 0) > 0 and coalesce(d, '') !~* 'PESO'
-      then concat_ws(' ', d, 'PESO: ' || replace(trim(trailing '.' from trim(trailing '0' from p_peso::text)), '.', ',') || ' KG')
+    case when coalesce(p_peso, 0) > 0
+      then concat_ws(' ', regexp_replace(d, '\s*-?\s*PESO\s*:?\s*[0-9][0-9.,]*\s*(KG|G)?\M', '', 'gi'), 'PESO: ' || replace(trim(trailing '.' from trim(trailing '0' from p_peso::text)), '.', ',') || ' KG')
       else d end), '')
   from (
     select case
