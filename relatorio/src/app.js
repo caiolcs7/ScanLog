@@ -1463,6 +1463,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Ruas apagadas (caio): não voltam pela cópia local do navegador */
   var RDEL=['R12A1'];RDEL.forEach(function(k){delete state.ru[k]});
   if(local&&local.ru&&typeof local.ru==='object'){Object.keys(local.ru).forEach(function(k){var l=local.ru[k],q=state.ru[k];if(RDEL.indexOf(k)>=0){delete local.ru[k];return}if(l&&(!q||(l.t||0)>(q.t||0))){state.ru[k]=l;unsaved=true}})}
+  /* caio (04/12): galões sem letra que não existem mais (G25 e G26 da R04 A2 saíram; G25A, G26B... continuam). O Protheus não recria. */
+  var GOFF={R04A2:['G25','G26']};
+  function goffClean(){Object.keys(GOFF).forEach(function(r){var d=state.ru[r];if(d&&d.g)GOFF[r].forEach(function(k){delete d.g[k]})})}
+  goffClean();
   function st(id){return (state.c[id]&&state.c[id].s)||'todo'}
 
   var brush='ok',filter='all';
@@ -1634,7 +1638,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         return ch.then(function(){return rows})}
       return pag('').then(resto)
     }).then(function(rows){if(!rows.length)throw 0;
-      var x=PXA.aplicar(state,rows,{terminado_em:ex.terminado_em}),z=x.resumo;
+      var x=PXA.aplicar(state,rows,{terminado_em:ex.terminado_em}),z=x.resumo;goffClean();
       var n={d:z.descritivo.length,p:z.peso.length,e:z.entrou.length,s:z.saiu.length,i:z.inf,nv:z.novos.length};
       /* Endereço de prateleira dos produtos novos: vem do Painel (só acrescenta) */
       if(z.novos.length)sql('select codigo,locais from public.painel_materiais where codigo = any(array['+z.novos.map(q).join(',')+']::text[])').then(function(r){var ch=false;state.ad=state.ad||{};espRows(r).forEach(function(m){var a=state.ad[m.codigo]||[];(m.locais||[]).forEach(function(l){if(!/^R\d\dA[12][GBC]\d{1,3}$/.test(l)&&a.indexOf(l)<0){a.push(l);ch=true}});if(a.length)state.ad[m.codigo]=a});if(ch){sxL=null;keepLocal();schedule()}}).catch(function(){});
@@ -1761,7 +1765,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function pkey(key){var m=/^([A-Z])(\d+)([A-Z]?)$/.exec(key);return m?{k:m[1],n:m[3]?m[2]+m[3]:+m[2]}:null}
   /* caio (02/12): galão com letra (R04G25A) é posição própria, logo depois do número */
   function nord(a,b){return (parseInt(a,10)-parseInt(b,10))||(String(a)<String(b)?-1:String(a)>String(b)?1:0)}
-  function nums(d,k){var N=d.k[k]?d.k[k].n:0,a=[],i;for(i=1;i<=N;i++)a.push(i);Object.keys(d.g||{}).forEach(function(key){var p=pkey(key);if(p&&p.k===k&&typeof p.n==='string')a.push(p.n)});return a.sort(nord)}
+  function nums(d,k){var N=d.k[k]?d.k[k].n:0,a=[],i,off=GOFF[d.e||('R'+d.r+d.a)]||[];for(i=1;i<=N;i++)if(off.indexOf(k+i)<0)a.push(i);Object.keys(d.g||{}).forEach(function(key){var p=pkey(key);if(p&&p.k===k&&typeof p.n==='string')a.push(p.n)});return a.sort(nord)}
   function andar(d){return tl('Andar {0}',d.a.slice(1))}
   function ids(){return Object.keys(rdocs).sort(function(a,b){var x=rdocs[a],y=rdocs[b];return (parseInt(x.r,10)-parseInt(y.r,10))||(x.a<y.a?-1:x.a>y.a?1:0)})}
   /* Peso digitado em gramas: "720", "0,5", "1.250,5". null = vazio, NaN = inválido */
