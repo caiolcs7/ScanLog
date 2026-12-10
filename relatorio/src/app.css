@@ -1051,3 +1051,5 @@ html.esp .iv-v .seg.seg2,.iv-w .seg.seg2{grid-template-columns:repeat(2,minmax(0
 .iv-need .iv-es button{border-color:#dc2626}
 .iv-vzh{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--accent-ink)}
 html.esp .gl.gx.ivt[data-v="vz"]{opacity:.75;cursor:pointer}
+@media print{html.esp .gx-c .iv-dd{display:none}}
+.gx .gx-c>span+span{margin-top:6px}
