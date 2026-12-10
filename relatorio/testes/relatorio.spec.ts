@@ -118,7 +118,7 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await page.locator('#iv-ok').click();
   await expect(page.locator('#iv-ok')).toContainText('Confirmar 120');
   await page.locator('#iv-ok').click();
-  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ok');
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ct');
   // só quantidade: mostra os kg
   await page.locator('#iv-grid [data-ivp="G|2"]').click();
   await page.locator('[data-ivmd="q"]').click();

@@ -3420,9 +3420,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     else{var M=p.cs.length>3?2:p.cs.length,lg=Math.max.apply(null,p.cs.slice(0,M).map(function(c){return c.length}));
       body='<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+p.cs.slice(0,M).map(function(c,j){var q=p.qs[j];var dd=core(ivInfo(c).d),ad=addrs(c,d);return '<span>'+esc(c)+(ad.length?'<small class="iv-ad">'+esc(ad.slice(0,2).join(' · '))+(ad.length>2?' +'+(ad.length-2):'')+'</small>':'')+(dd?'<small class="iv-dd">'+esc(dd)+'</small>':'')+(q?'<em class="iv-q">'+ivF(q.qt)+' '+esc(q.un||'')+'</em>':'')+'</span>'}).join('')+(p.cs.length>M?'<span class="gx-m">+'+(p.cs.length-M)+'</span>':'')+'</span>';
       if(p.s==='pa')badge='<i class="gx-kg">'+p.aqui+'/'+p.cs.length+'</i>'}
-    var V=p.s==='pa'?'todo':p.s,lab={vz:'sem código',todo:'não contado',ct:'contado',ok:'confere com o Protheus',dv:'divergente',cf:'divergência confirmada'}[V];
-    return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-ivp="'+k+'|'+n+'" data-s="'+(V==='todo'||V==='vz'?'todo':'ok')+'" data-v="'+V+'"'+(V==='vz'?' disabled':'')+' aria-label="'+gc+', '+esc(tl(lab))+'">'
-      +'<span class="gx-h"><b class="gx-n">'+k+p2(n)+'</b>'+badge+'<span class="iv-st" aria-hidden="true">'+(V==='ok'?'✓':V==='dv'?'!':V==='cf'?'=':'')+'</span></span>'
+    /* Só verde (contado aqui) ou vermelho (falta contar) — caio 10/12 */
+    var V=p.s==='vz'?'vz':p.s==='todo'||p.s==='pa'?'todo':'ct',lab={vz:'sem código',todo:'não contado',ct:'contado'}[V];
+    return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-ivp="'+k+'|'+n+'" data-s="'+(V==='vz'?'todo':'ok')+'" data-v="'+V+'"'+(V==='vz'?' disabled':'')+' aria-label="'+gc+', '+esc(tl(lab))+'">'
+      +'<span class="gx-h"><b class="gx-n">'+k+p2(n)+'</b>'+badge+'<span class="iv-st" aria-hidden="true">'+(V==='ct'?'✓':'')+'</span></span>'
       +'<span class="gx-b">'+body+'</span></button>';
   }
   function ivAvRender(H){

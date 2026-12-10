@@ -1026,3 +1026,7 @@ html.esp .gl.gx.ivt[data-v="dv"] .iv-q{color:#b91c1c}
 .iv-dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:1px 0 2px;font-family:var(--f-body);font-size:11.5px;font-weight:500;line-height:1.3;letter-spacing:0;color:var(--muted)}
 .iv-ad{display:block;margin:1px 0 0;font-family:var(--f-code);font-size:11px;font-weight:600;letter-spacing:0;color:var(--ink)}
 .iv-ak{font-family:var(--f-code);font-weight:600}
+html.esp .gl.gx.ivt[data-v="todo"]{--gx:#dc2626;--gx-ink:#fff;--gx-line:#b91c1c}
+html.esp .gl.gx.ivt[data-v="ct"]{--gx:#15803d;--gx-ink:#fff;--gx-line:#0f6a31}
+html.esp .gl.gx.ivt[data-v="ct"] .iv-q{color:var(--ink)}
+.iv-dot[data-v="todo"]{background:#dc2626;box-shadow:none}
