@@ -111,7 +111,7 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   // TESTPAR001: PESO 0,005 KG no descritivo, saldo 120 UN
   await expect(page.locator('#iv-pu')).toHaveValue('5');
   await page.locator('[data-ivt="ga"]').click(); // galão azul, 1 kg
-  await page.locator('#iv-br').fill('1,6');
+  await page.locator('#iv-br').fill('1,632'); // (1,632 − 1) kg ÷ 5 g × 0,95 = 120,08 → 120
   await expect(page.locator('.iv-rq b')).toHaveText('120');
   await expect(page.locator('.iv-cmp')).toContainText('120 UN');
   await page.locator('#iv-nm').fill('Teste');
@@ -124,7 +124,7 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await page.locator('[data-ivmd="q"]').click();
   await page.locator('#iv-pu').fill('10');
   await page.locator('#iv-qt').fill('50');
-  await expect(page.locator('.iv-rq b')).toHaveText('0,5');
+  await expect(page.locator('.iv-rq b')).toHaveText('0,526'); // 50 × 10 g ÷ 0,95
   await page.locator('.iv-x').click();
   // avulso por Data Matrix
   await page.locator('[data-ivm="av"]').click();

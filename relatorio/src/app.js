@@ -3313,6 +3313,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     while((x=re.exec(String(d||'')))){var g=(x[2]||'KG').toUpperCase()==='G';if(g&&/[.,]/.test(x[1]))continue;var num=/\..*,/.test(x[1])?x[1].replace(/\./g,''):x[1];num=num.replace(',','.');
       if((num.match(/\./g)||[]).length>1)continue;var f=parseFloat(num);if(!isFinite(f)||f<=0)continue;var gg=Math.round((g?f:f*1000)*1000)/1000;if(!v[gg]){v[gg]=1;n++;last=gg}}
     return n===1?last:null}
+  /* Margem de erro da calculadora Bombcal (caio): resultado final × 0,95, truncado */
+  var IV_REND=0.95;
   var IV_INT={KG:0,G:0,MT:0,M:0,M2:0,M3:0,LT:0,L:0,ML:0};
   function ivInt(un){return !(un in IV_INT)}
 
@@ -3467,10 +3469,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(st.m==='p'){var br=ivNum(st.br);if(br==null)return o;if(isNaN(br)||br<0){o.err=tl('Peso bruto inválido.');return o}
         o.br=br;o.liq=Math.round((br-t.kg)*1e6)/1e6;if(o.liq<0){o.err=tl('Peso menor que a tara de {0} ({1} kg). Confira o recipiente.',tl(t.n),ivF(t.kg));return o}
         if(!(pu>0)){o.err=tl('Falta o peso unitário.');return o}
-        var raw=o.liq*1000/pu;o.raw=raw;o.qt=ivInt(un)?Math.round(raw):Math.round(raw*1000)/1000;
-        if(ivInt(un)&&o.qt>0&&Math.abs(raw-o.qt)>.3)o.warn=tl('A conta deu {0}: não fecha em número inteiro. Confira o recipiente e o peso unitário.',ivF(raw,2));
+        var raw=o.liq*1000/pu*IV_REND;o.raw=raw;o.qt=ivInt(un)?Math.floor(raw+1e-9):Math.floor(raw*1000+1e-6)/1000;
       }else{var q=ivNum(st.qt);if(q==null)return o;if(isNaN(q)||q<0){o.err=tl('Quantidade inválida.');return o}
-        o.qt=ivInt(un)?Math.round(q):q;if(pu>0){o.liq=o.qt*pu/1000;o.br=o.liq+t.kg}}
+        o.qt=ivInt(un)?Math.round(q):q;if(pu>0){o.liq=o.qt*pu/1000/IV_REND;o.br=o.liq+t.kg}}
       return o}
     function hist(){return H[c+'@'+st.end]||[]}
     function totalOutros(){var q=0,n=0,N=0;if(st.end==='AV')return null;ivEnds(c,null).forEach(function(e){N++;if(e.k===st.end)return;var h=H[c+'@'+e.k];if(h){n++;q+=h[h.length-1].qt}});return {q:q,n:n,N:N}}
@@ -3478,7 +3479,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       var res='';
       if(o.err)res='<p class="iv-err" role="alert">'+esc(o.err)+'</p>';
       else if(o.qt!=null){
-        var big=st.m==='p'?'<div class="iv-rq"><span>'+esc(tl('Quantidade'))+'</span><b>'+ivF(o.qt)+'</b><i>'+esc(un)+'</i></div><p class="iv-rs">'+esc(tl('{0} kg − {1} kg de tara = {2} kg ÷ {3} g',ivF(o.br),ivF(tara.kg),ivF(o.liq),un==='KG'?'1000':ivF(o.pu)))+'</p>'
+        var big=st.m==='p'?'<div class="iv-rq"><span>'+esc(tl('Quantidade'))+'</span><b>'+ivF(o.qt)+'</b><i>'+esc(un)+'</i></div>'
           :(o.liq!=null?'<div class="iv-rq"><span>'+esc(tl('Peso necessário'))+'</span><b>'+ivF(o.liq,3)+'</b><i>kg</i></div><p class="iv-rs">'+esc(tara.kg?tl('Na balança com {0}: {1} kg',tl(tara.n).toLowerCase(),ivF(o.br,3)):tl('Peso líquido, sem recipiente'))+'</p>':'<p class="iv-rs">'+esc(tl('Sem peso unitário: não dá para mostrar os kg.'))+'</p>');
         var cmp='';if(i.sd!=null){var tot=o.qt+(out?out.q:0),df=tot-i.sd,tol=ivTol(un,i.sd),pc=i.sd?df/i.sd*100:null,v=Math.abs(df)<=tol?'ok':'dv',parc=out&&out.n+1<out.N;
           cmp='<dl class="iv-cmp"><div><dt>'+esc(tl('Saldo no Protheus'))+'</dt><dd>'+ivF(i.sd)+' '+esc(un)+'</dd></div>'
@@ -3486,7 +3487,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
             +'<div class="iv-dfr" data-v="'+(parc?'pa':v)+'"><dt>'+esc(tl(parc?'Diferença até agora':'Diferença'))+'</dt><dd>'+(v==='ok'?esc(tl('Confere')):ivSg(df)+' '+esc(un)+(pc!=null&&isFinite(pc)?' <small>('+ivSg(pc,1)+'%)</small>':''))+'</dd></div></dl>'
             +(parc?'<p class="iv-note">'+esc(tl('Faltam {0} endereço(s) deste código para fechar com o Protheus.',out.N-out.n-1))+'</p>':'')}
         else cmp='<p class="iv-note">'+esc(tl('Sem saldo do Protheus para este código.'))+'</p>';
-        res=big+(o.warn?'<p class="iv-warn">'+esc(o.warn)+'</p>':'')+cmp}
+        res=big+cmp}
       else res='<dl class="iv-cmp"><div><dt>'+esc(tl('Saldo no Protheus'))+'</dt><dd>'+(i.sd==null?'—':ivF(i.sd)+' '+esc(un))+'</dd></div></dl>';
       return res}
     function okTxt(o,hh){return st.arm&&o.qt!=null?tl('Confirmar {0} {1}',ivF(o.qt),i.un):hh.length?tl('Salvar recontagem'):tl('Salvar contagem')}
