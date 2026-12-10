@@ -3350,7 +3350,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var aqui=0,st='ok',qs=[];cs.forEach(function(c){var h=H[c+'@'+key];if(!h){qs.push(null);return}aqui++;qs.push(h[h.length-1]);var s=ivCode(c,H).s;if(s==='ct'&&st==='ok')st='ct';if(IVR[s]>IVR[st]&&s!=='ct')st=s});
     return {s:!aqui?'todo':aqui<cs.length?'pa':st,cs:cs,qs:qs,aqui:aqui}}
 
-  var IVN={todo:'Não contados',ct:'Contados',ok:'Conferem',dv:'Divergentes',cf:'Confirmadas'};
+  var IVN={todo:'Não contados',feito:'Contados'};
   var ivMode='rua',ivSel=null,ivK=null,ivF0='all',ivGK='';
   try{var m0=localStorage.getItem(IVK+'-modo');if(m0==='av')ivMode='av'}catch(e){}
   var CAM='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5h2.6l1.4-2h6l1.4 2H17v9H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10.8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
@@ -3361,8 +3361,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +'<p class="iv-who" id="iv-who"></p></section>'
       +'<div id="iv-rua" class="view">'
       +'<section class="ru-pick" aria-label="Escolher rua"><div class="ru-lbl"><h2 class="h2">'+TL('Rua')+'</h2><span id="iv-pn"></span></div><div class="chips" id="iv-chips" role="group" aria-label="Rua"></div><div class="ru-sw"><div class="seg seg2" id="iv-and" role="group" aria-label="Andar"></div><div class="seg seg2" id="iv-kind" role="group" aria-label="Tipo"></div></div></section>'
-      +'<section class="panel prog" aria-label="Andamento do inventário"><div class="prog-top"><h2 class="h2" id="iv-ph"></h2><p class="pct" id="iv-pct"></p></div><div class="bar iv-bar5" aria-hidden="true"><i class="b-iok" id="iv-bok"></i><i class="b-ict" id="iv-bct"></i><i class="b-icf" id="iv-bcf"></i><i class="b-idv" id="iv-bdv"></i></div>'
-      +'<div class="legend iv-leg" role="group" aria-label="Filtrar">'+['todo','ct','ok','dv','cf'].map(function(k){return '<button class="rl" type="button" data-ivf="'+k+'" aria-pressed="false"><span class="lg-n"><i class="iv-dot" data-v="'+k+'"></i><span id="iv-n-'+k+'">0</span></span><span class="lg-t">'+TL(IVN[k])+'</span></button>'}).join('')+'</div><p class="filter-note" id="iv-fnote" hidden></p></section>'
+      +'<section class="panel prog" aria-label="Andamento do inventário"><div class="prog-top"><h2 class="h2" id="iv-ph"></h2><p class="pct" id="iv-pct"></p></div><div class="bar iv-bar5" aria-hidden="true"><i class="b-iok" id="iv-bok"></i></div>'
+      +'<div class="legend iv-leg" role="group" aria-label="Filtrar">'+['todo','feito'].map(function(k){return '<button class="rl" type="button" data-ivf="'+k+'" aria-pressed="false"><span class="lg-n"><i class="iv-dot" data-v="'+(k==='feito'?'ok':k)+'"></i><span id="iv-n-'+k+'">0</span></span><span class="lg-t">'+TL(IVN[k])+'</span></button>'}).join('')+'</div><p class="filter-note" id="iv-fnote" hidden></p></section>'
       +'<section class="lane"><div class="lane-h"><h2 id="iv-title"></h2><span class="lane-s" id="iv-sub"></span></div><div class="ggrid iv-grid" id="iv-grid"></div><p class="empty" id="iv-empty" hidden>'+TL('Nada aqui com esse filtro.')+'</p></section>'
       +'<section class="panel iv-out"><div><h2 class="h2">'+TL('Planilha da contagem')+'</h2><p class="iv-out-d" id="iv-out-d"></p></div><button class="btn" type="button" id="iv-xr"></button></section>'
       +'</div>'
@@ -3394,17 +3394,17 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var ke=$('iv-kind');ke.style.gridTemplateColumns='repeat('+ks.length+',minmax(0,1fr))';
     ke.innerHTML=ks.map(function(k){return '<button type="button" data-ivk="'+k+'" aria-pressed="'+(k===ivK)+'"'+(ks.length<2?' data-one="1"':'')+'><span>'+cap(kn(k,1))+'</span><small>'+k+'</small></button>'}).join('');
     if(rk){var rs={r:d.r,a:d.a,k:ivK};clearTimeout(rkT);rkT=setTimeout(function(){rk.set(rs)},60)}
-    var c={todo:0,ct:0,ok:0,dv:0,cf:0},html='',L=nums(d,ivK),N=0,vi=0;
-    L.forEach(function(n){var p=ivPos(d,ivK,n,H);if(p.s!=='vz'){N++;c[p.s==='pa'?'todo':p.s]++}
-      var f=p.s==='pa'?'todo':p.s;if(!(ivF0==='all'||ivF0===f))return;html+=ivTile(d,ivK,n,p,vi++)});
+    var c={todo:0,feito:0},html='',L=nums(d,ivK),N=0,vi=0;
+    L.forEach(function(n){var p=ivPos(d,ivK,n,H);if(p.s!=='vz'){N++;c[p.s==='pa'||p.s==='todo'?'todo':'feito']++}
+      var f=p.s==='pa'||p.s==='todo'?'todo':p.s==='vz'?'vz':'feito';if(!(ivF0==='all'||ivF0===f))return;html+=ivTile(d,ivK,n,p,vi++)});
     var gg=$('iv-grid'),gk=ivSel+'|'+ivK+'|'+ivF0;gg.innerHTML=html;$('iv-empty').hidden=!!html;
     gg.classList.remove('gx-in');if(gk!==ivGK){ivGK=gk;void gg.offsetWidth;gg.classList.add('gx-in')}
     $('iv-title').textContent='R'+d.r+' · '+andar(d)+' · '+cap(kn(ivK,1));
     $('iv-sub').textContent=tl('{0} com código para contar',N);
     $('iv-ph').textContent=tl('Andamento do inventário');
     var dn=N-c.todo;$('iv-pct').innerHTML='<b>'+(N?Math.round(dn/N*100):0)+'%</b><span>'+esc(tl('contado · {0} de {1}',dn,N))+'</span>';
-    bw($('iv-bok'),N?c.ok/N:0);bw($('iv-bct'),N?c.ct/N:0);bw($('iv-bcf'),N?c.cf/N:0);bw($('iv-bdv'),N?c.dv/N:0);
-    ['todo','ct','ok','dv','cf'].forEach(function(k){$('iv-n-'+k).textContent=c[k]});
+    bw($('iv-bok'),N?c.feito/N:0);
+    ['todo','feito'].forEach(function(k){$('iv-n-'+k).textContent=c[k]});
     [].forEach.call(vinv.querySelectorAll('[data-ivf]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.ivf===ivF0))});
     var fn=$('iv-fnote');fn.hidden=ivF0==='all';if(ivF0!=='all')fn.innerHTML=esc(tl('Mostrando só: {0}.',tl(IVN[ivF0]).toLowerCase()))+' <button type="button" data-ivf="all">'+esc(tl('Mostrar todos'))+'</button>';
     var tot=0;ruas[d.r].forEach(function(id){var x=rdocs[id];kinds(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
