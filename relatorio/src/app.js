@@ -3415,7 +3415,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var gc=gcode(d,k,n),body,badge='';
     if(p.s==='vz'){var s=gst(d,k,n);body='<span class="gx-t">'+esc(tl(s==='sc'?'Sem código':s==='no'?'Vazio':'Não colocado no sistema'))+'</span>'}
     else{var M=p.cs.length>3?2:p.cs.length,lg=Math.max.apply(null,p.cs.slice(0,M).map(function(c){return c.length}));
-      body='<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+p.cs.slice(0,M).map(function(c,j){var q=p.qs[j];return '<span>'+esc(c)+(q?'<em class="iv-q">'+ivF(q.qt)+' '+esc(q.un||'')+'</em>':'')+'</span>'}).join('')+(p.cs.length>M?'<span class="gx-m">+'+(p.cs.length-M)+'</span>':'')+'</span>';
+      body='<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+p.cs.slice(0,M).map(function(c,j){var q=p.qs[j];var dd=core(ivInfo(c).d);return '<span>'+esc(c)+(dd?'<small class="iv-dd">'+esc(dd)+'</small>':'')+(q?'<em class="iv-q">'+ivF(q.qt)+' '+esc(q.un||'')+'</em>':'')+'</span>'}).join('')+(p.cs.length>M?'<span class="gx-m">+'+(p.cs.length-M)+'</span>':'')+'</span>';
       if(p.s==='pa')badge='<i class="gx-kg">'+p.aqui+'/'+p.cs.length+'</i>'}
     var V=p.s==='pa'?'todo':p.s,lab={vz:'sem código',todo:'não contado',ct:'contado',ok:'confere com o Protheus',dv:'divergente',cf:'divergência confirmada'}[V];
     return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-ivp="'+k+'|'+n+'" data-s="'+(V==='todo'||V==='vz'?'todo':'ok')+'" data-v="'+V+'"'+(V==='vz'?' disabled':'')+' aria-label="'+gc+', '+esc(tl(lab))+'">'

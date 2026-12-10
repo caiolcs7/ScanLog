@@ -1023,3 +1023,4 @@ html.esp .gl.gx.ivt[data-v="dv"] .iv-q{color:#b91c1c}
 .iv-w .cf-box.iv>*,.iv-res>*{flex-shrink:0}
 .iv-md,.iv-bar .seg{flex:none}
 .iv-l em{white-space:nowrap}
+.iv-dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:1px 0 2px;font-family:var(--f-body);font-size:11.5px;font-weight:500;line-height:1.3;letter-spacing:0;color:var(--muted)}
