@@ -9,7 +9,7 @@ as $$
   select nullif(btrim(
     case when coalesce(p_peso, 0) > 0
           and not (p_peso >= 1 and p_peso = trunc(p_peso) and t is not null and trunc(t) = p_peso)
-      then concat_ws(' ', regexp_replace(d, '\s*-?\s*PESO\s*:?\s*[0-9][0-9.,]*\s*(KG|G)?\M', '', 'gi'), 'PESO: ' || replace(trim(trailing '.' from trim(trailing '0' from p_peso::text)), '.', ',') || ' KG')
+      then concat_ws(' ', regexp_replace(d, '\s*-?\s*PESO\s*:?\s*[0-9][0-9.,]*\s*(KG|G)?\M', '', 'gi'), 'PESO: ' || replace(case when p_peso::text like '%.%' then rtrim(rtrim(p_peso::text, '0'), '.') else p_peso::text end, '.', ',') || ' KG')
       else d end), '')
   from (
     select case
@@ -19,7 +19,7 @@ as $$
           else concat_ws(' ', p_desc, '*ESTOQUE: ' || e) end
       else p_desc end as d,
       (select case when v ~ '^[0-9]*\.?[0-9]+$' then v::numeric end
-         from (select replace(substring(p_desc from '(?i)PESO\s*:?\s*([0-9][0-9.,]*)\s*KG'), ',', '.') as v) as w) as t
+         from (select replace(substring(p_desc from '(?i)PESO\s*:?\s*([0-9][0-9.,]*)'), ',', '.') as v) as w) as t
     from (select btrim(coalesce(p_espec, '')) as e) as x
   ) as y
 $$;
