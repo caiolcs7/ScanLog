@@ -3486,7 +3486,6 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
           :(o.liq!=null?'<div class="iv-rq"><span>'+esc(tl('Peso necessário'))+'</span><b>'+ivF(o.liq,3)+'</b><i>kg</i></div><p class="iv-rs">'+esc(tara.kg?tl('Na balança com {0}: {1} kg',tl(tara.n).toLowerCase(),ivF(o.br,3)):tl('Peso líquido, sem recipiente'))+'</p>':'<p class="iv-rs">'+esc(tl('Sem peso unitário: não dá para mostrar os kg.'))+'</p>');
         var cmp='';if(i.sd!=null){var tot=o.qt+(out?out.q:0),df=tot-i.sd,tol=ivTol(un,i.sd),pc=i.sd?df/i.sd*100:null,v=Math.abs(df)<=tol?'ok':'dv',parc=out&&out.n+1<out.N;
           cmp='<dl class="iv-cmp"><div><dt>'+esc(tl('Saldo no Protheus'))+'</dt><dd>'+ivF(i.sd)+' '+esc(un)+'</dd></div>'
-            +(out&&out.N>1?'<div><dt>'+esc(tl('Total contado ({0} de {1} endereços)',out.n+1,out.N))+'</dt><dd>'+ivF(tot)+' '+esc(un)+'</dd></div>':'')
             +'</dl>'}
         else cmp='<p class="iv-note">'+esc(tl('Sem saldo do Protheus para este código.'))+'</p>';
         res=big+cmp}
