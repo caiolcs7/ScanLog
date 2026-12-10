@@ -99,3 +99,40 @@ test('espelho: código embaixo do número, sem legenda, botão imprimir', async 
   const textos = await page.locator('.gl.gx .gx-t').allTextContents();
   expect(textos.every((t) => t.trim().length > 0)).toBe(true);
 });
+
+test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.tabs button')).toHaveCount(4);
+  await page.locator('.tabs [data-tab="inv"]').click();
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  // TESTPAR001: PESO 0,005 KG no descritivo, saldo 120 UN
+  await expect(page.locator('#iv-pu')).toHaveValue('5');
+  await page.locator('[data-ivt="ga"]').click(); // galão azul, 1 kg
+  await page.locator('#iv-br').fill('1,6');
+  await expect(page.locator('.iv-rq b')).toHaveText('120');
+  await expect(page.locator('.iv-cmp')).toContainText('120 UN');
+  await page.locator('#iv-nm').fill('Teste');
+  await page.locator('#iv-ok').click();
+  await expect(page.locator('#iv-ok')).toContainText('Confirmar 120');
+  await page.locator('#iv-ok').click();
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ok');
+  // só quantidade: mostra os kg
+  await page.locator('#iv-grid [data-ivp="G|2"]').click();
+  await page.locator('[data-ivmd="q"]').click();
+  await page.locator('#iv-pu').fill('10');
+  await page.locator('#iv-qt').fill('50');
+  await expect(page.locator('.iv-rq b')).toHaveText('0,5');
+  await page.locator('.iv-x').click();
+  // avulso por Data Matrix
+  await page.locator('[data-ivm="av"]').click();
+  await page.locator('#iv-q').fill('~1251TESTPAR001~13712');
+  await page.locator('#iv-q').press('Enter');
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+});
+
+test('Relatório normal não tem aba Inventário', async ({ page }) => {
+  await expect(page.locator('.tabs [data-tab="inv"]')).toHaveCount(0);
+});
