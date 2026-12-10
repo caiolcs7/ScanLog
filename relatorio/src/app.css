@@ -891,7 +891,7 @@ html.esp .gx[data-s="todo"] .ct-s{display:none}
   html.esp .gx-c{font-size:16pt;color:#000}
   html.esp .gx-c.gx-m{font-size:14pt}
   html.esp .gx-c.gx-l{font-size:12pt}
-  /* Três linhas de 12 mm para escrever à mão de caneta (código, descritivo curto ou correção) */
+  /* Duas linhas para escrever à mão (código, descritivo curto ou correção) */
   html.esp .gx-w{display:block;flex:none;position:relative;height:36mm;margin-top:2mm;border-bottom:.8pt solid #6b7378}
   html.esp .gx-w::before,html.esp .gx-w::after{content:"";position:absolute;left:0;right:0;border-top:.8pt solid #6b7378}
   html.esp .gx-w::before{top:12mm}
@@ -1049,3 +1049,5 @@ html.esp .iv-v .seg.seg2,.iv-w .seg.seg2{grid-template-columns:repeat(2,minmax(0
 .ivt .gx-c>span+span{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .iv-req{font-weight:500;color:var(--accent-ink);margin-left:4px}
 .iv-need .iv-es button{border-color:#dc2626}
+.iv-vzh{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--accent-ink)}
+html.esp .gl.gx.ivt[data-v="vz"]{opacity:.75;cursor:pointer}
