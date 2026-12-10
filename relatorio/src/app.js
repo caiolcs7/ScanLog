@@ -3361,7 +3361,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     vinv=h('<div class="view iv-v" id="v-inv" hidden>'
       +'<section class="iv-bar" aria-label="Inventário"><div class="seg seg2 iv-mode" role="group" aria-label="Tipo de inventário"><button type="button" data-ivm="rua">'+TL('Por rua')+'</button><button type="button" data-ivm="av">'+TL('Avulso')+'</button></div>'
       +'<form class="iv-scan" id="iv-scan" autocomplete="off"><label class="iv-sl" for="iv-q">'+TL('Código ou Data Matrix')+'</label><div class="iv-sr"><input id="iv-q" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="'+esc(tl('Digite ou leia o código'))+'"><button class="btn-ghost-s iv-cam" type="button" id="iv-cam" aria-label="'+esc(tl('Ler com a câmera'))+'">'+CAM+'<span>'+TL('Câmera')+'</span></button><button class="btn" type="submit">'+TL('Contar')+'</button></div></form>'
-      +'<p class="iv-who" id="iv-who"></p></section>'
+      +'</section>'
       +'<div id="iv-rua" class="view">'
       +'<section class="ru-pick" aria-label="Escolher rua"><div class="ru-lbl"><h2 class="h2">'+TL('Rua')+'</h2><span id="iv-pn"></span></div><div class="chips" id="iv-chips" role="group" aria-label="Rua"></div><div class="ru-sw"><div class="seg seg2" id="iv-and" role="group" aria-label="Andar"></div><div class="seg seg2" id="iv-kind" role="group" aria-label="Tipo"></div></div></section>'
       +'<section class="panel prog" aria-label="Andamento do inventário"><div class="prog-top"><h2 class="h2" id="iv-ph"></h2><p class="pct" id="iv-pct"></p></div><div class="bar iv-bar5" aria-hidden="true"><i class="b-iok" id="iv-bok"></i></div>'
@@ -3380,7 +3380,6 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(!vinv||vinv.hidden)return;
     [].forEach.call(vinv.querySelectorAll('[data-ivm]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.ivm===ivMode))});
     $('iv-rua').hidden=ivMode!=='rua';$('iv-av').hidden=ivMode!=='av';
-    $('iv-who').innerHTML=IV.quem?esc(tl('Contando como {0}',IV.quem))+' · <button type="button" class="btn-link" id="iv-nome">'+esc(tl('trocar'))+'</button>':'<button type="button" class="btn-link" id="iv-nome">'+esc(tl('Informe seu nome para registrar quem contou'))+'</button>';
     var H=ivHist();
     if(ivMode==='av')return ivAvRender(H);
     var list=ids();if(!list.length){$('iv-title').textContent=tl('Carregando as ruas…');return}
@@ -3435,10 +3434,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     $('iv-avn').innerHTML='<b>'+ord.length+'</b><span>'+esc(tl(ord.length===1?'código contado':'códigos contados'))+'</span>';
     $('iv-xa').disabled=!ord.length;
     if(!ord.length){$('iv-avl').innerHTML='<p class="empty">'+esc(tl('Digite ou leia um código acima para contar sem rua. O peso vem sozinho; escolha o recipiente e pese.'))+'</p>';return}
-    $('iv-avl').innerHTML='<div class="iv-tw"><table class="iv-tb"><thead><tr><th>'+esc(tl('Código'))+'</th><th class="n">'+esc(tl('Contado'))+'</th><th class="n">'+esc(tl('Protheus'))+'</th><th class="n">'+esc(tl('Diferença'))+'</th><th>'+esc(tl('Quem / quando'))+'</th><th></th></tr></thead><tbody>'
+    $('iv-avl').innerHTML='<div class="iv-tw"><table class="iv-tb"><thead><tr><th>'+esc(tl('Código'))+'</th><th class="n">'+esc(tl('Contado'))+'</th><th class="n">'+esc(tl('Protheus'))+'</th><th class="n">'+esc(tl('Diferença'))+'</th><th>'+esc(tl('Quando'))+'</th><th></th></tr></thead><tbody>'
       +ord.map(function(g){var x=last[g],c=x.cod,i=ivInfo(c),df=i.sd==null?null:x.qt-i.sd,h={length:nn[g]},tol=ivTol(i.un,i.sd);
         return '<tr data-iva-c="'+esc(c)+'"><td><button type="button" class="iv-cl" data-ivo="'+esc(c)+'" data-ivoe="'+esc(x.ea||'')+'">'+esc(c)+'</button>'+(x.ea?'<small class="iv-ad">'+esc(x.ea)+'</small>':'')+'<small>'+esc(core(i.d)||tl('sem descritivo'))+'</small></td><td class="n"><b>'+ivF(x.qt)+'</b> '+esc(x.un||i.un)+(h.length>1?'<small>'+esc(tl('{0}ª contagem',h.length))+'</small>':'')+'</td><td class="n">'+(i.sd==null?'—':ivF(i.sd))+'</td>'
-          +'<td class="n">'+(df==null?'—':'<span class="iv-df" data-v="'+(Math.abs(df)<=tol?'ok':'dv')+'">'+ivSg(df)+'</span>')+'</td><td><small>'+esc((x.q||'—')+' · '+ivWhen(x.t))+'</small></td><td><button type="button" class="btn-link iv-rm" data-ivrm="'+esc(g)+'">'+esc(tl('Remover'))+'</button></td></tr>'}).join('')
+          +'<td class="n">'+(df==null?'—':'<span class="iv-df" data-v="'+(Math.abs(df)<=tol?'ok':'dv')+'">'+ivSg(df)+'</span>')+'</td><td><small>'+esc(ivWhen(x.t))+'</small></td><td><button type="button" class="btn-link iv-rm" data-ivrm="'+esc(g)+'">'+esc(tl('Remover'))+'</button></td></tr>'}).join('')
       +'</tbody></table></div>';
   }
 
@@ -3505,9 +3504,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       var main=st.m==='p'?'<label class="iv-f iv-big"><span class="iv-l">'+esc(tl('Peso bruto na balança (kg)'))+'</span><input id="iv-br" type="text" inputmode="decimal" value="'+esc(st.br)+'" placeholder="0,000"></label>'
         :'<label class="iv-f iv-big"><span class="iv-l">'+esc(tl('Quantidade contada ({0})',un))+'</span><input id="iv-qt" type="text" inputmode="decimal" value="'+esc(st.qt)+'" placeholder="0"></label>';
       var res=resHtml(o);
-      var hs=hh.length?'<details class="iv-h"><summary>'+esc(tl(hh.length>1?'{0} contagens anteriores':'{0} contagem anterior',hh.length))+'</summary><ol>'+hh.map(function(x,j){return '<li><b>'+(j+1)+'ª</b> '+ivF(x.qt)+' '+esc(x.un||un)+' · '+esc(x.q||'—')+' · '+ivWhen(x.t)+(x.m==='p'?' · '+esc(tl(taraDe(x.ta).n))+' '+ivF(x.br)+' kg':'')+'</li>'}).join('')+'</ol></details>':'';
+      var hs=hh.length?'<details class="iv-h"><summary>'+esc(tl(hh.length>1?'{0} contagens anteriores':'{0} contagem anterior',hh.length))+'</summary><ol>'+hh.map(function(x,j){return '<li><b>'+(j+1)+'ª</b> '+ivF(x.qt)+' '+esc(x.un||un)+' · '+ivWhen(x.t)+(x.m==='p'?' · '+esc(tl(taraDe(x.ta).n))+' '+ivF(x.br)+' kg':'')+'</li>'}).join('')+'</ol></details>':'';
       var eaF=st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Endereço (opcional)'))+'</span><input id="iv-ea" type="text" autocapitalize="characters" spellcheck="false" value="'+esc(st.ea||'')+'" placeholder="'+esc(tl('ex.: R14A1C01EP01 ou R14A1G05'))+'"></label>':'';
-      var who=IV.quem?'':'<label class="iv-f"><span class="iv-l">'+esc(tl('Seu nome (fica na planilha)'))+'</span><input id="iv-nm" type="text" autocomplete="name" value="'+esc(st.nm||'')+'"></label>';
+      var who='';
       w.innerHTML='<div class="cf-box iv" role="dialog" aria-modal="true" aria-labelledby="iv-t">'
         +'<div class="iv-hd"><div class="iv-hx"><p class="iv-k">'+esc(lbOf(st.end))+(function(){var a=ivAdr(c,st.end);return a.length&&st.end.indexOf('AD|')!==0?' · <span class="iv-ak">'+esc(a.join(' · '))+'</span>':''})()+(hh.length?' · <span class="iv-rc">'+esc(tl('{0}ª contagem',hh.length+1))+'</span>':'')+'</p><h3 class="iv-c" id="iv-t">'+esc(c)+'</h3><p class="iv-d">'+esc(core(i.d)||tl('Sem descritivo no relatório'))+'</p></div><button type="button" class="iv-x" data-x aria-label="'+esc(tl('Fechar'))+'">✕</button></div>'
         +codes+ends+eaF
@@ -3530,9 +3529,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(b.dataset.ive){st.end=b.dataset.ive;st.arm=false;paint();return}
       if(b.dataset.ivc){ivOpen(b.dataset.ivc,endK,r,cs);return}
       if(b.id==='iv-ok'){var o=calc();if(o.qt==null||o.err)return;
-        var nm=IV.quem||(st.nm||'').trim();if(!nm){var f=$('iv-nm');if(f){f.focus();f.classList.add('iv-bad')}toast('Informe seu nome.');return}
         if(!st.arm){st.arm=true;inputOnly();clearTimeout(st.at);st.at=setTimeout(function(){if(ivW===w&&st.arm){st.arm=false;inputOnly()}},5000);return}
-        IV.quem=nm;var rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),q:nm,cod:c,end:st.end,lb:lbOf(st.end),r:r||null,m:st.m,ta:st.ta,tk:o.t.kg,br:o.br,pu:i.un==='KG'?null:o.pu,pm:!!st.pm,qt:o.qt,sd:i.sd,un:i.un};if(st.end==='AV'){var ea=String(st.ea||'').toUpperCase().replace(/\s+/g,'');if(ea){rec.ea=ea;var mr=/^R(\d\d)/.exec(ea);if(mr)rec.r=mr[1]}}
+        var rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),cod:c,end:st.end,lb:lbOf(st.end),r:r||null,m:st.m,ta:st.ta,tk:o.t.kg,br:o.br,pu:i.un==='KG'?null:o.pu,pm:!!st.pm,qt:o.qt,sd:i.sd,un:i.un};if(st.end==='AV'){var ea=String(st.ea||'').toUpperCase().replace(/\s+/g,'');if(ea){rec.ea=ea;var mr=/^R(\d\d)/.exec(ea);if(mr)rec.r=mr[1]}}
         IV.c.push(rec);ivSave();ivClose();invRender();
         toast(tl('Contagem salva: {0} {1} {2}.',c,ivF(o.qt),i.un));
       }
@@ -3542,11 +3540,6 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var f0=$(st.m==='p'?(i.p||i.un==='KG'?'iv-br':'iv-pu'):'iv-qt');if(f0)setTimeout(function(){f0.focus()},60);
   }
 
-  function ivNome(){var w=document.createElement('div');w.className='cf';
-    w.innerHTML='<form class="cf-box iv-nmf" role="dialog" aria-modal="true"><p class="cf-t">'+esc(tl('Quem está contando?'))+'</p><p class="cf-d">'+esc(tl('O nome sai na planilha ao lado de cada contagem.'))+'</p><input type="text" class="iv-nmi" autocomplete="name" value="'+esc(IV.quem||'')+'"><div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn" type="submit">'+esc(tl('Salvar'))+'</button></div></form>';
-    document.body.appendChild(w);var inp=w.querySelector('input');setTimeout(function(){inp.focus();inp.select()},60);
-    w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]'))w.remove()});
-    w.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var v=inp.value.trim();if(!v){inp.focus();return}IV.quem=v;ivSave();w.remove();invRender()})}
 
   /* ---------- Câmera (ZXing, só no clique; mesmo leitor da calculadora Bombcal) ---------- */
   var zxP=null;
@@ -3573,17 +3566,17 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       var wb=new EX.Workbook();wb.creator='Stoq · Inventário';wb.created=new Date();
       var ws=wb.addWorksheet(nome,{views:[{state:'frozen',ySplit:4,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.5,header:.2,footer:.2}}});
       ws.headerFooter.oddFooter='&L&8'+nome+'&R&8'+tl('Página &P de &N');
-      var H=['Endereço','Endereço completo','Código','Descritivo','Un','Peso unit. (kg)','Recipiente','Peso bruto (kg)','Contado','Saldo Protheus','Diferença','Dif. %','Situação','Contado por','Data','Contagens'];
-      ws.columns=[14,30,22,44,6,12,15,12,11,12,11,9,18,16,16,10].map(function(w){return {width:w}});
+      var H=['Endereço','Endereço completo','Código','Descritivo','Un','Peso unit. (kg)','Recipiente','Peso bruto (kg)','Contado','Saldo Protheus','Diferença','Dif. %','Situação','Data','Contagens'];
+      ws.columns=[14,30,22,44,6,12,15,12,11,12,11,9,18,16,10].map(function(w){return {width:w}});
       var L=H.length;ws.mergeCells(1,1,1,L);var t=ws.getCell('A1');t.value=titulo;t.font={name:'Calibri',size:22,bold:true,color:{argb:C.ink}};ws.getRow(1).height=36;
       ws.mergeCells(2,1,2,L);var s=ws.getCell('A2');s.value=sub;s.font={name:'Calibri',size:11,color:{argb:C.mut}};ws.getRow(2).height=20;
       ws.getRow(3).height=5;for(var j=1;j<=L;j++)ws.getCell(3,j).border={top:{style:'thick',color:{argb:C.acc}}};
       var hr=ws.getRow(4);hr.values=H.map(function(x){return tl(x)});hr.height=28;
       hr.eachCell(function(cl,j){cl.font={name:'Calibri',size:11,bold:true,color:{argb:'FFFFFFFF'}};cl.fill={type:'pattern',pattern:'solid',fgColor:{argb:C.ink}};cl.alignment={vertical:'middle',horizontal:j>=6&&j<=12&&j!==7?'right':'left',wrapText:true}});
-      linhas.forEach(function(l,n){var r=ws.addRow([l.e,l.fa,l.c,l.d,l.un,l.pu,l.ta,l.br,l.qt,l.sd,l.df,l.pc,tl(l.sl),l.q,l.t?new Date(l.t-new Date(l.t).getTimezoneOffset()*60000):null,l.n||null]);r.height=18;
-        r.eachCell({includeEmpty:true},function(cl,j){cl.font={name:'Calibri',size:11,color:{argb:C.ink}};cl.alignment={vertical:'middle',horizontal:j>=6&&j<=12&&j!==7?'right':j===16?'center':'left'};
+      linhas.forEach(function(l,n){var r=ws.addRow([l.e,l.fa,l.c,l.d,l.un,l.pu,l.ta,l.br,l.qt,l.sd,l.df,l.pc,tl(l.sl),l.t?new Date(l.t-new Date(l.t).getTimezoneOffset()*60000):null,l.n||null]);r.height=18;
+        r.eachCell({includeEmpty:true},function(cl,j){cl.font={name:'Calibri',size:11,color:{argb:C.ink}};cl.alignment={vertical:'middle',horizontal:j>=6&&j<=12&&j!==7?'right':j===15?'center':'left'};
           if(n%2)cl.fill={type:'pattern',pattern:'solid',fgColor:{argb:C.band}};cl.border={bottom:{style:'hair',color:{argb:C.line}}}});
-        r.getCell(6).numFmt='0.000##';r.getCell(8).numFmt='0.000';r.getCell(9).numFmt='#,##0.###';r.getCell(10).numFmt='#,##0.###';r.getCell(11).numFmt='+#,##0.###;-#,##0.###;0';r.getCell(12).numFmt='+0.0%;-0.0%;0%';r.getCell(15).numFmt='dd/mm/yyyy hh:mm';
+        r.getCell(6).numFmt='0.000##';r.getCell(8).numFmt='0.000';r.getCell(9).numFmt='#,##0.###';r.getCell(10).numFmt='#,##0.###';r.getCell(11).numFmt='+#,##0.###;-#,##0.###;0';r.getCell(12).numFmt='+0.0%;-0.0%;0%';r.getCell(14).numFmt='dd/mm/yyyy hh:mm';
         r.getCell(2).font={name:'Consolas',size:10,color:{argb:C.ink}};r.getCell(3).font={name:'Consolas',size:10.5,bold:true,color:{argb:C.ink}};
         var k=C[l.k]||C.todo,sc=r.getCell(13);sc.fill={type:'pattern',pattern:'solid',fgColor:{argb:k[0]}};sc.font={name:'Calibri',size:11,bold:true,color:{argb:k[1]}};
         if(l.k==='dv'||l.k==='cf')r.getCell(11).font={name:'Calibri',size:11,bold:true,color:{argb:C.dv[1]}}});
@@ -3635,8 +3628,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(b.id==='iv-cam'){ivCam();return}
       if(b.id==='iv-xr'){ivExpRua();return}
       if(b.id==='iv-xa'){ivExpAv();return}
-      if(b.id==='iv-nome'){ivNome();return}
-    });
+          });
     $('iv-scan').addEventListener('submit',function(e){e.preventDefault();var q=$('iv-q'),v=q.value;q.value='';if(v.trim())ivGo(v)});
   }
 

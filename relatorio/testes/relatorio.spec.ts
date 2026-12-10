@@ -114,10 +114,15 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await page.locator('#iv-br').fill('1,632'); // (1,632 − 1) kg ÷ 5 g × 0,95 = 120,08 → 120
   await expect(page.locator('.iv-rq b')).toHaveText('120');
   await expect(page.locator('.iv-cmp')).toContainText('120 UN');
-  await page.locator('#iv-nm').fill('Teste');
   await page.locator('#iv-ok').click();
   await expect(page.locator('#iv-ok')).toContainText('Confirmar 120');
   await page.locator('#iv-ok').click();
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ct');
+  // a contagem fica no aparelho: some do localStorage e volta do IndexedDB
+  await page.waitForTimeout(300);
+  await page.evaluate(() => localStorage.removeItem('stoq-inventario-v1'));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.tabs [data-tab="inv"]').click();
   await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ct');
   // só quantidade: mostra os kg
   await page.locator('#iv-grid [data-ivp="G|2"]').click();
