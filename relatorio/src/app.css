@@ -1047,3 +1047,5 @@ html.esp .iv-v .seg.seg2,.iv-w .seg.seg2{grid-template-columns:repeat(2,minmax(0
 @media (min-width:561px){.iv-ta .iv-tn{min-height:2.4em;display:flex;align-items:center}}
 @media (max-width:560px){.iv-in input{height:50px}}
 .ivt .gx-c>span+span{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.iv-req{font-weight:500;color:var(--accent-ink);margin-left:4px}
+.iv-need .iv-es button{border-color:#dc2626}
