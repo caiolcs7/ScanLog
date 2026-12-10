@@ -1030,3 +1030,20 @@ html.esp .gl.gx.ivt[data-v="todo"]{--gx:#dc2626;--gx-ink:#fff;--gx-line:#b91c1c}
 html.esp .gl.gx.ivt[data-v="ct"]{--gx:#15803d;--gx-ink:#fff;--gx-line:#0f6a31}
 html.esp .gl.gx.ivt[data-v="ct"] .iv-q{color:var(--ink)}
 .iv-dot[data-v="todo"]{background:#dc2626;box-shadow:none}
+/* Inventário: ajuste de ritmo (caio 10/12) */
+html.esp .iv-v .seg.seg2,.iv-w .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.iv-sr input{font-size:16px}
+.iv-ta{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.iv-ta button{gap:3px;padding:8px 4px}
+.iv-ta .iv-t0{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px;min-height:36px;padding:0 10px}
+.iv-tk{font-family:var(--f-body);font-variant-numeric:tabular-nums;letter-spacing:0}
+.iv-pu input{margin:0}
+.iv-src{align-self:flex-start;font-style:normal;font-size:12px;font-weight:500;color:var(--muted);margin-top:-1px}
+.iv-src[data-x="falta"]{color:#b91c1c}
+.iv-src[data-x="ed"]{color:var(--ink-2)}
+.iv-in{align-items:start}
+@media (max-width:560px){.iv-ta{grid-template-columns:repeat(3,minmax(0,1fr))}.iv-ta img{width:34px;height:34px}.iv-tn,.iv-tk{font-size:11px}.iv-ta button{padding:7px 3px}.iv-ta .iv-t0{min-height:34px}}
+.iv-in input{height:56px}
+@media (min-width:561px){.iv-ta .iv-tn{min-height:2.4em;display:flex;align-items:center}}
+@media (max-width:560px){.iv-in input{height:50px}}
+.ivt .gx-c>span+span{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
