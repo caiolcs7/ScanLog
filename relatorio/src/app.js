@@ -2452,10 +2452,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var gxK='';
   function gxTxt(d,k,n,s,cf){
     var g=gal(d,k,n),cs=((g&&g.i)||[]).map(function(x){return x.c}).filter(function(c){return c&&c!==SC});
+    /* caio (10/12): descritivo embaixo do código */
+    var dsc={};((g&&g.i)||[]).forEach(function(x){if(x.c&&x.d&&!dsc[x.c])dsc[x.c]=x.d});
     var pc=cf&&gcf(d,k,n);if(pc&&!cs.length)cs=pc.map(function(x){return x&&x.c}).filter(Boolean);
     if(cs.length){
       var M=cs.length>3?2:cs.length,lg=Math.max.apply(null,cs.slice(0,M).map(function(c){return c.length}));
-      return '<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+cs.slice(0,M).map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+(cs.length>M?'<span class="gx-m">+'+(cs.length-M)+'</span>':'')+'</span>';
+      return '<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+cs.slice(0,M).map(function(c){var dd=core(trD(dsc[c]||(state.px&&state.px[c]&&state.px[c][0])||'')).replace(/[\s*]+$/,'');return '<span>'+esc(c)+(dd?'<small class="iv-dd">'+esc(dd)+'</small>':'')+'</span>'}).join('')+(cs.length>M?'<span class="gx-m">+'+(cs.length-M)+'</span>':'')+'</span>';
     }
     return '<span class="gx-t">'+esc(tl(s==='no'?'Vazio e sem código':s==='sc'?'Sem código':s==='todo'?'Não colocado no sistema':''))+'</span>';
   }
