@@ -972,7 +972,7 @@ html.esp .gl.gx.ivt[data-v="dv"] .iv-q{color:#b91c1c}
 .iv-l em{font-style:normal;font-weight:500;margin-left:4px;padding:1px 6px;border-radius:4px;background:var(--sunk);color:var(--ink-2)}
 .iv-l em[data-x="falta"]{background:#fde2e1;color:#b91c1c}
 .iv-md{max-width:none}
-.iv-ta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.iv-ta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .iv-ta button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 4px 7px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);text-align:center}
 .iv-ta img{width:40px;height:40px;object-fit:contain;mix-blend-mode:multiply}
 .iv-ta0{display:grid;place-items:center;width:40px;height:40px;color:var(--muted);font-size:18px}
