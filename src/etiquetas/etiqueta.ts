@@ -100,7 +100,10 @@ export function modulos(dados: string, gs1: boolean) {
         for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
           const [xi, yi] = p[i],
             [xj, yj] = p[j];
-          if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi)
+          if (
+            yi > py !== yj > py &&
+            px < ((xj - xi) * (py - yi)) / (yj - yi) + xi
+          )
             dentro = !dentro;
         }
       linha.push(dentro ? 1 : 0);
@@ -184,18 +187,26 @@ export type Produto = {
 export function etiquetaProduto(p: Produto): Etiqueta {
   const cod = ascii(p.codigo.trim());
   const dados = `(251)${cod}(37)1`;
-  const desc = quebrar(ascii(descritivoLimpo(p.descricao)), 34, 2);
+  const limpo = ascii(descritivoLimpo(p.descricao));
   const peso = pesoTexto(p.descricao, p.peso_liquido ?? null);
-  const fc: Fonte = larguraTexto(cod, 5) <= XW ? 5 : 4;
-  const el: Elemento[] = [
-    ...matriz(dados, true),
-    divisoria,
-    texto(222, X0, 1, 'CODIGO'),
-    texto(152, X0, fc, cod),
-    linha(140),
-    ...desc.map((l, i) => texto(105 - 32 * i, X0, 2, l)),
-    linha(62),
-  ];
+  const el: Elemento[] = [...matriz(dados, true), divisoria];
+  // O descritivo sai sempre inteiro: a letra diminui conforme o tamanho.
+  const grande = quebrar(limpo, 34, 99);
+  const medio = quebrar(limpo, 41, 99);
+  if (grande.length <= 2 || medio.length <= 4) {
+    const fc: Fonte = larguraTexto(cod, 5) <= XW ? 5 : 4;
+    el.push(texto(222, X0, 1, 'CODIGO'), texto(152, X0, fc, cod), linha(140));
+    if (grande.length <= 2)
+      grande.forEach((l, i) => el.push(texto(105 - 32 * i, X0, 2, l)));
+    else medio.forEach((l, i) => el.push(texto(120 - 18 * i, X0, 1, l)));
+  } else {
+    // Descritivo longo: código menor no topo e até 7 linhas de texto miúdo.
+    el.push(texto(205, X0, 3, cod), linha(196));
+    quebrar(limpo, 41, 7).forEach((l, i) =>
+      el.push(texto(177 - 18 * i, X0, 1, l)),
+    );
+  }
+  el.push(linha(62));
   if (peso) el.push(texto(24, X0, 1, 'PESO LIQ.'), texto(18, 365, 3, peso));
   return { elementos: el, dados };
 }
