@@ -12,7 +12,13 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { buscarCodigos, catalogo, filtrar, type Catalogo, type Item } from './dados';
+import {
+  buscarCodigos,
+  catalogo,
+  filtrar,
+  type Catalogo,
+  type Item,
+} from './dados';
 import {
   descritivoLimpo,
   etiquetaEndereco,
@@ -66,7 +72,9 @@ export function App() {
   const [impressora, setImpressora] = useState(
     () => localStorage.getItem(IMPRESSORA) ?? '',
   );
-  const [aviso, setAviso] = useState<{ t: string; tipo: 'ok' | 'erro' } | null>(null);
+  const [aviso, setAviso] = useState<{ t: string; tipo: 'ok' | 'erro' } | null>(
+    null,
+  );
   const [enviando, setEnviando] = useState(false);
   const [ajuda, setAjuda] = useState(false);
   const [arrastando, setArrastando] = useState(false);
@@ -79,7 +87,11 @@ export function App() {
     if (forcar) setCat(null);
     catalogo(forcar, setLidos)
       .then(setCat)
-      .catch(() => setErro('Não foi possível baixar os códigos. Confira a internet e tente de novo.'));
+      .catch(() =>
+        setErro(
+          'Não foi possível baixar os códigos. Confira a internet e tente de novo.',
+        ),
+      );
   }, []);
   useEffect(() => carregar(false), [carregar]);
 
@@ -108,7 +120,10 @@ export function App() {
   }, [impressora]);
   useEffect(() => {
     if (!aviso) return;
-    const t = setTimeout(() => setAviso(null), aviso.tipo === 'erro' ? 7000 : 3500);
+    const t = setTimeout(
+      () => setAviso(null),
+      aviso.tipo === 'erro' ? 7000 : 3500,
+    );
     return () => clearTimeout(t);
   }, [aviso]);
 
@@ -120,15 +135,45 @@ export function App() {
     if (!cat) return [];
     return aba === 'produto'
       ? filtrar(cat.produtos, q, (p) => `${p.codigo} ${p.descricao ?? ''}`)
-      : filtrar(cat.enderecos, q, (e) => `${e.endereco} ${e.codigos.join(' ')}`);
+      : filtrar(
+          cat.enderecos,
+          q,
+          (e) => `${e.endereco} ${e.codigos.join(' ')}`,
+        );
   }, [cat, aba, q]);
+
+  // Itens que entraram na fila antes do catálogo carregar ganham descritivo e peso depois.
+  useEffect(() => {
+    if (!porCodigo.size) return;
+    setFila((f) => {
+      let mudou = false;
+      const out = f.map((x) => {
+        const p =
+          x.tipo === 'produto' && !x.descricao
+            ? porCodigo.get(x.codigo)
+            : undefined;
+        if (!p) return x;
+        mudou = true;
+        return {
+          ...x,
+          descricao: p.descricao,
+          peso_liquido: p.peso_liquido,
+          achado: true,
+        };
+      });
+      return mudou ? out : f;
+    });
+  }, [porCodigo]);
 
   const adicionar = useCallback((novos: Omit<NaFila, 'id'>[]) => {
     setFila((f) => {
       const out = [...f];
       for (const n of novos) {
-        const i = out.findIndex((x) => x.tipo === n.tipo && x.codigo === n.codigo);
-        if (i >= 0) out[i] = { ...out[i], qtd: Math.min(999, out[i].qtd + n.qtd) };
+        const i = out.findIndex(
+          (x) => x.tipo === n.tipo && x.codigo === n.codigo,
+        );
+        if (i >= 0)
+          out[i] = { ...out[i], qtd: Math.min(999, out[i].qtd + n.qtd) };
         else out.push({ ...n, id: `${n.tipo}:${n.codigo}` });
       }
       return out;
@@ -136,10 +181,26 @@ export function App() {
     if (novos.length === 1) setFoco(`${novos[0].tipo}:${novos[0].codigo}`);
   }, []);
   const addProduto = (p: Item) =>
-    adicionar([{ tipo: 'produto', ...p, qtd: 1, achado: true }]);
+    adicionar([
+      {
+        tipo: 'produto',
+        codigo: p.codigo,
+        descricao: p.descricao,
+        peso_liquido: p.peso_liquido ?? null,
+        qtd: 1,
+        achado: true,
+      },
+    ]);
   const addEndereco = (e: string) =>
     adicionar([
-      { tipo: 'endereco', codigo: e, descricao: null, peso_liquido: null, qtd: 1, achado: true },
+      {
+        tipo: 'endereco',
+        codigo: e,
+        descricao: null,
+        peso_liquido: null,
+        qtd: 1,
+        achado: true,
+      },
     ]);
 
   const importar = async (f: File) => {
@@ -160,7 +221,14 @@ export function App() {
       adicionar(
         linhas.map((l) => {
           if (ehEndereco(l.codigo))
-            return { tipo: 'endereco', codigo: l.codigo, descricao: null, peso_liquido: null, qtd: l.qtd, achado: true };
+            return {
+              tipo: 'endereco',
+              codigo: l.codigo,
+              descricao: null,
+              peso_liquido: null,
+              qtd: l.qtd,
+              achado: true,
+            };
           const p = porCodigo.get(l.codigo) ?? extras.get(l.codigo);
           if (!p) semCadastro++;
           return {
@@ -177,18 +245,28 @@ export function App() {
       setAviso({
         t:
           `${plural(linhas.length, 'código adicionado', 'códigos adicionados')} (${plural(total, 'etiqueta', 'etiquetas')}).` +
-          (semCadastro ? ` ${plural(semCadastro, 'não está', 'não estão')} no Protheus: sai só o código.` : ''),
+          (semCadastro
+            ? ` ${plural(semCadastro, 'não está', 'não estão')} no Protheus: sai só o código.`
+            : ''),
         tipo: semCadastro ? 'erro' : 'ok',
       });
     } catch {
-      setAviso({ t: 'Não consegui ler essa planilha. Use .xlsx ou .csv.', tipo: 'erro' });
+      setAviso({
+        t: 'Não consegui ler essa planilha. Use .xlsx ou .csv.',
+        tipo: 'erro',
+      });
     }
   };
 
   const total = fila.reduce((s, i) => s + i.qtd, 0);
-  const focado = fila.find((i) => i.id === foco) ?? fila[fila.length - 1] ?? null;
-  const etiquetaFocada = useMemo(() => (focado ? etiquetaDe(focado) : null), [focado]);
-  const comandos = () => trabalho(fila.map((i) => ({ etiqueta: etiquetaDe(i), copias: i.qtd })));
+  const focado =
+    fila.find((i) => i.id === foco) ?? fila[fila.length - 1] ?? null;
+  const etiquetaFocada = useMemo(
+    () => (focado ? etiquetaDe(focado) : null),
+    [focado],
+  );
+  const comandos = () =>
+    trabalho(fila.map((i) => ({ etiqueta: etiquetaDe(i), copias: i.qtd })));
 
   const enviar = async () => {
     if (!fila.length) return;
@@ -199,9 +277,15 @@ export function App() {
     setEnviando(true);
     try {
       await imprimir(impressora, comandos());
-      setAviso({ t: `${plural(total, 'etiqueta enviada', 'etiquetas enviadas')} para ${impressora}.`, tipo: 'ok' });
+      setAviso({
+        t: `${plural(total, 'etiqueta enviada', 'etiquetas enviadas')} para ${impressora}.`,
+        tipo: 'ok',
+      });
     } catch (e) {
-      setAviso({ t: (e as Error).message || 'Falha ao imprimir.', tipo: 'erro' });
+      setAviso({
+        t: (e as Error).message || 'Falha ao imprimir.',
+        tipo: 'erro',
+      });
     } finally {
       setEnviando(false);
     }
@@ -228,7 +312,12 @@ export function App() {
     >
       <header className="topo">
         <div className="marca">
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={28} height={28} />
+          <img
+            src={`${import.meta.env.BASE_URL}logo.svg`}
+            alt=""
+            width={28}
+            height={28}
+          />
           <div>
             <h1>Etiquetas</h1>
             <p>Argox OS-214 plus · 80 × 26 mm</p>
@@ -238,8 +327,14 @@ export function App() {
           {ponte?.ok ? (
             <>
               <span className="ponto ok" aria-hidden />
-              <label className="sr" htmlFor="imp">Impressora</label>
-              <select id="imp" value={impressora} onChange={(e) => setImpressora(e.target.value)}>
+              <label className="sr" htmlFor="imp">
+                Impressora
+              </label>
+              <select
+                id="imp"
+                value={impressora}
+                onChange={(e) => setImpressora(e.target.value)}
+              >
                 {ponte.impressoras.map((n) => (
                   <option key={n}>{n}</option>
                 ))}
@@ -255,7 +350,10 @@ export function App() {
       </header>
 
       <main className="grade">
-        <section className="painel catalogo" aria-label="Buscar códigos e endereços">
+        <section
+          className="painel catalogo"
+          aria-label="Buscar códigos e endereços"
+        >
           <div className="abas" role="tablist">
             {(
               [
@@ -275,7 +373,9 @@ export function App() {
               >
                 <Icone size={16} aria-hidden />
                 {nome}
-                {n != null && <span className="conta">{n.toLocaleString('pt-BR')}</span>}
+                {n != null && (
+                  <span className="conta">{n.toLocaleString('pt-BR')}</span>
+                )}
               </button>
             ))}
           </div>
@@ -286,7 +386,11 @@ export function App() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={aba === 'produto' ? 'Código ou parte do descritivo' : 'Endereço ou código guardado nele'}
+              placeholder={
+                aba === 'produto'
+                  ? 'Código ou parte do descritivo'
+                  : 'Endereço ou código guardado nele'
+              }
               aria-label="Buscar"
               autoFocus
               onKeyDown={(e) => {
@@ -295,14 +399,37 @@ export function App() {
                 if (!t) return;
                 const r = resultados[0];
                 if (aba === 'produto') {
-                  if (r && (r as Item).codigo) addProduto(r as Item);
-                  else adicionar([{ tipo: 'produto', codigo: t, descricao: null, peso_liquido: null, qtd: 1, achado: false }]);
-                } else addEndereco(r ? (r as { endereco: string }).endereco : t);
+                  const exato = porCodigo.get(t);
+                  if (exato) addProduto(exato);
+                  else if (r && (r as Item).codigo) addProduto(r as Item);
+                  else
+                    void buscarCodigos([t])
+                      .catch(() => [] as Item[])
+                      .then((l) => {
+                        const p = l.find((x) => x.codigo === t);
+                        if (p) addProduto(p);
+                        else
+                          adicionar([
+                            {
+                              tipo: 'produto',
+                              codigo: t,
+                              descricao: null,
+                              peso_liquido: null,
+                              qtd: 1,
+                              achado: false,
+                            },
+                          ]);
+                      });
+                } else
+                  addEndereco(r ? (r as { endereco: string }).endereco : t);
                 setQ('');
               }}
             />
           </div>
-          <button className="btn planilha" onClick={() => arquivo.current?.click()}>
+          <button
+            className="btn planilha"
+            onClick={() => arquivo.current?.click()}
+          >
             <FileSpreadsheet size={18} aria-hidden />
             Importar planilha
             <small>código e quantidade · .xlsx ou .csv</small>
@@ -322,19 +449,24 @@ export function App() {
           <div className="lista" aria-live="polite">
             {!cat && !erro && (
               <p className="vazio">
-                Baixando códigos do Protheus… {lidos ? plural(lidos, 'código', 'códigos') : ''}
+                Baixando códigos do Protheus…{' '}
+                {lidos ? plural(lidos, 'código', 'códigos') : ''}
               </p>
             )}
             {erro && (
               <p className="vazio erro">
                 {erro}{' '}
-                <button className="btn texto" onClick={() => carregar(true)}>Tentar de novo</button>
+                <button className="btn texto" onClick={() => carregar(true)}>
+                  Tentar de novo
+                </button>
               </p>
             )}
             {cat && !resultados.length && (
               <p className="vazio">
                 Nada encontrado.{' '}
-                {aba === 'produto' && q.trim() && 'Aperte Enter para imprimir esse código mesmo assim.'}
+                {aba === 'produto' &&
+                  q.trim() &&
+                  'Aperte Enter para imprimir esse código mesmo assim.'}
               </p>
             )}
             <ul>
@@ -343,17 +475,34 @@ export function App() {
                     <li key={p.codigo}>
                       <button className="linha" onClick={() => addProduto(p)}>
                         <span className="cod">{p.codigo}</span>
-                        <span className="desc">{descritivoLimpo(p.descricao) || 'Sem descritivo'}</span>
-                        <Plus size={18} className="mais" aria-label="Adicionar à fila" />
+                        <span className="desc">
+                          {descritivoLimpo(p.descricao) || 'Sem descritivo'}
+                        </span>
+                        <Plus
+                          size={18}
+                          className="mais"
+                          aria-label="Adicionar à fila"
+                        />
                       </button>
                     </li>
                   ))
                 : (resultados as Catalogo['enderecos']).map((e) => (
                     <li key={e.endereco}>
-                      <button className="linha" onClick={() => addEndereco(e.endereco)}>
+                      <button
+                        className="linha"
+                        onClick={() => addEndereco(e.endereco)}
+                      >
                         <span className="cod">{e.endereco}</span>
-                        <span className="desc">{plural(e.codigos.length, 'código', 'códigos')}: {e.codigos.slice(0, 3).join(', ')}{e.codigos.length > 3 ? '…' : ''}</span>
-                        <Plus size={18} className="mais" aria-label="Adicionar à fila" />
+                        <span className="desc">
+                          {plural(e.codigos.length, 'código', 'códigos')}:{' '}
+                          {e.codigos.slice(0, 3).join(', ')}
+                          {e.codigos.length > 3 ? '…' : ''}
+                        </span>
+                        <Plus
+                          size={18}
+                          className="mais"
+                          aria-label="Adicionar à fila"
+                        />
                       </button>
                     </li>
                   ))}
@@ -361,8 +510,16 @@ export function App() {
           </div>
           {cat && (
             <p className="rodape-lista">
-              Atualizado {new Date(cat.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
-              <button className="btn icone" onClick={() => carregar(true)} aria-label="Baixar de novo">
+              Atualizado{' '}
+              {new Date(cat.em).toLocaleString('pt-BR', {
+                dateStyle: 'short',
+                timeStyle: 'short',
+              })}
+              <button
+                className="btn icone"
+                onClick={() => carregar(true)}
+                aria-label="Baixar de novo"
+              >
                 <RefreshCw size={15} />
               </button>
             </p>
@@ -371,8 +528,17 @@ export function App() {
 
         <section className="painel fila" aria-label="Fila de impressão">
           <div className="previa-caixa">
-            <Previa etiqueta={etiquetaFocada} rotulo={focado ? `Prévia da etiqueta ${focado.codigo}` : 'Fila vazia'} />
-            {!focado && <p className="previa-vazia">Escolha um código ou endereço para ver a etiqueta.</p>}
+            <Previa
+              etiqueta={etiquetaFocada}
+              rotulo={
+                focado ? `Prévia da etiqueta ${focado.codigo}` : 'Fila vazia'
+              }
+            />
+            {!focado && (
+              <p className="previa-vazia">
+                Escolha um código ou endereço para ver a etiqueta.
+              </p>
+            )}
           </div>
 
           <div className="fila-cab">
@@ -387,15 +553,31 @@ export function App() {
             {fila.map((i) => (
               <li key={i.id} className={i.id === focado?.id ? 'foco' : ''}>
                 <button className="item-nome" onClick={() => setFoco(i.id)}>
-                  {i.tipo === 'endereco' ? <MapPin size={15} aria-hidden /> : <Package size={15} aria-hidden />}
+                  {i.tipo === 'endereco' ? (
+                    <MapPin size={15} aria-hidden />
+                  ) : (
+                    <Package size={15} aria-hidden />
+                  )}
                   <span className="cod">{i.codigo}</span>
                   {!i.achado && <span className="selo">fora do Protheus</span>}
                 </button>
-                <div className="qtd" role="group" aria-label={`Quantidade de ${i.codigo}`}>
+                <div
+                  className="qtd"
+                  role="group"
+                  aria-label={`Quantidade de ${i.codigo}`}
+                >
                   <button
                     className="btn icone"
                     aria-label="Menos uma"
-                    onClick={() => setFila((f) => f.map((x) => (x.id === i.id ? { ...x, qtd: Math.max(1, x.qtd - 1) } : x)))}
+                    onClick={() =>
+                      setFila((f) =>
+                        f.map((x) =>
+                          x.id === i.id
+                            ? { ...x, qtd: Math.max(1, x.qtd - 1) }
+                            : x,
+                        ),
+                      )
+                    }
                   >
                     <Minus size={15} />
                   </button>
@@ -404,14 +586,30 @@ export function App() {
                     value={i.qtd}
                     aria-label="Etiquetas"
                     onChange={(e) => {
-                      const n = Math.max(1, Math.min(999, Number(e.target.value.replace(/\D/g, '')) || 1));
-                      setFila((f) => f.map((x) => (x.id === i.id ? { ...x, qtd: n } : x)));
+                      const n = Math.max(
+                        1,
+                        Math.min(
+                          999,
+                          Number(e.target.value.replace(/\D/g, '')) || 1,
+                        ),
+                      );
+                      setFila((f) =>
+                        f.map((x) => (x.id === i.id ? { ...x, qtd: n } : x)),
+                      );
                     }}
                   />
                   <button
                     className="btn icone"
                     aria-label="Mais uma"
-                    onClick={() => setFila((f) => f.map((x) => (x.id === i.id ? { ...x, qtd: Math.min(999, x.qtd + 1) } : x)))}
+                    onClick={() =>
+                      setFila((f) =>
+                        f.map((x) =>
+                          x.id === i.id
+                            ? { ...x, qtd: Math.min(999, x.qtd + 1) }
+                            : x,
+                        ),
+                      )
+                    }
                   >
                     <Plus size={15} />
                   </button>
@@ -429,11 +627,23 @@ export function App() {
           </ul>
 
           <div className="acoes">
-            <button className="btn primario" disabled={!fila.length || enviando} onClick={enviar}>
+            <button
+              className="btn primario"
+              disabled={!fila.length || enviando}
+              onClick={enviar}
+            >
               <Printer size={18} aria-hidden />
-              {enviando ? 'Enviando…' : fila.length ? `Imprimir ${plural(total, 'etiqueta', 'etiquetas')}` : 'Imprimir'}
+              {enviando
+                ? 'Enviando…'
+                : fila.length
+                  ? `Imprimir ${plural(total, 'etiqueta', 'etiquetas')}`
+                  : 'Imprimir'}
             </button>
-            <button className="btn" disabled={!fila.length} onClick={() => baixar(comandos())}>
+            <button
+              className="btn"
+              disabled={!fila.length}
+              onClick={() => baixar(comandos())}
+            >
               <Download size={17} aria-hidden />
               Baixar arquivo
             </button>
@@ -446,29 +656,70 @@ export function App() {
           {aviso.t}
         </div>
       )}
-      {arrastando && <div className="soltar">Solte a planilha para adicionar à fila</div>}
+      {arrastando && (
+        <div className="soltar">Solte a planilha para adicionar à fila</div>
+      )}
 
       {ajuda && (
         <div className="fundo" onClick={() => setAjuda(false)}>
-          <div className="dialogo" role="dialog" aria-modal="true" aria-labelledby="ajuda-t" onClick={(e) => e.stopPropagation()}>
-            <button className="btn icone fechar" aria-label="Fechar" onClick={() => setAjuda(false)}>
+          <div
+            className="dialogo"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ajuda-t"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="btn icone fechar"
+              aria-label="Fechar"
+              onClick={() => setAjuda(false)}
+            >
               <X size={18} />
             </button>
             <h2 id="ajuda-t">Ligar a impressora a esta página</h2>
             <p>
-              Para imprimir direto na Argox, o computador precisa de um programa pequeno, a <b>ponte</b>. Ele
-              recebe as etiquetas desta página e manda para a impressora. Instale uma vez em cada computador:
+              Para imprimir direto na Argox, o computador precisa de um programa
+              pequeno, a <b>ponte</b>. Ele recebe as etiquetas desta página e
+              manda para a impressora. Instale uma vez em cada computador:
             </p>
             <ol>
               <li>
-                Baixe o <a href={`${import.meta.env.BASE_URL}etiquetas/ponte/instalar-ponte.bat`} download>instalador da ponte</a> e
-                o <a href={`${import.meta.env.BASE_URL}etiquetas/ponte/ponte-etiquetas.ps1`} download>programa da ponte</a>, e deixe os dois na mesma pasta.
+                Baixe o{' '}
+                <a
+                  href={`${import.meta.env.BASE_URL}etiquetas/ponte/instalar-ponte.bat`}
+                  download
+                >
+                  instalador da ponte
+                </a>{' '}
+                e o{' '}
+                <a
+                  href={`${import.meta.env.BASE_URL}etiquetas/ponte/ponte-etiquetas.ps1`}
+                  download
+                >
+                  programa da ponte
+                </a>
+                , e deixe os dois na mesma pasta.
               </li>
-              <li>Dê dois cliques no <b>instalar-ponte.bat</b>. Ela já abre e passa a abrir sozinha ao ligar o PC.</li>
-              <li>Volte aqui. Se o navegador perguntar se pode acessar dispositivos da rede local, clique em <b>Permitir</b>.</li>
+              <li>
+                Dê dois cliques no <b>instalar-ponte.bat</b>. Ela já abre e
+                passa a abrir sozinha ao ligar o PC.
+              </li>
+              <li>
+                Volte aqui. Se o navegador perguntar se pode acessar
+                dispositivos da rede local, clique em <b>Permitir</b>.
+              </li>
             </ol>
-            <p className="nota">Sem a ponte, use <b>Baixar arquivo</b> e envie o arquivo para a impressora.</p>
-            <button className="btn primario" onClick={() => { setAjuda(false); verPonte(); }}>
+            <p className="nota">
+              Sem a ponte, use <b>Baixar arquivo</b> e envie o arquivo para a
+              impressora.
+            </p>
+            <button
+              className="btn primario"
+              onClick={() => {
+                setAjuda(false);
+                verPonte();
+              }}
+            >
               Já instalei, procurar de novo
             </button>
           </div>
