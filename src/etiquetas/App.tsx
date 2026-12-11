@@ -7,7 +7,6 @@ import {
   Package,
   Plus,
   Printer,
-  RefreshCw,
   Search,
   Trash2,
   X,
@@ -94,6 +93,19 @@ export function App() {
       );
   }, []);
   useEffect(() => carregar(false), [carregar]);
+  // Atualiza sozinho: logo ao abrir e a cada 15 min, sem limpar a tela.
+  useEffect(() => {
+    const renovar = () =>
+      catalogo(true, () => {})
+        .then(setCat)
+        .catch(() => {});
+    const t0 = setTimeout(renovar, 3000);
+    const t = setInterval(renovar, 15 * 60 * 1000);
+    return () => {
+      clearTimeout(t0);
+      clearInterval(t);
+    };
+  }, []);
 
   const verPonte = useCallback(async () => {
     const s = await status();
@@ -495,11 +507,7 @@ export function App() {
                         onClick={() => addEndereco(e.endereco)}
                       >
                         <span className="cod">{e.endereco}</span>
-                        <span className="desc">
-                          {plural(e.codigos.length, 'código', 'códigos')}:{' '}
-                          {e.codigos.slice(0, 3).join(', ')}
-                          {e.codigos.length > 3 ? '…' : ''}
-                        </span>
+                        <span />
                         <Plus
                           size={18}
                           className="mais"
@@ -510,22 +518,6 @@ export function App() {
                   ))}
             </ul>
           </div>
-          {cat && (
-            <p className="rodape-lista">
-              Atualizado{' '}
-              {new Date(cat.em).toLocaleString('pt-BR', {
-                dateStyle: 'short',
-                timeStyle: 'short',
-              })}
-              <button
-                className="btn icone"
-                onClick={() => carregar(true)}
-                aria-label="Baixar de novo"
-              >
-                <RefreshCw size={15} />
-              </button>
-            </p>
-          )}
         </section>
 
         <section className="painel fila" aria-label="Fila de impressão">
