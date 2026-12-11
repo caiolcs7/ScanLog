@@ -85,19 +85,20 @@ test('Relatório normal: quadrado pequeno, legenda visível', async ({ page }) =
   await expect(page.locator('#ru-map')).toHaveCount(0);
 });
 
-test('espelho: código embaixo do número, sem legenda, botão imprimir', async ({ page }) => {
+test('espelho: só o Inventário, galões com código e cores de vazio/sem código', async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.tabs button').nth(1).click();
-  await expect(page.locator('.ru-key')).toBeHidden();
-  await expect(page.locator('#ru-map')).toBeVisible();
-  const g = page.locator('.gl.gx').first();
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('#v-inv')).toBeVisible();
+  await expect(page.locator('#ru-map')).toBeHidden();
+  const g = page.locator('#iv-grid .ivt').first();
   await expect(g.locator('.gx-n')).toHaveText(/^G0?1$/);
-  await expect(g.locator('.gx-t')).toContainText('TESTPAR001');
-  const textos = await page.locator('.gl.gx .gx-t').allTextContents();
-  expect(textos.every((t) => t.trim().length > 0)).toBe(true);
+  await expect(g.locator('.gx-t').first()).toContainText('TESTPAR001');
+  // galão sem material: abre para contar e leva a cor do Relatório (data-g)
+  const vz = page.locator('#iv-grid .ivt[data-v="vz"]');
+  if (await vz.count()) await expect(vz.first()).toHaveAttribute('data-g', /^(no|sc|todo)$/);
 });
 
 test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', async ({ page }) => {
@@ -105,8 +106,9 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.tabs button')).toHaveCount(4);
-  await page.locator('.tabs [data-tab="inv"]').click();
+  // espelho: só o Inventário, sem abas
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('#v-inv')).toBeVisible();
   await page.locator('#iv-grid [data-ivp="G|1"]').click();
   // TESTPAR001: PESO 0,005 KG no descritivo, saldo 120 UN
   await expect(page.locator('#iv-pu')).toHaveValue('5');
@@ -122,7 +124,6 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await page.waitForTimeout(300);
   await page.evaluate(() => localStorage.removeItem('stoq-inventario-v1'));
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.tabs [data-tab="inv"]').click();
   await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ct');
   // só quantidade: mostra os kg
   await page.locator('#iv-grid [data-ivp="G|2"]').click();

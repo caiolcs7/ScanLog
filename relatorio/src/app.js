@@ -2114,6 +2114,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
 
   var h1=app.querySelector('h1'),meta=$('meta'),tabs=app.querySelector('.tabs'),stage=$('stage');
   var tab='ct',tab0=true;try{var t0=localStorage.getItem(LS+'-tab');if(t0==='ru'||t0==='us'||(t0==='inv'&&ESPS))tab=t0}catch(e){}
+  /* caio (11/12): o espelho mostra só o Inventário */
+  if(ESPS){tab='inv';if(tabs)tabs.hidden=true}
   if(HDL){tab='ru';setTimeout(function(){var x=document.getElementById('ru-dl');if(x){x.scrollIntoView({block:'center'});toast('Toque em "Baixar planilha da rua" para baixar.')}},900)}
 
   /* Cena 3D da aba Ruas: estante de dois andares (A1 no chão, A2 em cima) com caixas vermelhas e embalagens de papelão,
@@ -2410,6 +2412,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     rkP=RACK.mount($('rk')).then(function(c){rk=c;if(!c){stage.classList.add('no3d');return}stage.classList.add('rk-on');rk.active(tab==='ru'||tab==='inv');ruRender();invRender()},function(){stage.classList.add('no3d')});
   }
   function setTab(t){
+    if(ESPS&&vinv)t='inv';
     if(t==='inv'&&!vinv)t='ru';
     var moved=!tab0&&t!==tab;tab=t;tab0=false;vct.hidden=t!=='ct';vru.hidden=t!=='ru';vus.hidden=t!=='us';if(vinv)vinv.hidden=t!=='inv';usBg.hidden=t!=='us';setTimeout(usBgBuild,60);meta.hidden=t!=='ct';
     h1.firstChild.textContent=t==='ct'?tt('Relatório dos'):t==='us'?tt('Relatório da'):t==='inv'?tt('Inventário das'):tt('Relatório das');
@@ -3431,7 +3434,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(p.s==='pa')badge='<i class="gx-kg">'+p.aqui+'/'+p.cs.length+'</i>'}
     /* Só verde (contado aqui) ou vermelho (falta contar) — caio 10/12 */
     var V=p.s==='vz'?(p.fe?'ct':'vz'):p.s==='todo'||p.s==='pa'?'todo':'ct',lab={vz:'sem código',todo:'não contado',ct:'contado'}[V];
-    return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-ivp="'+k+'|'+n+'" data-s="'+(V==='vz'?'todo':'ok')+'" data-v="'+V+'"'+' aria-label="'+gc+', '+esc(tl(lab))+'">'
+    return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-ivp="'+k+'|'+n+'" data-s="'+(V==='vz'?'todo':'ok')+'" data-v="'+V+'"'+(V==='vz'?' data-g="'+gst(d,k,n)+'"':'')+' aria-label="'+gc+', '+esc(tl(lab))+'">'
       +'<span class="gx-h"><b class="gx-n">'+k+p2(n)+'</b>'+badge+'<span class="iv-st" aria-hidden="true">'+(V==='ct'?'✓':'')+'</span></span>'
       +'<span class="gx-b">'+body+'</span></button>';
   }
