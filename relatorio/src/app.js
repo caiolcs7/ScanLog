@@ -1759,6 +1759,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
   function kord(a,b){var o='GCB',i=o.indexOf(a),j=o.indexOf(b);return ((i<0?9:i)-(j<0?9:j))||(a<b?-1:a>b?1:0)}
   function kinds(d){return Object.keys(d.k||{}).filter(function(k){return d.k[k]&&d.k[k].n>0}).sort(kord)}
+  /* caio (11/12): sem a aba Bombonas na R08 (os dados ficam guardados) */
+  function kindsV(d){var ks=kinds(d),v=ks.filter(function(k){return !(d.r==='08'&&k==='B')});return v.length?v:ks}
   function gcode(d,k,n){return 'R'+d.r+k+p2(n)}
   function gal(d,k,n){return (d.g&&d.g[k+n])||null}
   /* Posição com só itens "SEM CODIGO" tem situação própria; "pc" guarda códigos da planilha de levantamento ainda não conferidos */
@@ -2476,11 +2478,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(!has)msg.textContent=tl(rstate==='loading'?'Carregando as ruas…':rstate==='off'?'As ruas não abrem nesta visualização. Abra o link do relatório entrando na sua conta do Claude.':ruEdit?'Nenhuma rua ainda. Use "Importar planilha" abaixo.':'Nenhuma rua cadastrada ainda.');
     if(ruEdit&&rdb)renderChg();
     if(!sel)return;
-    var d=rdocs[sel],ruas={},ks=kinds(d);
+    var d=rdocs[sel],ruas={},ks=kindsV(d);
     if(ks.indexOf(sk)<0)sk=ks[0];
     list.forEach(function(id){var x=rdocs[id];(ruas[x.r]||(ruas[x.r]=[])).push(id)});
     /* Cada rua mostra quanto já foi feito (todos os andares e tipos) na linha de baixo do botão */
-    var rp=rpC;if(!rp){rp=rpC={};list.forEach(function(id){var x=rdocs[id],p=rp[x.r]||(rp[x.r]={t:0,d:0});kinds(x).forEach(function(k){var L=nums(x,k);p.t+=L.length;L.forEach(function(j){if(gst(x,k,j)!=='todo')p.d++})})})}
+    var rp=rpC;if(!rp){rp=rpC={};list.forEach(function(id){var x=rdocs[id],p=rp[x.r]||(rp[x.r]={t:0,d:0});kindsV(x).forEach(function(k){var L=nums(x,k);p.t+=L.length;L.forEach(function(j){if(gst(x,k,j)!=='todo')p.d++})})})}
     var rk0=Object.keys(ruas).sort(function(a,b){return a-b});
     $('ru-pn').textContent=tl(rk0.length>1?'{0} ruas':'{0} rua',rk0.length);
     $('ru-chips').innerHTML=rk0.map(function(r){var p=rp[r],pc=p&&p.t?Math.round(p.d/p.t*100):0;return '<button class="chip" type="button" data-rua="'+r+'" aria-pressed="'+(d.r===r)+'" aria-label="Rua '+r+', '+pc+'% feita"><span>R'+r+'</span><i style="width:'+pc+'%"></i></button>'}).join('');
@@ -3394,12 +3396,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(ivMode==='av')return ivAvRender(H);
     var list=ids();if(!list.length){$('iv-title').textContent=tl('Carregando as ruas…');return}
     if(!ivSel||!rdocs[ivSel])ivSel=sel&&rdocs[sel]?sel:list[0];
-    var d=rdocs[ivSel],ks=kinds(d);if(ks.indexOf(ivK)<0)ivK=ks.indexOf(sk)>=0?sk:ks[0];
+    var d=rdocs[ivSel],ks=kindsV(d);if(ks.indexOf(ivK)<0)ivK=ks.indexOf(sk)>=0?sk:ks[0];
     var ruas={};list.forEach(function(id){var x=rdocs[id];(ruas[x.r]||(ruas[x.r]=[])).push(id)});
     /* Andamento de cada rua (todas as posições com código, todos os andares) na linha de baixo do botão */
     var rk0=Object.keys(ruas).sort(function(a,b){return a-b});
     $('iv-pn').textContent=tl(rk0.length>1?'{0} ruas':'{0} rua',rk0.length);
-    $('iv-chips').innerHTML=rk0.map(function(r){var t=0,dn=0;ruas[r].forEach(function(id){var x=rdocs[id];kinds(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s==='vz')return;t++;if(p.s!=='todo'&&p.s!=='pa')dn++})})});
+    $('iv-chips').innerHTML=rk0.map(function(r){var t=0,dn=0;ruas[r].forEach(function(id){var x=rdocs[id];kindsV(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s==='vz')return;t++;if(p.s!=='todo'&&p.s!=='pa')dn++})})});
       var pc=t?Math.round(dn/t*100):0;return '<button class="chip" type="button" data-ivr="'+r+'" aria-pressed="'+(d.r===r)+'" aria-label="Rua '+r+', '+pc+'%"><span>R'+r+'</span><i style="width:'+pc+'%"></i></button>'}).join('');
     var ands=ruas[d.r],ae=$('iv-and'),one=ands.length<2;ae.style.gridTemplateColumns='repeat('+ands.length+',minmax(0,1fr))';
     ae.innerHTML=ands.map(function(id){return '<button type="button" data-iva="'+id+'" aria-pressed="'+(id===ivSel)+'"'+(one?' data-one="1"':'')+'>'+andar(rdocs[id])+'</button>'}).join('');
@@ -3419,7 +3421,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ['todo','feito'].forEach(function(k){$('iv-n-'+k).textContent=c[k]});
     [].forEach.call(vinv.querySelectorAll('[data-ivf]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.ivf===ivF0))});
     var fn=$('iv-fnote');fn.hidden=ivF0==='all';if(ivF0!=='all')fn.innerHTML=esc(tl('Mostrando só: {0}.',tl(IVN[ivF0]).toLowerCase()))+' <button type="button" data-ivf="all">'+esc(tl('Mostrar todos'))+'</button>';
-    var tot=0;ruas[d.r].forEach(function(id){var x=rdocs[id];kinds(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
+    var tot=0;ruas[d.r].forEach(function(id){var x=rdocs[id];kindsV(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
     $('iv-out-d').textContent=tl('Rua {0} inteira (todos os andares): {1} posições contadas.',d.r,tot);
     $('iv-xr').textContent=tl('Baixar planilha da R{0}',d.r);
   }
