@@ -430,8 +430,10 @@ export function App() {
             className="btn planilha"
             onClick={() => arquivo.current?.click()}
           >
-            <FileSpreadsheet size={18} aria-hidden />
-            Importar planilha
+            <span className="xl" aria-hidden>
+              <FileSpreadsheet size={18} />
+            </span>
+            Importar do Excel
             <small>código e quantidade · .xlsx ou .csv</small>
           </button>
           <input

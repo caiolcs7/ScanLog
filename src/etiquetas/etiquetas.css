@@ -675,3 +675,17 @@ input {
 .marca img {
   border-radius: 6px;
 }
+
+.btn.planilha .xl {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: #107c41;
+  color: #fff;
+}
+.btn.planilha:hover:not(:disabled) {
+  background: #f1f8f4;
+  border-color: #9fd0b3;
+}
