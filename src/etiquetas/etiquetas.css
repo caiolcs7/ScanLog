@@ -2,17 +2,17 @@
    estrutura, laranja que sinaliza a ação). A etiqueta em si é a peça central:
    branca, em escala grande, sempre à vista ao lado da fila. */
 :root {
-  --bg: #f6f4f9;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --muted: #f0ebf6;
-  --sunk: #e9e3f1;
-  --ink: #1a0b2e;
-  --ink-2: #5d5270;
-  --ink-3: #776c8a;
-  --line: #e4dcee;
-  --line-2: #cbbfdb;
+  --muted: #f4f4f5;
+  --sunk: #f1f1f3;
+  --ink: #18181b;
+  --ink-2: #52525b;
+  --ink-3: #71717a;
+  --line: #ececef;
+  --line-2: #dcdce0;
   --primary: #4c007d;
-  --primary-soft: #f2e9fa;
+  --primary-soft: #f5effa;
   --accent: #e8590c;
   --accent-hover: #c94a06;
   --accent-ink: #b5440a;
@@ -22,9 +22,9 @@
   --warn-soft: #fff5df;
   --danger: #b42318;
   --danger-soft: #fef0ee;
-  --sh-xs: 0 1px 2px rgba(31, 0, 54, 0.06);
-  --sh-sm: 0 1px 2px rgba(31, 0, 54, 0.05), 0 4px 12px -6px rgba(31, 0, 54, 0.12);
-  --sh-md: 0 2px 4px rgba(31, 0, 54, 0.05), 0 18px 40px -18px rgba(31, 0, 54, 0.28);
+  --sh-xs: 0 1px 1px rgba(0, 0, 0, 0.04);
+  --sh-sm: none;
+  --sh-md: 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --sans: 'Geist Variable', -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono Variable', 'Cascadia Code', Consolas, monospace;
@@ -39,7 +39,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.5 var(--sans);
+  font: 14px/1.5 var(--sans);
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
@@ -77,9 +78,9 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px clamp(16px, 3vw, 28px);
-  background: rgba(246, 244, 249, 0.92);
-  backdrop-filter: saturate(1.4) blur(10px);
+  height: 56px;
+  padding: 0 clamp(16px, 3vw, 28px);
+  background: #fff;
   border-bottom: 1px solid var(--line);
 }
 .marca {
@@ -89,8 +90,8 @@ select {
 }
 .marca h1 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -107,18 +108,17 @@ select {
   min-width: 0;
 }
 .impressora select {
-  min-height: 40px;
+  min-height: 32px;
   max-width: min(320px, 52vw);
   padding: 0 34px 0 12px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%235d5270' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E")
     no-repeat right 12px center;
   appearance: none;
-  font-size: 14px;
-  font-weight: 540;
-  box-shadow: var(--sh-xs);
+  font-size: 13px;
+  font-weight: 500;
   text-overflow: ellipsis;
 }
 .ponto {
@@ -129,11 +129,9 @@ select {
 }
 .ponto.ok {
   background: var(--ok);
-  box-shadow: 0 0 0 3px var(--ok-soft);
 }
 .ponto.alerta {
   background: var(--accent);
-  box-shadow: 0 0 0 3px #fff2e8;
 }
 
 .grade {
@@ -150,8 +148,7 @@ select {
 .painel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--sh-sm);
+  border-radius: 10px;
   padding: 16px;
   min-width: 0;
 }
@@ -160,7 +157,7 @@ select {
   flex-direction: column;
   gap: 12px;
   position: sticky;
-  top: 86px;
+  top: 80px;
   max-height: calc(100dvh - 110px);
 }
 
@@ -171,19 +168,20 @@ select {
   gap: 4px;
   padding: 4px;
   background: var(--muted);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .abas button {
-  min-height: 42px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 6px;
   background: transparent;
   color: var(--ink-2);
-  font-weight: 560;
+  font-weight: 500;
+  font-size: 13.5px;
   cursor: pointer;
   transition:
     background 0.2s var(--ease),
@@ -192,13 +190,15 @@ select {
 .abas button.ativa {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--sh-xs), inset 0 -2px 0 var(--accent);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 0 0 1px var(--line);
 }
 .conta {
   font-size: 12px;
   font-weight: 600;
   padding: 1px 7px;
-  border-radius: 99px;
+  border-radius: 4px;
   background: var(--sunk);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
@@ -215,19 +215,18 @@ select {
 }
 .busca svg {
   position: absolute;
-  left: 14px;
+  left: 12px;
   color: var(--ink-3);
   pointer-events: none;
 }
 .busca input {
   width: 100%;
-  min-height: 48px;
-  padding: 0 14px 0 42px;
+  min-height: 40px;
+  padding: 0 12px 0 38px;
   border: 1px solid var(--line-2);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   font-size: 16px;
-  box-shadow: var(--sh-xs);
   transition: border-color 0.2s var(--ease);
 }
 .busca input::placeholder {
@@ -236,22 +235,22 @@ select {
 .busca input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-soft);
+  box-shadow: 0 0 0 3px rgba(76, 0, 125, 0.12);
 }
 
 /* Botões */
 .btn {
-  min-height: 40px;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 14px;
+  gap: 6px;
+  padding: 0 12px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface);
-  font-size: 14.5px;
-  font-weight: 560;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
   box-shadow: var(--sh-xs);
   transition:
@@ -260,10 +259,10 @@ select {
     transform 0.12s var(--ease);
 }
 .btn:hover:not(:disabled) {
-  border-color: var(--primary);
+  background: var(--muted);
 }
 .btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  transform: scale(0.98);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -288,24 +287,24 @@ select {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
-  min-height: 48px;
-  font-size: 15.5px;
-  box-shadow: 0 1px 2px rgba(181, 68, 10, 0.3), 0 8px 18px -10px rgba(232, 89, 12, 0.7);
+  min-height: 40px;
+  font-size: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.12);
 }
 .btn.primario:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
 }
 .btn.planilha {
-  min-height: 52px;
+  min-height: 40px;
   justify-content: flex-start;
   flex-wrap: wrap;
   column-gap: 10px;
   row-gap: 0;
-  border-style: dashed;
-  background: var(--muted);
   box-shadow: none;
-  color: var(--primary);
+  color: var(--ink);
 }
 .btn.planilha small {
   color: var(--ink-3);
@@ -334,8 +333,8 @@ select {
   grid-template-columns: minmax(0, auto) minmax(0, 1fr) 20px;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
-  padding: 6px 8px;
+  min-height: 40px;
+  padding: 4px 8px;
   border: 0;
   border-bottom: 1px solid var(--line);
   background: none;
@@ -355,15 +354,15 @@ select {
 }
 .cod {
   font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 560;
-  letter-spacing: -0.01em;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums slashed-zero;
   overflow-wrap: anywhere;
 }
 .desc {
-  color: var(--ink-2);
-  font-size: 13.5px;
+  color: var(--ink-3);
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -395,16 +394,20 @@ select {
 .previa-caixa {
   position: relative;
   padding: clamp(16px, 3vw, 28px);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--sunk);
+  background-image: radial-gradient(var(--line-2) 1px, transparent 1px);
+  background-size: 12px 12px;
 }
 .previa {
   display: block;
   width: 100%;
   aspect-ratio: 80 / 26;
-  border-radius: 6px;
+  border-radius: 3px;
   background: #fff;
-  box-shadow: var(--sh-md);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 8px 24px -12px rgba(0, 0, 0, 0.25);
 }
 .previa-vazia {
   position: absolute;
@@ -424,8 +427,9 @@ select {
 }
 .fila-cab h2 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 620;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
   letter-spacing: -0.015em;
 }
 .itens li {
@@ -468,7 +472,7 @@ select {
   font-size: 11.5px;
   font-weight: 560;
   padding: 1px 8px;
-  border-radius: 99px;
+  border-radius: 4px;
   background: var(--warn-soft);
   color: var(--warn);
   white-space: nowrap;
@@ -477,7 +481,7 @@ select {
   display: flex;
   align-items: center;
   border: 1px solid var(--line-2);
-  border-radius: 9px;
+  border-radius: 6px;
   overflow: hidden;
 }
 .qtd .btn {
@@ -486,8 +490,9 @@ select {
   box-shadow: none;
 }
 .qtd input {
-  width: 46px;
-  height: 34px;
+  width: 44px;
+  height: 30px;
+  font-size: 13px;
   border: 0;
   border-inline: 1px solid var(--line);
   text-align: center;
@@ -526,7 +531,7 @@ select {
   translate: -50% 0;
   max-width: min(560px, calc(100vw - 32px));
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--ink);
   color: #fff;
   font-size: 14.5px;
@@ -566,8 +571,7 @@ select {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(26, 11, 46, 0.36);
-  backdrop-filter: blur(3px);
+  background: rgba(9, 9, 11, 0.4);
   z-index: 40;
   animation: aparece 0.2s var(--ease);
 }
@@ -575,15 +579,15 @@ select {
   position: relative;
   width: min(520px, 100%);
   padding: 24px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--sh-md);
   animation: entra 0.32s var(--ease);
 }
 .dialogo h2 {
   margin: 0 36px 8px 0;
-  font-size: 20px;
-  font-weight: 620;
+  font-size: 16px;
+  font-weight: 600;
   letter-spacing: -0.018em;
 }
 .dialogo p,
@@ -650,4 +654,24 @@ select {
     animation: none !important;
     transition: none !important;
   }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::placeholder {
+  color: var(--ink-3);
+}
+input {
+  caret-color: var(--accent);
+}
+.marca img {
+  border-radius: 6px;
 }
