@@ -7,6 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <title>Stoq</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" /><meta name="theme-color" content="#16181b" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Stoq" /><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
     <style>
       :root { color-scheme: light; --bg: #eff0ed; --ink: #14181b; --muted: #5a6267; --accent: #e0560f; }
       body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
@@ -77,6 +78,10 @@
             html = local(html);
             /* Marca o site espelho: o mapa das ruas mostra o código em cada quadrado (para imprimir). */
             html = html.replace(S, '<script>window.ESPELHO=1<\/script>' + S);
+            /* Web app: o celular oferece "Instalar" / "Adicionar à tela inicial". */
+            var base = new URL('./', location.href).href;
+            html = html.replace(/<\/head>/i, '<link rel="manifest" href="'+base+'manifest.webmanifest" /><meta name="theme-color" content="#16181b" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Stoq" /><link rel="apple-touch-icon" href="'+base+'../icons/apple-touch-icon.png" /></head>');
+            if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js').catch(function () {});
             var e = html.lastIndexOf('</body>');
             html = e < 0 ? html + watcher(last) : html.slice(0, e) + watcher(last) + html.slice(e);
             document.open();
