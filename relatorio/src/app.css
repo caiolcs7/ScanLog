@@ -1060,3 +1060,7 @@ html.esp .gl.gx.ivt[data-v="vz"][data-g="no"]{--gx:var(--r-no);--gx-ink:var(--r-
 html.esp .gl.gx.ivt[data-v="vz"][data-g="sc"]{--gx:var(--r-sc);--gx-ink:var(--r-sc-ink);--gx-line:var(--r-sc-line)}
 html.esp .gl.gx.ivt[data-v="vz"][data-g="todo"]{--gx:#d5d9dc;--gx-ink:var(--r-todo-ink);--gx-line:var(--r-todo-line)}
 html.esp .gl.gx.ivt[data-v="vz"] .gx-h{background:var(--gx)}
+
+/* caio 11/12: peso embaixo do número do galão */
+.iv-nw{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.iv-pw{font-size:11px;font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}
