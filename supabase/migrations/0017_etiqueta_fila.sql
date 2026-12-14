@@ -51,18 +51,49 @@ end $$;
 
 -- A Ponte pega o próximo (pedidos com mais de 15 min são deixados de lado:
 -- PC desligado não imprime etiqueta velha quando religar).
--- Os comandos vão em base64 (têm caracteres de controle).
-create or replace function public.etiqueta_pegar()
+-- Última vez que a Ponte do PC da impressora olhou a fila (a página mostra
+-- "ligada" ou "desligada").
+create table if not exists public.etiqueta_ponte (
+  id int primary key default 1 check (id = 1),
+  impressora text not null default '',
+  visto timestamptz not null default now()
+);
+alter table public.etiqueta_ponte enable row level security;
+revoke all on public.etiqueta_ponte from anon, authenticated;
+
+-- A Ponte pega o próximo (pedidos com mais de 15 min são deixados de lado:
+-- PC desligado não imprime etiqueta velha quando religar). Os comandos vão
+-- em base64 (têm caracteres de controle).
+drop function if exists public.etiqueta_pegar();
+create or replace function public.etiqueta_pegar(p_impressora text default '')
 returns table (id bigint, rotulo text, b64 text)
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
+begin
+  insert into etiqueta_ponte (id, impressora, visto)
+    values (1, left(coalesce(p_impressora, ''), 80), now())
+    on conflict on constraint etiqueta_ponte_pkey do update set impressora = excluded.impressora, visto = excluded.visto;
+  return query
   update etiqueta_fila f set pego = now()
    where f.id = (select x.id from etiqueta_fila x
                   where x.pego is null and x.criado > now() - interval '15 minutes'
                   order by x.id limit 1 for update skip locked)
   returning f.id, f.rotulo, replace(encode(convert_to(f.comandos, 'UTF8'), 'base64'), E'\n', '');
+end $$;
+
+-- Para a página: nome da impressora e há quantos segundos a Ponte olhou.
+create or replace function public.etiqueta_ponte_status()
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((select json_build_object('impressora', impressora,
+           'segundos', floor(extract(epoch from now() - visto))::int)
+         from etiqueta_ponte where id = 1), json_build_object('impressora', '', 'segundos', null));
 $$;
 
 -- A Ponte avisa se imprimiu (erro = null) ou não.
@@ -95,10 +126,12 @@ as $$
 $$;
 
 revoke all on function public.etiqueta_pedir(text, text) from public;
-revoke all on function public.etiqueta_pegar() from public;
+revoke all on function public.etiqueta_pegar(text) from public;
+revoke all on function public.etiqueta_ponte_status() from public;
 revoke all on function public.etiqueta_feita(bigint, text) from public;
 revoke all on function public.etiqueta_situacao(bigint) from public;
 grant execute on function public.etiqueta_pedir(text, text) to anon, authenticated;
-grant execute on function public.etiqueta_pegar() to anon, authenticated;
+grant execute on function public.etiqueta_pegar(text) to anon, authenticated;
+grant execute on function public.etiqueta_ponte_status() to anon, authenticated;
 grant execute on function public.etiqueta_feita(bigint, text) to anon, authenticated;
 grant execute on function public.etiqueta_situacao(bigint) to anon, authenticated;

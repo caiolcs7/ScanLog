@@ -164,7 +164,7 @@ test('espelho: etiqueta do código e do endereço na contagem (fila do celular)'
   await page.locator('#iv-grid [data-ivp="G|1"]').click();
   await page.locator('[data-ivet="p"]').click();
   await expect(page.locator('.et #et-t')).toHaveText('TESTPAR001');
-  await expect(page.locator('.et-rt')).toContainText('Argox do almoxarifado');
+  await expect(page.locator('.et-imp')).toContainText('Nenhuma impressora conectada');
   await page.locator('[data-etn="1"]').click();
   await expect(page.locator('#et-ok')).toContainText('Imprimir 2');
   await page.locator('#et-ok').click();

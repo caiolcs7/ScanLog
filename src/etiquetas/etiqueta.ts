@@ -146,7 +146,7 @@ export function descritivoLimpo(d: string | null) {
     .split(/\*\s*ESTOQUE/i)[0]
     .replace(/[-\s]*\bPESO\b\s*(?:IA\b)?\s*:?\s*[\d.,]+\s*(KGS?|G)?\b/gi, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/[\s-]+$/, '')
+    .replace(/[\s,.;:-]+$/, '')
     .trim();
 }
 function quebrar(t: string, max: number, linhas: number) {
