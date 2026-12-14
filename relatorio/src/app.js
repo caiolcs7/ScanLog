@@ -3629,7 +3629,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       return h}
     function impHtml(){var mv=etMovel();
       var seg='<div class="iv-f"><span class="iv-l">'+esc(tl('Imprimir em'))+'</span><div class="seg seg2 et-dst" role="group"><button type="button" data-etd="ax" aria-pressed="'+(st.d==='ax')+'">'+esc(tl('Argox do almoxarifado'))+'</button><button type="button" data-etd="dv" aria-pressed="'+(st.d==='dv')+'">'+esc(mv?tl('Impressora do celular'):tl('Outra impressora'))+'</button></div></div>';
-      return seg+(st.d==='ax'?argoxHtml():'<p class="et-tx">'+esc(tl('Abre a impressão do aparelho: escolha a impressora (Wi-Fi, Bluetooth ou do sistema) e o papel 80 x 26 mm.'))+'</p>')}
+      return seg+(st.d==='ax'?argoxHtml():'')}
     function paint(){
       var chips=st.t==='e'&&ends.length>1?'<div class="iv-es et-es" role="radiogroup" aria-label="'+esc(tl('Endereço'))+'">'+ends.map(function(a){return '<button type="button" role="radio" data-ete="'+esc(a)+'" aria-checked="'+(a===st.e)+'" aria-pressed="'+(a===st.e)+'">'+esc(a)+'</button>'}).join('')+'</div>':'';
       var pvx=st.lib?'':st.libErr?'<span class="et-ld">'+esc(tl('Não consegui montar a prévia.'))+' <button type="button" class="et-ag" data-etr>'+esc(tl('Tentar de novo'))+'</button></span>':'<span class="et-ld">'+esc(tl('Montando a prévia…'))+'</span>';
