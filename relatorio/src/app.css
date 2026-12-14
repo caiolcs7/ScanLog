@@ -1064,3 +1064,30 @@ html.esp .gl.gx.ivt[data-v="vz"] .gx-h{background:var(--gx)}
 /* caio 11/12: peso embaixo do número do galão */
 .iv-nw{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
 .iv-pw{font-size:11px;font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}
+
+/* Etiquetas da Argox no Inventário (14/12): dois botões finos logo abaixo do código, sempre à vista */
+.et-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.et-bt{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.et-bt svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.et-bt span{overflow:hidden;text-overflow:ellipsis}
+.et-bt:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.et-bt:hover:not(:disabled) svg{color:var(--ink)}
+.et-bt:active:not(:disabled){background:var(--sunk)}
+.et-bt:disabled{opacity:.45;cursor:not-allowed}
+/* Janela da impressão (fica por cima da contagem) */
+.et-w{z-index:61}
+.et-w .cf-box.et{max-width:460px;gap:14px}
+.et-es{gap:6px}
+.et-pv{position:relative;border:1px solid var(--line-2);border-radius:10px;background:#fff;padding:8px;box-shadow:var(--sh-1)}
+.et-pv canvas{display:block;width:100%;aspect-ratio:80/26;height:auto}
+.et-ld{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.et-rw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.et-qt{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:var(--surface)}
+.et-qt button{width:48px;height:44px;border:0;background:none;font-size:19px;font-weight:600;color:var(--ink-2)}
+.et-qt button:disabled{color:var(--line-2);cursor:default}
+.et-qt button:active:not(:disabled){background:var(--sunk)}
+.et-qt output{min-width:40px;text-align:center;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;border-inline:1px solid var(--line)}
+.et-rt{margin:0;font-size:12.5px;color:var(--muted)}
+.et .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.et-i{width:16px;height:16px;flex:none}
+@media (max-width:560px){.et-bt{font-size:13px;gap:6px}}

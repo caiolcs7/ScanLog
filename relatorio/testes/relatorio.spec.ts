@@ -142,3 +142,42 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
 test('Relatório normal não tem aba Inventário', async ({ page }) => {
   await expect(page.locator('.tabs [data-tab="inv"]')).toHaveCount(0);
 });
+
+test('espelho: etiqueta do código e do endereço na contagem (fila do celular)', async ({ page }) => {
+  const lib = path.resolve('public/relatorio/vendor/stoq-etiqueta.js');
+  await page.route(/vendor\/stoq-etiqueta\.js$/, (r) =>
+    r.fulfill({ path: lib, contentType: 'text/javascript' }),
+  );
+  await page.route(/127\.0\.0\.1:9123/, (r) => r.abort()); // sem ponte neste PC
+  const pedidos: { p_rotulo: string; p_comandos: string }[] = [];
+  await page.route(/rest\/v1\/rpc\/etiqueta_(pedir|situacao)/, (r) => {
+    if (r.request().url().endsWith('pedir')) {
+      pedidos.push(r.request().postDataJSON());
+      return r.fulfill({ json: 7 });
+    }
+    return r.fulfill({ json: 'impressa' });
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  await page.locator('[data-ivet="p"]').click();
+  await expect(page.locator('.et #et-t')).toHaveText('TESTPAR001');
+  await expect(page.locator('.et-rt')).toContainText('Argox do almoxarifado');
+  await page.locator('[data-etn="1"]').click();
+  await expect(page.locator('#et-ok')).toContainText('Imprimir 2');
+  await page.locator('#et-ok').click();
+  await expect(page.locator('.et-w')).toHaveCount(0);
+  expect(pedidos).toHaveLength(1);
+  expect(pedidos[0].p_rotulo).toBe('TESTPAR001');
+  expect(pedidos[0].p_comandos).toContain('TESTPAR001');
+  expect(pedidos[0].p_comandos).toContain('\rQ0002\r');
+  // a janela da contagem continua aberta embaixo
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+  await page.locator('[data-ivet="e"]').click();
+  await expect(page.locator('.et #et-t')).not.toHaveText('—');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.et-w')).toHaveCount(0);
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+});
