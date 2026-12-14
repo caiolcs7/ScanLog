@@ -1109,3 +1109,18 @@ html.esp .gl.gx.ivt[data-v="vz"] .gx-h{background:var(--gx)}
 .et-rf{align-self:flex-start;min-height:40px;padding:0 14px}
 .et-ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 12px}
 .et-ag{min-height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font-size:13px;font-weight:600;color:var(--ink)}
+/* Imprimir em: Argox (fila/Ponte) ou impressora do aparelho */
+.et-dst button{font-size:13.5px}
+#et-print{display:none}
+@media print{
+  html.et-printing,html.et-printing body{margin:0!important;padding:0!important;background:#fff!important}
+  html.et-printing body>*:not(#et-print){display:none!important}
+  html.et-printing #et-print{display:block}
+  #et-print .et-pg{width:80mm;height:26mm;overflow:hidden;break-after:page;page-break-after:always}
+  #et-print .et-pg:last-child{break-after:auto;page-break-after:auto}
+  #et-print img{display:block;width:80mm;height:26mm}
+}
+.et-w .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;flex:none}
+.et-w .cf-box.et{max-height:min(92vh,900px);overflow:auto;overscroll-behavior:contain}
+.et-w .cf-box.et>*,.et .iv-f>*{flex-shrink:0}
+.et-dst button{min-height:44px}
