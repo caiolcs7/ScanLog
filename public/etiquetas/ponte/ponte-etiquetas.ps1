@@ -106,7 +106,7 @@ public static class PonteEtiquetas {
     while (true) {
       try {
         if (ImpressoraFila != "") {
-          var t = Rpc("etiqueta_pegar", "{}");
+          var t = Rpc("etiqueta_pegar", "{\"p_impressora\":" + Json(ImpressoraFila) + "}");
           var m = Regex.Match(t, "\"id\"\\s*:\\s*(\\d+).*?\"b64\"\\s*:\\s*\"([A-Za-z0-9+/=]+)\"", RegexOptions.Singleline);
           if (m.Success) {
             string erro = null;

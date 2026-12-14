@@ -27,10 +27,10 @@ export function comandos(e: Etiqueta, copias: number) {
 }
 
 /** Prévia: mesmas caixas e posições da impressora (igual a Previa.tsx). */
-export function desenhar(cv: HTMLCanvasElement, e: Etiqueta) {
+export function desenhar(cv: HTMLCanvasElement, e: Etiqueta, pixels?: number) {
   const dpr = Math.min(3, window.devicePixelRatio || 1),
     larg = cv.clientWidth || 320,
-    s = (larg * dpr) / LARGURA;
+    s = (pixels ?? larg * dpr) / LARGURA;
   cv.width = Math.round(LARGURA * s);
   cv.height = Math.round(ALTURA * s);
   const g = cv.getContext('2d');
@@ -56,4 +56,11 @@ export function desenhar(cv: HTMLCanvasElement, e: Etiqueta) {
     [...x.t].forEach((ch, i) => g.fillText(ch, (i * w) / k, 0));
     g.restore();
   }
+}
+
+/** Imagem PNG da etiqueta para a impressão do aparelho (12 px por mm). */
+export function imagem(e: Etiqueta) {
+  const cv = document.createElement('canvas');
+  desenhar(cv, e, 960);
+  return cv.toDataURL('image/png');
 }

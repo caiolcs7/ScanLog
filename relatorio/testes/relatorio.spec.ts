@@ -150,6 +150,9 @@ test('espelho: etiqueta do código e do endereço na contagem (fila do celular)'
   );
   await page.route(/127\.0\.0\.1:9123/, (r) => r.abort()); // sem ponte neste PC
   const pedidos: { p_rotulo: string; p_comandos: string }[] = [];
+  await page.route(/rest\/v1\/rpc\/etiqueta_ponte_status/, (r) =>
+    r.fulfill({ json: { impressora: '', segundos: null } }),
+  );
   await page.route(/rest\/v1\/rpc\/etiqueta_(pedir|situacao)/, (r) => {
     if (r.request().url().endsWith('pedir')) {
       pedidos.push(r.request().postDataJSON());
@@ -159,12 +162,25 @@ test('espelho: etiqueta do código e do endereço na contagem (fila do celular)'
   });
   await page.addInitScript(() => {
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+    (window as unknown as { impressoes: number }).impressoes = 0;
+    window.print = () => {
+      (window as unknown as { impressoes: number }).impressoes++;
+    };
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('#iv-grid [data-ivp="G|1"]').click();
   await page.locator('[data-ivet="p"]').click();
   await expect(page.locator('.et #et-t')).toHaveText('TESTPAR001');
-  await expect(page.locator('.et-rt')).toContainText('Argox do almoxarifado');
+  // Argox desligada: começa na impressora do aparelho (impressão do sistema, 80x26)
+  await expect(page.locator('[data-etd="dv"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#et-ok')).toBeEnabled();
+  await page.locator('#et-ok').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { impressoes: number }).impressoes))
+    .toBe(1);
+  await page.locator('[data-ivet="p"]').click();
+  await page.locator('[data-etd="ax"]').click();
+  await expect(page.locator('.et-imp')).toContainText('Argox do almoxarifado');
   await page.locator('[data-etn="1"]').click();
   await expect(page.locator('#et-ok')).toContainText('Imprimir 2');
   await page.locator('#et-ok').click();
