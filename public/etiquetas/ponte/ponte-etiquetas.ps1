@@ -2,9 +2,11 @@
 # Recebe, só deste computador (127.0.0.1:9123), as etiquetas da página
 # https://caiolcs7.github.io/ScanLog/etiquetas/ e manda os comandos direto
 # para a impressora (modo RAW, sem driver), como o Protheus faz.
+# Também busca a fila do Inventário (Stoq): etiquetas pedidas pelo celular
+# saem na Argox deste PC (Supabase, funções etiqueta_pegar/etiqueta_feita).
 # Não precisa de administrador. Para parar: feche o PowerShell oculto pelo
 # Gerenciador de Tarefas ou rode desinstalar (instalar-ponte.bat /remover).
-param([int]$Porta = 9123)
+param([int]$Porta = 9123, [string]$Impressora = "")
 
 $codigo = @"
 using System;
@@ -13,6 +15,8 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using System.Threading;
 
 public static class PonteEtiquetas {
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -78,7 +82,49 @@ public static class PonteEtiquetas {
     s.Write(dados, 0, dados.Length);
   }
 
+  // Fila do Inventário (celular -> Supabase -> esta ponte -> Argox).
+  const string Supa = "https://pygedyytlcplfweibenv.supabase.co/rest/v1/rpc/";
+  const string Chave = "sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ";
+  public static string ImpressoraFila = "";
+  public static string UltimoErroFila = "";
+
+  static string Rpc(string nome, string corpo) {
+    var r = (HttpWebRequest)WebRequest.Create(Supa + nome);
+    r.Method = "POST";
+    r.Timeout = 15000;
+    r.ContentType = "application/json";
+    r.Headers["apikey"] = Chave;
+    r.Headers["Authorization"] = "Bearer " + Chave;
+    var b = Encoding.UTF8.GetBytes(corpo);
+    using (var s = r.GetRequestStream()) s.Write(b, 0, b.Length);
+    using (var resp = r.GetResponse())
+    using (var l = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) return l.ReadToEnd();
+  }
+
+  public static void Fila() {
+    ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+    while (true) {
+      try {
+        if (ImpressoraFila != "") {
+          var t = Rpc("etiqueta_pegar", "{}");
+          var m = Regex.Match(t, "\"id\"\\s*:\\s*(\\d+).*?\"b64\"\\s*:\\s*\"([A-Za-z0-9+/=]+)\"", RegexOptions.Singleline);
+          if (m.Success) {
+            string erro = null;
+            try { Enviar(ImpressoraFila, Convert.FromBase64String(m.Groups[2].Value)); }
+            catch (Exception e) { erro = e.Message; }
+            Rpc("etiqueta_feita", "{\"p_id\":" + m.Groups[1].Value + ",\"p_erro\":" + (erro == null ? "null" : Json(erro)) + "}");
+            UltimoErroFila = "";
+            continue; // pode ter mais esperando
+          }
+        }
+        UltimoErroFila = "";
+      } catch (Exception e) { UltimoErroFila = e.Message; }
+      Thread.Sleep(3000);
+    }
+  }
+
   public static void Rodar(int porta, string[] impressoras) {
+    new Thread(Fila) { IsBackground = true }.Start();
     var ouvinte = new TcpListener(IPAddress.Loopback, porta);
     ouvinte.Start();
     while (true) {
@@ -127,7 +173,7 @@ public static class PonteEtiquetas {
     if (q >= 0) { caminho = alvo.Substring(0, q); consulta = alvo.Substring(q + 1); }
 
     if (metodo == "GET" && caminho == "/status") {
-      var b = new StringBuilder("{\"ok\":true,\"versao\":1,\"impressoras\":[");
+      var b = new StringBuilder("{\"ok\":true,\"versao\":2,\"fila\":" + Json(ImpressoraFila) + ",\"impressoras\":[");
       for (int i = 0; i < impressoras.Length; i++) { if (i > 0) b.Append(','); b.Append(Json(impressoras[i])); }
       Responder(s, 200, permitida, b.Append("]}").ToString());
       return;
@@ -162,4 +208,10 @@ public static class PonteEtiquetas {
 
 Add-Type -TypeDefinition $codigo -Language CSharp
 $impressoras = @(Get-Printer | Select-Object -ExpandProperty Name)
+# Impressora da fila do Inventário: a escolhida no instalador ou a Argox OS-214/PPLA.
+if (-not $Impressora) {
+  $Impressora = ($impressoras | Where-Object { $_ -match 'argox.*(os-?214|ppla)' } | Select-Object -First 1)
+  if (-not $Impressora) { $Impressora = ($impressoras | Where-Object { $_ -match 'argox' } | Select-Object -First 1) }
+}
+if ($Impressora) { [PonteEtiquetas]::ImpressoraFila = $Impressora }
 [PonteEtiquetas]::Rodar($Porta, $impressoras)

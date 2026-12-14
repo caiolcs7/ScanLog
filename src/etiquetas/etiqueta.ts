@@ -221,6 +221,14 @@ export function partesEndereco(e: string): Partes | null {
       { rotulo: 'CONTAINER', valor: `C${m[2]}` },
       { rotulo: 'ANDAR', valor: m[1] },
     ];
+  // Galão sem endereço completo no Relatório (ex.: R01A1G01, R03A2G93S).
+  m = /^R(\d+)(A\d)(G\d+[A-Z]?)$/.exec(c);
+  if (m)
+    return [
+      { rotulo: 'RUA', valor: `R${m[1]}` },
+      { rotulo: 'ANDAR', valor: m[2] },
+      { rotulo: 'GALAO', valor: m[3] },
+    ];
   m = /^R(\d+)(A\d)(.+?)([DE])(P\w+|G\d+)$/.exec(c);
   if (!m) return null;
   const col = /^\d+$/.test(m[3]) ? `C${m[3]}` : m[3];
