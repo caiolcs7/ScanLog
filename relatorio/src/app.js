@@ -3500,11 +3500,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     /* Endereço completo: com mais de um na mesma rua, a pessoa escolhe (o Protheus precisa do endereço exato) */
     function faL(){return st.end==='AV'||st.end.indexOf('AD|')===0?[]:ivAdr(c,st.end)}
     function faIni(){var L=faL(),h=H[c+'@'+st.end],u=h&&h.length?h[h.length-1].fa:null;st.fa=L.length===1?L[0]:u&&L.indexOf(u)>=0?u:null}
-    /* Etiqueta do endereço: o endereço completo escolhido primeiro; galão sem endereço completo usa a posição */
+    /* Etiqueta do endereço: o endereço completo escolhido primeiro; sem endereço cadastrado a pessoa digita na etiqueta */
     function etEnds(){if(st.end==='AV'){var e=String(st.ea||'').toUpperCase().replace(/\s+/g,'');return e?[e]:[]}
       if(st.end.indexOf('AD|')===0)return [st.end.slice(3)];
       var L=faL();if(L.length)return st.fa?[st.fa].concat(L.filter(function(x){return x!==st.fa})):L;
-      return [String(lbOf(st.end)).replace(/\s+/g,'').toUpperCase()]}
+      return []}
     function hist(){var h=H[c+'@'+st.end]||[];if(st.end==='AV'){var e=String(st.ea||'').toUpperCase().replace(/\s+/g,'');h=h.filter(function(x){return (x.ea||'')===e})}return h}
     function totalOutros(){var q=0,n=0,N=0;if(st.end==='AV')return null;ivEnds(c,null).forEach(function(e){N++;if(e.k===st.end)return;var h=H[c+'@'+e.k];if(h){n++;q+=h[h.length-1].qt}});return {q:q,n:n,N:N}}
     function resHtml(o){var un=i.un,tara=taraDe(st.ta),out=totalOutros();
@@ -3537,7 +3537,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       var who='';
       w.innerHTML='<div class="cf-box iv" role="dialog" aria-modal="true" aria-labelledby="iv-t">'
         +'<div class="iv-hd"><div class="iv-hx"><p class="iv-k">'+esc(lbOf(st.end))+(function(){var a=ivAdr(c,st.end);return a.length===1&&st.end.indexOf('AD|')!==0?' · <span class="iv-ak">'+esc(a.join(' · '))+'</span>':''})()+(hh.length?' · <span class="iv-rc">'+esc(tl('{0}ª contagem',hh.length+1))+'</span>':'')+'</p><h3 class="iv-c" id="iv-t">'+esc(c)+'</h3><p class="iv-d">'+esc(core(i.d)||tl('Sem descritivo no relatório'))+'</p></div><button type="button" class="iv-x" data-x aria-label="'+esc(tl('Fechar'))+'">✕</button></div>'
-        +'<div class="et-bar" role="group" aria-label="'+esc(tl('Imprimir etiqueta'))+'"><button type="button" class="et-bt" data-ivet="p">'+IPRN+'<span>'+esc(tl('Etiqueta do código'))+'</span></button><button type="button" class="et-bt" data-ivet="e"'+(etEnds().length?'':' disabled title="'+esc(tl('Escreva o endereço para imprimir'))+'"')+'>'+IPRN+'<span>'+esc(tl('Etiqueta do endereço'))+'</span></button></div>'
+        +'<div class="et-bar" role="group" aria-label="'+esc(tl('Imprimir etiqueta'))+'"><button type="button" class="et-bt" data-ivet="p">'+IPRN+'<span>'+esc(tl('Etiqueta do código'))+'</span></button><button type="button" class="et-bt" data-ivet="e">'+IPRN+'<span>'+esc(tl('Etiqueta do endereço'))+'</span></button></div>'
         +codes+ends+fas+eaF
         +'<div class="seg seg2 iv-md" role="group" aria-label="'+esc(tl('Como contar'))+'"><button type="button" data-ivmd="p" aria-pressed="'+(st.m==='p')+'">'+esc(tl('Pesar'))+'</button><button type="button" data-ivmd="q" aria-pressed="'+(st.m==='q')+'">'+esc(tl('Só quantidade'))+'</button></div>'
         +taras+'<div class="iv-in">'+puF+main+'</div>'
@@ -3548,7 +3548,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     function inputOnly(){var o=calc(),r=w.querySelector('.iv-res'),b=$('iv-ok'),em=w.querySelector('.iv-pu em');if(r)r.innerHTML=resHtml(o);
       if(b){b.disabled=o.qt==null||!!o.err;b.textContent=okTxt(o,hist());b.classList.toggle('iv-arm',st.arm)}
       if(em&&st.pm){em.textContent=tl('digitado');em.dataset.x='ed'}}
-    w.addEventListener('input',function(e){var t=e.target;if(t.id==='iv-br')st.br=t.value;else if(t.id==='iv-qt')st.qt=t.value;else if(t.id==='iv-pu'){st.pu=t.value;st.pm=true}else if(t.id==='iv-nm'){st.nm=t.value;return}else if(t.id==='iv-ea'){st.ea=t.value;var eb=w.querySelector('[data-ivet="e"]');if(eb){eb.disabled=!etEnds().length;eb.title=eb.disabled?tl('Escreva o endereço para imprimir'):''}return}else return;st.arm=false;inputOnly()});
+    w.addEventListener('input',function(e){var t=e.target;if(t.id==='iv-br')st.br=t.value;else if(t.id==='iv-qt')st.qt=t.value;else if(t.id==='iv-pu'){st.pu=t.value;st.pm=true}else if(t.id==='iv-nm'){st.nm=t.value;return}else if(t.id==='iv-ea'){st.ea=t.value;return}else return;st.arm=false;inputOnly()});
     w.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();var b=$('iv-ok');if(b&&!b.disabled)b.click()}});
     w.addEventListener('click',function(e){
       if(e.target===w||e.target.closest('[data-x]')){ivClose();return}
@@ -3612,7 +3612,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function etOpen(tipo,c,desc,pesoKg,ends){etClose();
     /* loc = Ponte neste PC ({imp,L}) · rem = Ponte do almoxarifado ({imp,s}) · undefined = procurando */
     var dsv=null;try{dsv=localStorage.getItem(ET_DST)}catch(x){}
-    var st={t:tipo,e:ends[0]||'',n:1,busy:false,lib:null,libErr:false,loc:undefined,rem:undefined,cn:false,d:dsv==='dv'||dsv==='ax'?dsv:'ax',dx:!!dsv};
+    var st={t:tipo,e:ends[0]||'',man:tipo==='e'&&!ends.length,n:1,busy:false,lib:null,libErr:false,loc:undefined,rem:undefined,cn:false,d:dsv==='dv'||dsv==='ax'?dsv:'ax',dx:!!dsv};
     var w=document.createElement('div');w.className='cf et-w';etW=w;
     function nome(){return st.t==='p'?c:st.e}
     function remOn(){return st.rem&&st.rem.s<30}
@@ -3631,18 +3631,25 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       var seg='<div class="iv-f"><span class="iv-l">'+esc(tl('Imprimir em'))+'</span><div class="seg seg2 et-dst" role="group"><button type="button" data-etd="ax" aria-pressed="'+(st.d==='ax')+'">'+esc(tl('Argox do almoxarifado'))+'</button><button type="button" data-etd="dv" aria-pressed="'+(st.d==='dv')+'">'+esc(mv?tl('Impressora do celular'):tl('Outra impressora'))+'</button></div></div>';
       return seg+(st.d==='ax'?argoxHtml():'')}
     function paint(){
+      var fe=document.activeElement&&document.activeElement.id==='et-ea';
       var chips=st.t==='e'&&ends.length>1?'<div class="iv-es et-es" role="radiogroup" aria-label="'+esc(tl('Endereço'))+'">'+ends.map(function(a){return '<button type="button" role="radio" data-ete="'+esc(a)+'" aria-checked="'+(a===st.e)+'" aria-pressed="'+(a===st.e)+'">'+esc(a)+'</button>'}).join('')+'</div>':'';
       var pvx=st.lib?'':st.libErr?'<span class="et-ld">'+esc(tl('Não consegui montar a prévia.'))+' <button type="button" class="et-ag" data-etr>'+esc(tl('Tentar de novo'))+'</button></span>':'<span class="et-ld">'+esc(tl('Montando a prévia…'))+'</span>';
       w.innerHTML='<div class="cf-box et" role="dialog" aria-modal="true" aria-labelledby="et-t">'
         +'<div class="iv-hd"><div class="iv-hx"><p class="iv-k">'+esc(tl(st.t==='p'?'Etiqueta do código':'Etiqueta do endereço'))+'</p><h3 class="iv-c" id="et-t">'+esc(nome()||'—')+'</h3></div><button type="button" class="iv-x" data-etx aria-label="'+esc(tl('Fechar'))+'">✕</button></div>'
         +chips
+        +(st.man?'<p class="et-sem">'+esc(tl('Este produto ainda não tem endereço cadastrado. Digite onde ele está para imprimir a etiqueta.'))+'</p><label class="iv-f et-ea"><span class="iv-l">'+esc(tl('Endereço'))+'</span><input id="et-ea" type="text" autocapitalize="characters" spellcheck="false" autocomplete="off" value="'+esc(st.e)+'" placeholder="'+esc(tl('ex.: R14A1C01EP01'))+'"></label>':'')
         +'<div class="et-pv"><canvas id="et-cv" role="img" aria-label="'+esc(tl('Prévia da etiqueta'))+'"></canvas>'+pvx+'</div>'
         +'<div class="et-rw"><span class="iv-l">'+esc(tl('Quantidade'))+'</span><div class="et-qt" role="group" aria-label="'+esc(tl('Quantidade'))+'"><button type="button" data-etn="-1" aria-label="'+esc(tl('Menos'))+'"'+(st.n<=1?' disabled':'')+'>−</button><output aria-live="polite">'+st.n+'</output><button type="button" data-etn="1" aria-label="'+esc(tl('Mais'))+'"'+(st.n>=30?' disabled':'')+'>+</button></div></div>'
         +impHtml()
         +'<div class="cf-a"><button class="btn-ghost" type="button" data-etx>'+esc(tl('Cancelar'))+'</button><button class="btn" type="button" id="et-ok"'+(!st.lib||!nome()||st.busy?' disabled':'')+'>'+IPRN.replace('<svg','<svg class="et-i"')+esc(st.busy?tl('Enviando…'):st.n>1?tl('Imprimir {0}',st.n):tl('Imprimir'))+'</button></div></div>';
+      if(fe){var f=w.querySelector('#et-ea');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
       draw()}
     function et(){return st.t==='p'?st.lib.produto(c,desc,pesoKg):st.lib.endereco(st.e)}
-    function draw(){var cv=w.querySelector('#et-cv');if(cv&&st.lib&&nome())st.lib.desenhar(cv,et())}
+    function draw(){var cv=w.querySelector('#et-cv');if(!cv)return;if(st.lib&&nome())st.lib.desenhar(cv,et());else{var x=cv.getContext('2d');if(x)x.clearRect(0,0,cv.width,cv.height)}}
+    /* Endereço digitado: troca só o título, a prévia e o botão (o teclado continua aberto) */
+    w.addEventListener('input',function(e){if(e.target.id!=='et-ea')return;st.e=String(e.target.value).toUpperCase().replace(/\s+/g,'');
+      var t=w.querySelector('#et-t'),ok=w.querySelector('#et-ok');if(t)t.textContent=st.e||'—';if(ok)ok.disabled=!st.lib||!st.e||st.busy;draw()});
+    if(st.man)setTimeout(function(){var f=w.querySelector('#et-ea');if(f)f.focus()},60);
     function carregar(){st.libErr=false;etLib().then(function(L){st.lib=L;if(etW===w)paint()}).catch(function(){st.libErr=true;if(etW===w)paint()})}
     function procurar(forcar){st.loc=undefined;st.rem=undefined;if(etW===w)paint();
       etPonteSt(forcar).then(function(r){st.loc=r&&r.imp?r:r&&r.L.length?r:false;if(etW===w)paint()});

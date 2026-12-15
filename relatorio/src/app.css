@@ -1124,3 +1124,6 @@ html.esp .gl.gx.ivt[data-v="vz"] .gx-h{background:var(--gx)}
 .et-w .cf-box.et{max-height:min(92vh,900px);overflow:auto;overscroll-behavior:contain}
 .et-w .cf-box.et>*,.et .iv-f>*{flex-shrink:0}
 .et-dst button{min-height:44px}
+.et-sem{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);color:var(--ink);font-size:14px;line-height:1.45}
+.et-ea{margin-bottom:12px}
+#et-ea{text-transform:uppercase}
