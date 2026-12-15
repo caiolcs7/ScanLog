@@ -45,7 +45,7 @@ svg{display:block}
 .save[data-k="pending"] i,.save[data-k="saving"] i{background:var(--accent)}
 .save[data-k="error"] i,.save[data-k="conflict"] i{background:var(--cfc)}
 .save[data-k="error"]{cursor:pointer;color:var(--cfc);border-color:color-mix(in srgb,var(--cfc) 40%,var(--line))}
-.ttl{grid-area:ttl;margin:22px 0 0;font-family:var(--f-title);font-weight:800;font-size:clamp(42px,12.4vw,60px);line-height:.9;letter-spacing:.004em;text-transform:uppercase}
+.ttl{grid-area:ttl;margin:16px 0 0;font-family:var(--f-title);font-weight:800;font-size:clamp(30px,8.6vw,44px);line-height:.9;letter-spacing:.004em;text-transform:uppercase}
 .ttl-a,.ttl-b{display:block}
 .ttl-b{color:var(--accent);overflow:hidden;padding-bottom:.05em;margin-bottom:-.05em}
 .ttl-w{display:inline-block}

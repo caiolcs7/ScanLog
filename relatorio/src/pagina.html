@@ -5,4 +5,10 @@
 <style id="app-css">/*APP-CSS*/</style>
 <div id="app" class="page"></div>
 <script type="application/json" id="state">/*ESTADO*/</script>
-<script id="app-js">/*APP-JS*/</script></body></html>
+<script id="app-js">/*APP-JS*/</script><script id="app-voltar">/* Botão voltar do celular: fecha a janela aberta (como Esc) e nunca sai do Stoq */
+(function(){if(!history.pushState)return;var k={stoq:1};
+try{history.replaceState(k,'');history.pushState(k,'');}catch(e){return;}
+addEventListener('popstate',function(){try{history.pushState(k,'');}catch(e){}
+var o={key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true,cancelable:true};
+var t=document.activeElement&&document.activeElement!==document.body?document.activeElement:document;
+t.dispatchEvent(new KeyboardEvent('keydown',o));});})();</script></body></html>
