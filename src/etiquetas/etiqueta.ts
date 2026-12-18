@@ -190,21 +190,20 @@ export function etiquetaProduto(p: Produto): Etiqueta {
   const limpo = ascii(descritivoLimpo(p.descricao));
   const peso = pesoTexto(p.descricao, p.peso_liquido ?? null);
   const el: Elemento[] = [...matriz(dados, true), divisoria];
-  // O descritivo sai sempre inteiro: a letra diminui conforme o tamanho.
-  const grande = quebrar(limpo, 34, 99);
-  const medio = quebrar(limpo, 41, 99);
-  if (grande.length <= 2 || medio.length <= 4) {
+  // O descritivo sai sempre inteiro: a letra diminui só o necessário e,
+  // quando diminui, sai em negrito (duas passadas deslocadas 0,2 mm).
+  const negrito = (r: number, f: Fonte, t: string) =>
+    el.push(texto(r, X0, f, t), texto(r, X0 + 2, f, t));
+  const l2 = quebrar(limpo, 34, 99);
+  if (l2.length <= 2) {
     const fc: Fonte = larguraTexto(cod, 5) <= XW ? 5 : 4;
     el.push(texto(222, X0, 1, 'CODIGO'), texto(152, X0, fc, cod), linha(140));
-    if (grande.length <= 2)
-      grande.forEach((l, i) => el.push(texto(105 - 32 * i, X0, 2, l)));
-    else medio.forEach((l, i) => el.push(texto(120 - 18 * i, X0, 1, l)));
+    l2.forEach((l, i) => el.push(texto(105 - 32 * i, X0, 2, l)));
   } else {
-    // Descritivo longo: código menor no topo e até 7 linhas de texto miúdo.
+    // Descritivo longo: código menor no topo e o texto ganha a altura toda.
     el.push(texto(205, X0, 3, cod), linha(196));
-    quebrar(limpo, 41, 7).forEach((l, i) =>
-      el.push(texto(177 - 18 * i, X0, 1, l)),
-    );
+    if (l2.length <= 5) l2.forEach((l, i) => negrito(172 - 25 * i, 2, l));
+    else quebrar(limpo, 41, 7).forEach((l, i) => negrito(178 - 18 * i, 1, l));
   }
   el.push(linha(62));
   if (peso) el.push(texto(24, X0, 1, 'PESO LIQ.'), texto(18, 365, 3, peso));
@@ -270,7 +269,7 @@ export function etiquetaEndereco(endereco: string): Etiqueta {
 export function ppla(e: Etiqueta, copias: number): string {
   const n4 = (n: number) => String(Math.round(n)).padStart(4, '0');
   const n3 = (n: number) => String(Math.round(n)).padStart(3, '0');
-  const linhas = ['\x02L', 'D11', 'H16', 'PC', 'm'];
+  const linhas = ['\x02L', 'D11', 'H18', 'PC', 'm'];
   for (const x of e.elementos)
     linhas.push(
       x.k === 'caixa'
