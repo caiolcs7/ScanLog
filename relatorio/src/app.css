@@ -546,7 +546,7 @@ svg{display:block}
 .fc-clr{border:0;background:none;padding:4px 0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
 .fc-r{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
 .fc-l{font-size:13px;font-weight:600;color:var(--ink-2)}
-.fc-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.fc-ch{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 4px;margin:0 -2px}
 .fc-ch::-webkit-scrollbar{display:none}
 .fc-c{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
 .fc-c small{font:600 11.5px var(--f-code);color:var(--muted)}
