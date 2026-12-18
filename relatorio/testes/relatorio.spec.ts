@@ -101,6 +101,21 @@ test('espelho: só o Inventário, galões com código e cores de vazio/sem códi
   if (await vz.count()) await expect(vz.first()).toHaveAttribute('data-g', /^(no|sc|todo)$/);
 });
 
+test('espelho: R12–R14 A1 no Inventário vêm todos vermelhos e sem código', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  for (const [r, n] of [['12', 584], ['13', 544], ['14', 584]] as const) {
+    await page.locator(`#iv-chips [data-ivr="${r}"]`).click();
+    const a1 = page.locator('#iv-and [data-iva="R' + r + 'A1"]');
+    if (await a1.count()) await a1.click();
+    await expect(page.locator('#iv-grid .ivt')).toHaveCount(n);
+    await expect(page.locator('#iv-grid .ivt[data-v="todo"]')).toHaveCount(n);
+    await expect(page.locator('#iv-grid .iv-ad')).toHaveCount(0);
+  }
+});
+
 test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;

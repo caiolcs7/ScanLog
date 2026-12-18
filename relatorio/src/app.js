@@ -3307,6 +3307,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var TARAS=[{id:'ba',n:'Bombona azul',kg:6.4,img:'bombona-azul'},{id:'bm',n:'Bombona marrom',kg:9.2,img:'bombona-marrom'},{id:'cv',n:'Caixa vermelha',kg:3,img:'caixa-vermelha'},{id:'cp',n:'Caixa preta',kg:1.7,img:'caixa-preta'},{id:'cm',n:'Caixa marrom',kg:1.7,img:'caixa-marrom'},{id:'ga',n:'Galão azul',kg:1,img:'galao'},{id:'',n:'Sem recipiente',kg:0}];
   function taraDe(id){for(var i=0;i<TARAS.length;i++)if(TARAS[i].id===id)return TARAS[i];return TARAS[TARAS.length-1]}
   var IVK='stoq-inventario-v1',IV={v:1,quem:'',ta:'ba',c:[],u:0},ivPer=false,vinv=null;
+  /* caio 18/12: ruas reordenadas, novo cadastro. Só no Inventário: estas ruas começam com galões sem código e sem endereço (G1 até o número). Relatório não muda. */
+  var IVZ={R12A1:584,R13A1:544,R14A1:584},ivZD={};
+  function ivD(id){if(IVZ[id])return ivZD[id]||(ivZD[id]={e:id,r:id.slice(1,3),a:id.slice(3),k:{G:{n:IVZ[id]}},g:{},z:1});return rdocs[id]}
+  function ivIds(){var a=ids().slice();Object.keys(IVZ).forEach(function(id){if(a.indexOf(id)<0)a.push(id)});return a.sort()}
+  function ivKs(d){return d.z?['G']:kindsV(d)}
   try{var iv0=JSON.parse(localStorage.getItem(IVK)||'null');if(iv0&&Array.isArray(iv0.c))IV=iv0}catch(e){}
   function ivDb(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(0);var r=indexedDB.open('stoq-inventario',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
   function ivIdb(mode,fn){return ivDb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=function(){res(q&&q.result)};tx.onerror=function(){rej(tx.error)}})})}
@@ -3340,7 +3345,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Índice código → descritivo, peso e posições nas ruas (montado uma vez; o espelho recarrega quando chega dado novo) */
   var ivIx=null;
   function ivIndex(){if(ivIx)return ivIx;var o={};
-    ids().forEach(function(id){var d=rdocs[id];kinds(d).forEach(function(k){nums(d,k).forEach(function(n){var g=gal(d,k,n);((g&&g.i)||[]).forEach(function(x){
+    ids().forEach(function(id){if(IVZ[id])return;var d=rdocs[id];kinds(d).forEach(function(k){nums(d,k).forEach(function(n){var g=gal(d,k,n);((g&&g.i)||[]).forEach(function(x){
       if(!x.c||x.c===SC)return;var e=o[x.c]||(o[x.c]={d:x.d||'',p:x.p>0?x.p:null,L:[]});if(!e.p&&x.p>0)e.p=x.p;if(!e.d&&x.d)e.d=x.d;
       e.L.push({k:id+'|'+k+n,r:d.r,a:d.a,e:id,t:k,n:n,lb:'R'+d.r+' '+d.a+' '+k+p2(n)})})})})});
     return ivIx=o}
@@ -3352,7 +3357,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     /* Prateleira só conta como endereço à parte quando o código não tem galão/caixa naquela rua e andar
        (o galão fica na prateleira: seria o mesmo material contado duas vezes) */
     var tem={};out.forEach(function(e){tem[e.k.slice(0,5)]=1});
-    ((state.ad&&state.ad[c])||[]).forEach(function(a){var m=/^R(\d\d)(A[12])/.exec(a);if(m&&(r==null||m[1]===r)&&!tem['R'+m[1]+m[2]])out.push({k:'AD|'+a,lb:a})});return out}
+    ((state.ad&&state.ad[c])||[]).forEach(function(a){var m=/^R(\d\d)(A[12])/.exec(a);if(m&&(r==null||m[1]===r)&&!IVZ['R'+m[1]+m[2]]&&!tem['R'+m[1]+m[2]])out.push({k:'AD|'+a,lb:a})});return out}
   /* Endereço completo (prateleira, ex. R14A1C01EP01) do código: k = chave da posição, AD|..., AV ou null (todos) */
   function ivAdr(c,k){if(k&&k.indexOf('AD|')===0)return [k.slice(3)];var a=(state.ad&&state.ad[c])||[];if(!k||k==='AV')return a.slice();
     var L=ivInfo(c).L;for(var j=0;j<L.length;j++)if(L[j].k===k)return addrs(c,{r:L[j].r,a:L[j].a});return []}
@@ -3368,7 +3373,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivCodes(d,k,n){var g=gal(d,k,n);return ((g&&g.i)||[]).map(function(x){return x.c}).filter(function(c){return c&&c!==SC}).filter(function(c,j,a){return a.indexOf(c)===j})}
   /* Situação da posição: cada código precisa estar contado aqui; a pior situação vence */
   var IVR={todo:0,pa:1,ct:2,ok:3,cf:4,dv:5};
-  function ivPos(d,k,n,H){var cs=ivCodes(d,k,n),key=d.e+'|'+k+n;if(!cs.length){var pk=H._pk&&H._pk[key],vc=pk?Object.keys(pk):[];return {s:'vz',cs:vc,qs:vc.map(function(c){return pk[c]}),fe:vc.length>0}}
+  function ivPos(d,k,n,H){var cs=ivCodes(d,k,n),key=d.e+'|'+k+n;if(!cs.length){var pk=H._pk&&H._pk[key],vc=pk?Object.keys(pk):[];if(d.z&&!vc.length)return {s:'todo',cs:[],qs:[],z:1};return {s:'vz',cs:vc,qs:vc.map(function(c){return pk[c]}),fe:vc.length>0}}
     var aqui=0,st='ok',qs=[];cs.forEach(function(c){var h=H[c+'@'+key];if(!h){qs.push(null);return}aqui++;qs.push(h[h.length-1]);var s=ivCode(c,H).s;if(s==='ct'&&st==='ok')st='ct';if(IVR[s]>IVR[st]&&s!=='ct')st=s});
     return {s:!aqui?'todo':aqui<cs.length?'pa':st,cs:cs,qs:qs,aqui:aqui}}
 
@@ -3401,17 +3406,18 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     $('iv-rua').hidden=ivMode!=='rua';$('iv-av').hidden=ivMode!=='av';
     var H=ivHist();
     if(ivMode==='av')return ivAvRender(H);
-    var list=ids();if(!list.length){$('iv-title').textContent=tl('Carregando as ruas…');return}
-    if(!ivSel||!rdocs[ivSel])ivSel=sel&&rdocs[sel]?sel:list[0];
-    var d=rdocs[ivSel],ks=kindsV(d);if(ks.indexOf(ivK)<0)ivK=ks.indexOf(sk)>=0?sk:ks[0];
-    var ruas={};list.forEach(function(id){var x=rdocs[id];(ruas[x.r]||(ruas[x.r]=[])).push(id)});
+    if(!ids().length){$('iv-title').textContent=tl('Carregando as ruas…');return}
+    var list=ivIds();
+    if(!ivSel||!ivD(ivSel))ivSel=sel&&ivD(sel)?sel:list[0];
+    var d=ivD(ivSel),ks=ivKs(d);if(ks.indexOf(ivK)<0)ivK=ks.indexOf(sk)>=0?sk:ks[0];
+    var ruas={};list.forEach(function(id){var x=ivD(id);(ruas[x.r]||(ruas[x.r]=[])).push(id)});
     /* Andamento de cada rua (todas as posições com código, todos os andares) na linha de baixo do botão */
     var rk0=Object.keys(ruas).sort(function(a,b){return a-b});
     $('iv-pn').textContent=tl(rk0.length>1?'{0} ruas':'{0} rua',rk0.length);
-    $('iv-chips').innerHTML=rk0.map(function(r){var t=0,dn=0;ruas[r].forEach(function(id){var x=rdocs[id];kindsV(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s==='vz')return;t++;if(p.s!=='todo'&&p.s!=='pa')dn++})})});
+    $('iv-chips').innerHTML=rk0.map(function(r){var t=0,dn=0;ruas[r].forEach(function(id){var x=ivD(id);ivKs(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s==='vz')return;t++;if(p.s!=='todo'&&p.s!=='pa')dn++})})});
       var pc=t?Math.round(dn/t*100):0;return '<button class="chip" type="button" data-ivr="'+r+'" aria-pressed="'+(d.r===r)+'" aria-label="Rua '+r+', '+pc+'%"><span>R'+r+'</span><i style="width:'+pc+'%"></i></button>'}).join('');
     var ands=ruas[d.r],ae=$('iv-and'),one=ands.length<2;ae.style.gridTemplateColumns='repeat('+ands.length+',minmax(0,1fr))';
-    ae.innerHTML=ands.map(function(id){return '<button type="button" data-iva="'+id+'" aria-pressed="'+(id===ivSel)+'"'+(one?' data-one="1"':'')+'>'+andar(rdocs[id])+'</button>'}).join('');
+    ae.innerHTML=ands.map(function(id){return '<button type="button" data-iva="'+id+'" aria-pressed="'+(id===ivSel)+'"'+(one?' data-one="1"':'')+'>'+andar(ivD(id))+'</button>'}).join('');
     var ke=$('iv-kind');ke.style.gridTemplateColumns='repeat('+ks.length+',minmax(0,1fr))';
     ke.innerHTML=ks.map(function(k){return '<button type="button" data-ivk="'+k+'" aria-pressed="'+(k===ivK)+'"'+(ks.length<2?' data-one="1"':'')+'><span>'+cap(kn(k,1))+'</span><small>'+k+'</small></button>'}).join('');
     if(rk){var rs={r:d.r,a:d.a,k:ivK};clearTimeout(rkT);rkT=setTimeout(function(){rk.set(rs)},60)}
@@ -3428,13 +3434,14 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ['todo','feito'].forEach(function(k){$('iv-n-'+k).textContent=c[k]});
     [].forEach.call(vinv.querySelectorAll('[data-ivf]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.ivf===ivF0))});
     var fn=$('iv-fnote');fn.hidden=ivF0==='all';if(ivF0!=='all')fn.innerHTML=esc(tl('Mostrando só: {0}.',tl(IVN[ivF0]).toLowerCase()))+' <button type="button" data-ivf="all">'+esc(tl('Mostrar todos'))+'</button>';
-    var tot=0;ruas[d.r].forEach(function(id){var x=rdocs[id];kindsV(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
+    var tot=0;ruas[d.r].forEach(function(id){var x=ivD(id);ivKs(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
     $('iv-out-d').textContent=tl('Rua {0} inteira (todos os andares): {1} posições contadas.',d.r,tot);
     $('iv-xr').textContent=tl('Baixar planilha da R{0}',d.r);
   }
   function ivTile(d,k,n,p,vi){
     var gc=gcode(d,k,n),body,badge='';
-    if(p.s==='vz'&&!p.fe){var s=gst(d,k,n);body='<span class="gx-t">'+esc(tl(s==='sc'?'Sem código':s==='no'?'Vazio':'Não colocado no sistema'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>'}
+    if(p.z)body='<span class="gx-t">'+esc(tl('Sem código'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>';
+    else if(p.s==='vz'&&!p.fe){var s=gst(d,k,n);body='<span class="gx-t">'+esc(tl(s==='sc'?'Sem código':s==='no'?'Vazio':'Não colocado no sistema'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>'}
     else{var M=p.cs.length>3?2:p.cs.length,lg=Math.max.apply(null,p.cs.slice(0,M).map(function(c){return c.length}));
       body='<span class="gx-t gx-c'+(lg>15?' gx-l':lg>12?' gx-m':'')+'">'+p.cs.slice(0,M).map(function(c,j){var q=p.qs[j];var dd=core(ivInfo(c).d),ad=q&&q.fa?[q.fa]:addrs(c,d);return '<span>'+esc(c)+(ad.length?'<small class="iv-ad">'+esc(ad.slice(0,2).join(' · '))+(ad.length>2?' +'+(ad.length-2):'')+'</small>':'')+(dd?'<small class="iv-dd">'+esc(dd)+'</small>':'')+(q?'<em class="iv-q">'+ivF(q.qt)+' '+esc(q.un||'')+'</em>':'')+'</span>'}).join('')+(p.cs.length>M?'<span class="gx-m">+'+(p.cs.length-M)+'</span>':'')+'</span>';
       if(p.s==='pa')badge='<i class="gx-kg">'+p.aqui+'/'+p.cs.length+'</i>'}
@@ -3471,7 +3478,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivGo(raw){
     var x=ivParse(raw);if(!x)return;if(x.end){toast('Isso é a etiqueta do endereço. Leia a etiqueta do produto.');return}
     var c=x.c,i=ivInfo(c);
-    if(ivMode==='rua'){var d=rdocs[ivSel],E=d?ivEnds(c,d.r):[];
+    if(ivMode==='rua'){var d=ivD(ivSel),E=d?ivEnds(c,d.r):[];
       if(E.length){var e0=E.filter(function(e){return e.k.indexOf(d.e+'|')===0})[0]||E[0];ivOpen(c,e0.k,d.r);return}
       if(!i.ok)toast(tl('Código {0} não está no relatório: digite o peso unitário.',c));else toast(tl('{0} não está na R{1}. Abri como avulso.',c,d?d.r:''));ivOpen(c,'AV',d?d.r:null);return}
     if(!i.ok)toast(tl('Código {0} não está no relatório: digite o peso unitário.',c));
@@ -3684,7 +3691,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     document.body.appendChild(w);var inp=w.querySelector('input');setTimeout(function(){inp.focus()},60);
     w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]'))w.remove()});
     w.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var x=ivParse(inp.value);if(!x||x.end){inp.focus();inp.classList.add('iv-bad');return}
-      w.remove();var ea=addrs(x.c,d)[0]||pos;ivOpen(x.c,'AV',d.r,null,ea,key)})}
+      w.remove();var ea=(d.z?null:addrs(x.c,d)[0])||pos;ivOpen(x.c,'AV',d.r,null,ea,key)})}
 
   /* ---------- Câmera (ZXing, só no clique; mesmo leitor da calculadora Bombcal) ---------- */
   var zxP=null;
@@ -3736,9 +3743,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(df!=null){o.df=df;o.pc=i.sd?df/i.sd:null}}
     return o}
   function ivExpRua(){
-    var d=rdocs[ivSel];if(!d)return;var H=ivHist(),r=d.r,linhas=[],cont=0,dv=0,cache={};
+    var d=ivD(ivSel);if(!d)return;var H=ivHist(),r=d.r,linhas=[],cont=0,dv=0,cache={};
     function code(c){return cache[c]||(cache[c]=ivCode(c,H))}
-    ids().filter(function(id){return rdocs[id].r===r}).forEach(function(id){var x=rdocs[id];kinds(x).forEach(function(k){nums(x,k).forEach(function(n){
+    ivIds().filter(function(id){return ivD(id).r===r}).forEach(function(id){var x=ivD(id);kinds(x).forEach(function(k){nums(x,k).forEach(function(n){
       ivCodes(x,k,n).forEach(function(c){var h=H[c+'@'+x.e+'|'+k+n],l=h&&h[h.length-1],cd=l?code(c):null;if(l){cont++;if(cd.s==='dv'||cd.s==='cf')dv++}
         var o=ivLinha(c,'R'+x.r+' '+x.a+' '+k+p2(n),l,h&&h.length,H,cd);o.fa=l&&l.fa?l.fa:addrs(c,x).join(', ');linhas.push(o)})})})});
     /* Prateleiras desta rua contadas (endereço do Painel) */
@@ -3761,11 +3768,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     vinv.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;
       if(b.dataset.ivm){ivMode=b.dataset.ivm;try{localStorage.setItem(IVK+'-modo',ivMode)}catch(x){}invRender();return}
-      if(b.dataset.ivr){var cur=rdocs[ivSel],want='R'+b.dataset.ivr+(cur?cur.a:'A1');ivSel=rdocs[want]?want:ids().filter(function(id){return rdocs[id].r===b.dataset.ivr})[0];ivF0='all';invRender();return}
+      if(b.dataset.ivr){var cur=ivD(ivSel),want='R'+b.dataset.ivr+(cur?cur.a:'A1');ivSel=ivD(want)?want:ivIds().filter(function(id){return ivD(id).r===b.dataset.ivr})[0];ivF0='all';invRender();return}
       if(b.dataset.iva){ivSel=b.dataset.iva;invRender();return}
       if(b.dataset.ivk){ivK=b.dataset.ivk;ivF0='all';invRender();return}
       if(b.dataset.ivf){ivF0=b.dataset.ivf===ivF0?'all':b.dataset.ivf;invRender();return}
-      if(b.dataset.ivp){var p=b.dataset.ivp.split('|'),d=rdocs[ivSel],n=/^\d+$/.test(p[1])?+p[1]:p[1],cs=ivCodes(d,p[0],n);if(!cs.length){ivAsk(d,p[0],n);return}
+      if(b.dataset.ivp){var p=b.dataset.ivp.split('|'),d=ivD(ivSel),n=/^\d+$/.test(p[1])?+p[1]:p[1],cs=ivCodes(d,p[0],n);if(!cs.length){ivAsk(d,p[0],n);return}
         var H=ivHist(),key=d.e+'|'+p[0]+n,c0=cs.filter(function(c){return !H[c+'@'+key]})[0]||cs[0];ivOpen(c0,key,d.r,cs);return}
       if(b.dataset.ivo){ivOpen(b.dataset.ivo,'AV',null,null,b.dataset.ivoe||'');return}
       if(b.dataset.ivrm){var g=b.dataset.ivrm,c=g.split('|')[0];if(b.classList.contains('armed')){IV.del=IV.del||[];ivAtivos().forEach(function(x){if(x.end==='AV'&&ivAvG(x)===g)IV.del.push(x.id)});ivSave();invRender();toast(tl('{0} removido dos avulsos.',c));return}
