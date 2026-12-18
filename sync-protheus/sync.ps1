@@ -176,6 +176,10 @@ function Guardar($j) {
       ponto_pedido = $p.PontoPedido
       lote_economico = $p.LoteEconomico
       prazo_entrega = $p.PrazoEntrega
+      descr_espec = [string]$p.'Descr.Espec.'
+      peso_liquido = $p.'Peso Liquido'
+      des_subfam = [string]$p.'Des SubFam'
+      bitmap = [string]$p.BITMAP
     })
   }
   if ($itens.Count -ge $Lote) { Enviar }

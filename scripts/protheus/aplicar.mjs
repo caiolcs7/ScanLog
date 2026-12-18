@@ -75,7 +75,12 @@ const andaresDoEndereco = (codigo, rua) =>
   );
 
 // Posição do texto -> chave da rua no Relatório e chave do galão.
+// caio (02/12): descritivo errado no Protheus; vale a posição certa.
+const CORRIGE = { 'ITPC148N0114CV|3|G|9|': { rua: 3, andar: 'A2', n: 93 } };
 function resolver(p, codigo) {
+  const fix = CORRIGE[`${codigo}|${p.rua}|${p.letra}|${p.n}|${p.sub || ''}`];
+  if (fix) p = { ...p, ...fix };
+  if (fix) return { rua: `R${String(p.rua).padStart(2, '0')}${p.andar}`, g: `${p.letra}${p.n}`, letra: p.letra, n: p.n };
   // caio (02/12): galão com letra (R04G25A) é posição própria no 2º andar.
   if (p.sub) {
     const rua = `R${String(p.rua).padStart(2, '0')}A2`;
