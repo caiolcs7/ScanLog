@@ -7,6 +7,8 @@ const pagina = pathToFileURL(path.resolve('dist-relatorio/pagina.html')).href;
 
 test.beforeEach(async ({ page }) => {
   // Sem internet para CDNs no teste: o 3D e as fontes podem falhar sem quebrar a página.
+  // Nunca tocar o banco de verdade: sem isto a contagem de teste é gravada no inventário.
+  await page.route(/\.supabase\.co\//, (r) => r.abort());
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
   await page.goto(pagina, { waitUntil: 'domcontentloaded' });
