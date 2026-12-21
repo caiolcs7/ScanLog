@@ -242,9 +242,20 @@ export function partesEndereco(e: string): Partes | null {
     { rotulo: m[5].startsWith('G') ? 'GALAO' : 'PRAT.', valor: m[5] },
   ];
 }
+/**
+ * Endereço como vai no Data Matrix. Galão curto ganha zeros até os 16
+ * caracteres do endereço completo (R14A1C01DP01G001): R14A1G01 vira
+ * R14A10000000G001. O texto impresso não muda.
+ */
+export function enderecoDataMatrix(end: string) {
+  const m = /^(R\d\dA\d)G(\d+)([A-Z]?)$/.exec(end);
+  if (!m) return end;
+  const galao = `G${m[2].padStart(3, '0')}${m[3]}`;
+  return m[1] + galao.padStart(16 - m[1].length, '0');
+}
 export function etiquetaEndereco(endereco: string): Etiqueta {
   const end = ascii(endereco.trim());
-  const dados = `A1;${end}`;
+  const dados = `A1;${enderecoDataMatrix(end)}`;
   const partes = partesEndereco(end) ?? [{ rotulo: 'ENDERECO', valor: end }];
   const el: Elemento[] = [...matriz(dados, false), divisoria];
   // Células do topo: largura do maior entre rótulo e valor, espaço igual.
