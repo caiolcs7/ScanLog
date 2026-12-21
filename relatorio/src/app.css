@@ -1169,3 +1169,11 @@ html.esp .gl.gx.ivt[data-v="sc"]{--gx:#d97706;--gx-ink:#fff;--gx-line:#b45309}
 .ivf-e{font-family:var(--f-code,monospace)!important;font-size:17px!important}
 .ivf-et{margin:0}
 .ivf-et .et-bt:disabled{opacity:.4}
+/* Link de volta ao ScanLog (só quando o Stoq foi aberto pela aba do ScanLog) */
+.volta{display:inline-flex;align-items:center;gap:3px;flex:none;min-height:30px;padding:0 10px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:500;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.volta svg{width:16px;height:16px}
+.volta:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top-bar:has(.volta){justify-content:flex-start}
+.volta+.brand{margin-right:auto}
+@media (max-width:440px){.volta{padding:0 7px}.volta span{display:none}}
+@media print{.volta{display:none}}

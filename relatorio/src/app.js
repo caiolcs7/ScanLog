@@ -1107,7 +1107,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var LI=LANG==='zh'?1:0,LOC=LOCS[LANG];
   /* Site espelho (dono da empresa): o mapa da rua mostra em cada posição o código ou a situação por escrito,
      em quadrados maiores, para imprimir e conferir andando na rua. O Relatório do caio continua como está. */
-  var ESPS=!!window.ESPELHO||/(^|\.)github\.io$/i.test(location.hostname);
+  /* Dono no site (aba Stoq do ScanLog, conta de Administrador): vê e edita o Stoq do jeito dele, não o espelho. */
+  var NUVEM=window.STOQ_DONO&&window.StoqNuvem?window.StoqNuvem:null;
+  var ESPS=!NUVEM&&(!!window.ESPELHO||/(^|\.)github\.io$/i.test(location.hostname));
   if(ESPS)document.documentElement.classList.add('esp');
   var I18={
     'Carregando…':['Loading…','加载中…'],
@@ -1487,7 +1489,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var ICT='<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.8" y="5" width="16.4" height="10.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.4 7.7v5.2M8.4 7.7v5.2M11.4 7.7v5.2M14.4 7.7v5.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var IINV='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 17.4h13.6l-1.6-7.6H4.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="13.4" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9.8V5.2M5.6 5.2h8.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',IRU='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.6 2.5v15M17.4 2.5v15M2.6 9.4h14.8M2.6 16.6h14.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="4.6" y="4.6" width="4.2" height="4" rx=".8" fill="currentColor"/><circle cx="12.4" cy="6.7" r="1.9" fill="currentColor"/><rect x="9.6" y="11.8" width="5.6" height="4" rx=".8" fill="currentColor"/></svg>';
   var XI='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  app.appendChild(h('<header class="top"><div class="top-bar"><div class="brand" role="img" aria-label="Stoq">'
+  /* Aberto pela aba Stoq do ScanLog: link de volta (o voltar do celular não sai do Stoq) */
+  var VOLTA=typeof window.STOQ_VOLTAR==='string'&&/^\.\.\/$/.test(window.STOQ_VOLTAR)?'<a class="volta" href="'+window.STOQ_VOLTAR+'" aria-label="Voltar ao ScanLog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ScanLog</span></a>':'';
+  app.appendChild(h('<header class="top"><div class="top-bar">'+VOLTA+'<div class="brand" role="img" aria-label="Stoq">'
     +'<svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="3" y="13" width="42" height="3"/><rect x="3" y="28" width="42" height="3"/><rect x="3" y="43" width="42" height="3"/><rect x="5" y="4" width="11" height="9" rx="1.5"/><rect x="18.5" y="4" width="11" height="9" rx="1.5"/><rect x="32" y="4" width="11" height="9" rx="1.5"/><rect x="5" y="19" width="11" height="9" rx="1.5"/><rect x="32" y="19" width="11" height="9" rx="1.5"/><rect x="5" y="34" width="11" height="9" rx="1.5"/><rect x="18.5" y="34" width="11" height="9" rx="1.5"/></g><rect x="18.5" y="19" width="11" height="9" rx="1.5" fill="var(--accent)"/></svg>'
     +'<span class="brand-word"><b>Stoq</b><small>LCA Solutions</small></span>'
     +'</div><div class="lang" id="lang" role="group" aria-label="Idioma / Language / 语言">'+LANGS.map(flagBtn).join('')+'</div><span class="save" id="save" data-k="loading"><i></i><span>'+tl('Carregando…')+'</span></span></div>'
@@ -1595,7 +1599,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(!art)return;
     if(busy){again=true;return}
     busy=true;setSave('saving');
-    var sz=0;buildDocZ().then(function(d){sz=new TextEncoder().encode(d).length;return art.publish(d)}).then(function(){setSave('ok');espSync()},function(e){
+    var sz=0;(art.web?art.publish():buildDocZ().then(function(d){sz=new TextEncoder().encode(d).length;return art.publish(d)})).then(function(){setSave('ok');espSync()},function(e){
       var c=e&&e.code;
       if(c==='conflict')setSave('conflict');
       else if(c==='not_granted'||c==='not_writer')toRO();
@@ -1603,9 +1607,20 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     }).then(function(){busy=false;if(again){again=false;schedule()}});
   }
   $('save').addEventListener('click',function(){if(mode==='error')save()});
-  if(window.claude&&window.claude.use){
-    window.claude.use('artifact').then(function(a){art=a||null;if(!art)toRO();else{ro=false;render();ruEdit=true;ruRender();sheetRender();setTimeout(apiSync,3000);if(unsaved)schedule();else{setSave('ok');espSync()}}},toRO);
+  function donoOn(){ro=false;render();ruEdit=true;ruRender();sheetRender();setTimeout(apiSync,3000);if(unsaved)schedule();else{setSave('ok');espSync()}}
+  if(NUVEM){
+    /* Aba Stoq do ScanLog: grava direto no Supabase (só as partes que mudaram), sem o Artifact */
+    NUVEM.dono().then(function(ok){if(!ok)return toRO();art={web:true,publish:webPush};donoOn()},toRO);
+  }else if(window.claude&&window.claude.use){
+    window.claude.use('artifact').then(function(a){art=a||null;if(!art)toRO();else donoOn()},toRO);
   }else toRO();
+  function webPush(){
+    var p=espParts(true);
+    return NUVEM.hashes().then(function(have){
+      var todo=[];Object.keys(p).forEach(function(k){var h=espHash(p[k]);if(have[k]!==h)todo.push([k,p[k],h])});
+      return todo.length?NUVEM.gravar(todo):null;
+    }).catch(function(e){throw {code:'nuvem',message:e&&e.message||String(e)}});
+  }
 
   /* Cópia no site do ScanLog (abre em qualquer país, sem conta do Claude).
      Ao abrir como dono, manda ao Supabase do ScanLog, pelo conector do caio, só as partes que mudaram:
@@ -1615,9 +1630,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function espSet(k){var e=$('esp');if(!e)return;e.dataset.k=k;e.textContent=ESPT[k]?' · '+tl(ESPT[k]):''}
   function espHash(s){var a=0xdeadbeef,b=0x41c6ce57;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
     a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(36)+(a>>>0).toString(36)+s.length.toString(36)}
-  function espParts(){
+  function espParts(semHtml){
     var p={};Object.keys(state).forEach(function(k){if(k!=='ru')p['s:'+k]=JSON.stringify(state[k])});
     Object.keys(state.ru||{}).forEach(function(k){p['ru:'+k]=JSON.stringify(state.ru[k])});
+    if(semHtml)return p;
     var d=buildDoc('{}'),a='<script type="application/json" id="state">',i=d.indexOf(a),j=d.indexOf('<\/script>',i);
     p.html=d.slice(0,i+a.length)+'{}'+d.slice(j);return p}
   function espRows(r){
@@ -1629,29 +1645,43 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
 /*PXS-INI*/
   var apiBusy=false;
   function apiSync(){
-    if(ro||apiBusy||!window.PXA||!(window.claude&&window.claude.use))return;apiBusy=true;
+    var web=!!(art&&art.web&&NUVEM);
+    if(ro||apiBusy||!window.PXA||!(web||(window.claude&&window.claude.use)))return;apiBusy=true;
     var mcp=null;function sql(q){return mcp.callTool(ESP.srv,'execute_sql',{project_id:ESP.proj,query:q},{cache:false})}
     function q(v){return "'"+String(v).replace(/'/g,"''")+"'"}
-    var ex=null;
-    window.claude.use('mcp').then(function(m){mcp=m;if(!mcp)throw 0;
-      return sql('select id,terminado_em from public.protheus_execucoes where gravados>1000 and terminado_em is not null order by id desc limit 1')
-    }).then(function(r){ex=espRows(r)[0];if(!ex||(state.api&&state.api.exec>=ex.id))throw 0;
+    var ex=null,cols='codigo,descricao,tipo,unidade,saldo_estoque,saldo_compra,custo,moeda,fab_importado,fab_nacional';
+    /* Mesmas leituras pelos dois caminhos: conector do Claude (Artifact) ou Supabase direto (aba Stoq do ScanLog) */
+    var SRC=web?{
+      exec:function(){return NUVEM.ultimaExec()},
+      pag:function(depois){return NUVEM.estoque(depois)},
+      cods:function(l){return NUVEM.codigos(l)},
+      locais:function(l){return NUVEM.locais(l)},
+      log:function(id,n){return NUVEM.apiLog(id,n)}
+    }:{
+      exec:function(){return sql('select id,terminado_em from public.protheus_execucoes where gravados>1000 and terminado_em is not null order by id desc limit 1').then(function(r){return espRows(r)[0]})},
+      pag:function(depois){return sql('select '+cols+' from public.protheus_produtos where (descricao ilike \'%ESTOQUE%\' or saldo_estoque > 0) and codigo > '+q(depois)+' order by codigo limit 1000').then(espRows)},
+      cods:function(l){return sql('select '+cols+' from public.protheus_produtos where codigo = any(array['+l.map(q).join(',')+']::text[])').then(espRows)},
+      locais:function(l){return sql('select codigo,locais from public.painel_materiais where codigo = any(array['+l.map(q).join(',')+']::text[])').then(espRows)},
+      log:function(id,n){return sql('insert into public.relatorio_api_log(exec,resumo) values('+(+id)+','+q(JSON.stringify(n))+'::jsonb) on conflict (exec) do update set em=now(),resumo=excluded.resumo')}
+    };
+    (web?Promise.resolve(1):window.claude.use('mcp')).then(function(m){mcp=m;if(!mcp)throw 0;
+      return SRC.exec()
+    }).then(function(r){ex=r;if(!ex||(state.api&&state.api.exec>=ex.id))throw 0;
       var cs=PXA.conhecidosDe(state),rows=[],tem={};
-      var cols='codigo,descricao,tipo,unidade,saldo_estoque,saldo_compra,custo,moeda,fab_importado,fab_nacional';
-      function pag(depois){return sql('select '+cols+' from public.protheus_produtos where (descricao ilike \'%ESTOQUE%\' or saldo_estoque > 0) and codigo > '+q(depois)+' order by codigo limit 1000').then(function(r){var p=espRows(r);p.forEach(function(x){tem[x.codigo]=1});rows=rows.concat(p);return p.length<1000?0:pag(p[p.length-1].codigo)})}
+      function pag(depois){return SRC.pag(depois).then(function(p){p.forEach(function(x){tem[x.codigo]=1});rows=rows.concat(p);return p.length<1000?0:pag(p[p.length-1].codigo)})}
       function resto(){var f=Array.from(cs).filter(function(c){return !tem[c]}),ch=Promise.resolve();
-        for(var i=0;i<f.length;i+=1000)(function(l){ch=ch.then(function(){return sql('select '+cols+' from public.protheus_produtos where codigo = any(array['+l.map(q).join(',')+']::text[])').then(function(r){rows=rows.concat(espRows(r))})})})(f.slice(i,i+1000));
+        for(var i=0;i<f.length;i+=1000)(function(l){ch=ch.then(function(){return SRC.cods(l).then(function(r){rows=rows.concat(r)})})})(f.slice(i,i+1000));
         return ch.then(function(){return rows})}
       return pag('').then(resto)
     }).then(function(rows){if(!rows.length)throw 0;
       var x=PXA.aplicar(state,rows,{terminado_em:ex.terminado_em}),z=x.resumo;goffClean();
       var n={d:z.descritivo.length,p:z.peso.length,e:z.entrou.length,s:z.saiu.length,i:z.inf,nv:z.novos.length};
       /* Endereço de prateleira dos produtos novos: vem do Painel (só acrescenta) */
-      if(z.novos.length)sql('select codigo,locais from public.painel_materiais where codigo = any(array['+z.novos.map(q).join(',')+']::text[])').then(function(r){var ch=false;state.ad=state.ad||{};espRows(r).forEach(function(m){var a=state.ad[m.codigo]||[];(m.locais||[]).forEach(function(l){if(!/^R\d\dA[12][GBC]\d{1,3}$/.test(l)&&a.indexOf(l)<0){a.push(l);ch=true}});if(a.length)state.ad[m.codigo]=a});if(ch){sxL=null;keepLocal();schedule()}}).catch(function(){});
+      if(z.novos.length)SRC.locais(z.novos).then(function(r){var ch=false;state.ad=state.ad||{};r.forEach(function(m){var a=state.ad[m.codigo]||[];(m.locais||[]).forEach(function(l){if(!/^R\d\dA[12][GBC]\d{1,3}$/.test(l)&&a.indexOf(l)<0){a.push(l);ch=true}});if(a.length)state.ad[m.codigo]=a});if(ch){sxL=null;keepLocal();schedule()}}).catch(function(){});
       state.api={exec:ex.id,em:new Date().toISOString(),n:n};
       ruLoad();ruRender();sheetRender();keepLocal();schedule();
       if(x.mudou)toast('Relatório atualizado com o Protheus: '+n.d+' descritivos, '+n.p+' pesos, '+n.e+' entraram, '+n.s+' saíram'+(n.nv?', '+n.nv+' produtos novos na pesquisa':'')+'.');
-      sql('insert into public.relatorio_api_log(exec,resumo) values('+(+ex.id)+','+q(JSON.stringify(n))+'::jsonb) on conflict (exec) do update set em=now(),resumo=excluded.resumo').catch(function(){});
+      SRC.log(ex.id,n).catch(function(){});
       setTimeout(function(){trNew(false)},2500);
     }).catch(function(e){if(e!==0)console.warn('apiSync',e)}).then(function(){apiBusy=false});
   }
@@ -3138,7 +3168,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function trBtn(){
     var b=$('ru-tr');if(!b)return;
     if(trBusy){b.hidden=false;return}
-    if(!ruEdit){b.hidden=true;return}
+    /* Fora do Claude (aba Stoq do ScanLog) não há quem traduza: o botão some, os textos novos ficam em português */
+    if(!ruEdit||!(window.claude&&window.claude.use)){b.hidden=true;return}
     var n=trMissing().length;b.hidden=!n;if(n)b.textContent=tl(n>1?'Traduzir {0} descritivos novos':'Traduzir {0} descritivo novo',n);
   }
   function trPrompt(ch){

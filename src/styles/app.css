@@ -5374,7 +5374,7 @@
     --spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: var(--nav-pad);
     border-radius: 999px;
     background: linear-gradient(180deg, #300c52e0 0%, #21063bf2 100%);
@@ -5409,7 +5409,7 @@
     top: var(--nav-pad);
     bottom: var(--nav-pad);
     left: var(--nav-pad);
-    width: calc((100% - 2 * var(--nav-pad)) / 3);
+    width: calc((100% - 2 * var(--nav-pad)) / 4);
     pointer-events: none;
     transform: translateX(calc(var(--nav-index, 0) * 100%));
     transition:
@@ -5620,6 +5620,10 @@
     animation: ico-beam 0.9s var(--spring-soft) 0.15s;
   }
   /* Configurações: engrenagem gira com inércia. */
+  .main-nav .nav-svg .ico-slot {
+    fill: #ff8a3d;
+    stroke: #ff8a3d;
+  }
   .nav-tab[aria-current='page'] .ico-gear {
     animation: ico-gear 0.75s var(--spring);
   }
@@ -5762,9 +5766,24 @@
       width: 15px;
       height: 15px;
     }
+    /* Quatro abas no celular: rótulo menor para "Levantamentos" caber na pílula. */
     .nav-label {
-      font-size: 11px;
-      letter-spacing: 0;
+      font-size: 10.5px;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .main-nav .nav-tab {
+      padding-inline: 2px;
+    }
+    @media (max-width: 400px) {
+      .nav-scene {
+        left: 6px;
+        right: 6px;
+      }
+      .nav-label {
+        font-size: 10px;
+        letter-spacing: -0.025em;
+      }
     }
     .app-shell {
       padding-bottom: calc(84px + env(safe-area-inset-bottom));
