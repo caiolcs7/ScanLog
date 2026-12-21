@@ -3687,9 +3687,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Galão vazio ou sem código: a pessoa escreve o código que achou e conta como avulso daquele endereço */
   function ivAsk(d,k,n){var key=d.e+'|'+k+n,pk=ivHist()._pk[key],ult=pk?Object.keys(pk).pop():'',pos='R'+d.r+d.a+k+p2(n);
     var w=document.createElement('div');w.className='cf';
-    w.innerHTML='<form class="cf-box iv-nmf" role="dialog" aria-modal="true" autocomplete="off"><p class="cf-t">'+esc(tl('Código do {0}',k+p2(n)))+'</p><p class="cf-d">'+esc(tl('Escreva o código do material que está neste galão.'))+'</p><input type="text" class="iv-nmi" autocapitalize="characters" spellcheck="false" value="'+esc(ult)+'" placeholder="'+esc(tl('Digite ou leia o código'))+'"><div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn" type="submit">'+esc(tl('Continuar'))+'</button></div></form>';
+    w.innerHTML='<form class="cf-box iv-nmf" role="dialog" aria-modal="true" autocomplete="off"><p class="cf-t">'+esc(tl('Código do {0}',k+p2(n)))+'</p><p class="cf-d">'+esc(tl('Escreva o código do material que está neste galão.'))+'</p><input type="text" class="iv-nmi" autocapitalize="characters" spellcheck="false" value="'+esc(ult)+'" placeholder="'+esc(tl('Digite ou leia o código'))+'">'+(ivHasCam?'<button class="btn-ghost-s iv-cam" type="button" data-cam>'+CAM+'<span>'+esc(tl('Ler Data Matrix com a câmera'))+'</span></button>':'')+'<div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn" type="submit">'+esc(tl('Continuar'))+'</button></div></form>';
     document.body.appendChild(w);var inp=w.querySelector('input');setTimeout(function(){inp.focus()},60);
-    w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]'))w.remove()});
+    w.addEventListener('click',function(e){if(e.target.closest('[data-cam]')){ivCam(function(t){inp.value=t;w.querySelector('form').requestSubmit()});return}if(e.target===w||e.target.closest('[data-x]'))w.remove()});
     w.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var x=ivParse(inp.value);if(!x||x.end){inp.focus();inp.classList.add('iv-bad');return}
       w.remove();var ea=(d.z?null:addrs(x.c,d)[0])||pos;ivOpen(x.c,'AV',d.r,null,ea,key)})}
 
@@ -3698,7 +3698,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivZx(){if(window.ZXingBrowser)return Promise.resolve(window.ZXingBrowser);
     if(!zxP)zxP=new Promise(function(res,rej){var s=document.createElement('script');s.src=new URL('vendor/zxing-browser.min.js',location.href).href;s.onload=function(){window.ZXingBrowser?res(window.ZXingBrowser):rej(0)};s.onerror=function(){zxP=null;rej(0)};document.head.appendChild(s)});
     return zxP}
-  function ivCam(){
+  function ivCam(cb){
     var w=document.createElement('div');w.className='cf iv-camw';
     w.innerHTML='<div class="cf-box iv-cb" role="dialog" aria-modal="true" aria-label="'+esc(tl('Ler Data Matrix'))+'"><div class="iv-hd"><div><p class="iv-k">'+esc(tl('Câmera'))+'</p><h3 class="iv-c">'+esc(tl('Aponte para o Data Matrix do produto'))+'</h3></div><button type="button" class="iv-x" data-x aria-label="'+esc(tl('Fechar'))+'">✕</button></div><div class="iv-vid"><video muted playsinline></video><i aria-hidden="true"></i></div><p class="iv-note" id="iv-cmsg">'+esc(tl('Abrindo a câmera…'))+'</p></div>';
     document.body.appendChild(w);var v=w.querySelector('video'),ctl=null,done=false;
@@ -3707,7 +3707,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]'))fim()});
     ivZx().then(function(ZX){if(done)return;var hints=new Map();hints.set(ZX.DecodeHintType&&ZX.DecodeHintType.POSSIBLE_FORMATS!=null?ZX.DecodeHintType.POSSIBLE_FORMATS:2,[ZX.BarcodeFormat.DATA_MATRIX,ZX.BarcodeFormat.QR_CODE]);
       var rd=new ZX.BrowserMultiFormatReader(hints,{delayBetweenScanAttempts:160,delayBetweenScanSuccess:500});
-      return rd.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},v,function(r){if(r&&!done){var t=r.getText();fim();ivGo(t)}}).then(function(c){ctl=c;if(done){stop();return}var m=$('iv-cmsg');if(m)m.textContent=tl('Segure o código dentro do quadro.')})
+      return rd.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},v,function(r){if(r&&!done){var t=r.getText();fim();(cb||ivGo)(t)}}).then(function(c){ctl=c;if(done){stop();return}var m=$('iv-cmsg');if(m)m.textContent=tl('Segure o código dentro do quadro.')})
     }).catch(function(e){var m=$('iv-cmsg');if(m)m.textContent=tl(e&&e.name==='NotAllowedError'?'Permissão da câmera negada. Libere nas configurações do navegador.':'Não consegui abrir a câmera. Use o leitor ou digite o código.')});
   }
 
