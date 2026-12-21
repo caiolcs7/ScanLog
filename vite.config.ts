@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 const base = process.env.BASE_PATH || './';
 const supabase = new URL(
@@ -53,6 +54,37 @@ function painelSemManifesto(): Plugin {
         ctx.path.includes('/painel/') || ctx.path.includes('/etiquetas/')
           ? html.replace(/\s*<link rel="manifest"[^>]*>/, '')
           : html,
+    },
+  };
+}
+/**
+ * Stoq (aba do ScanLog, em /relatorio/): o código da página sai daqui no build,
+ * montado de relatorio/src com o estado vazio. Os dados vêm do Supabase.
+ * Mesmo resultado que relatorio/montar.mjs com estado '{}'.
+ */
+function stoqPagina(): Plugin {
+  const ler = (f: string) =>
+    readFileSync(new URL(`relatorio/src/${f}`, import.meta.url), 'utf8');
+  return {
+    name: 'scanlog-stoq-pagina',
+    apply: 'build',
+    generateBundle() {
+      let html = ler('pagina.html');
+      const partes: [string, string][] = [
+        ['/*APP-CSS*/', ler('app.css')],
+        ['/*APP-JS*/', ler('app.js')],
+        ['/*ESTADO*/', '{}'],
+      ];
+      for (const [marca, v] of partes) {
+        if (html.split(marca).length !== 2)
+          throw new Error(`Stoq: marca ${marca} faltando`);
+        html = html.replace(marca, () => v);
+      }
+      this.emitFile({
+        type: 'asset',
+        fileName: 'relatorio/pagina.html',
+        source: html,
+      });
     },
   };
 }
@@ -132,6 +164,7 @@ export default defineConfig({
       },
     }),
     painelSemManifesto(),
+    stoqPagina(),
   ],
   worker: { format: 'es' },
   build: {

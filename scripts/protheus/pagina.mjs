@@ -57,10 +57,13 @@ const ini = '<script id="app-js">';
 if (!html.includes(ini)) throw new Error('app-js não encontrado');
 html = html.replace(/\/\*PXA-INI\*\/[\s\S]*?\/\*PXA-FIM\*\/\n?/, '');
 html = html.replace(ini, ini + PXA);
-html = html.replace(/\/\*PXS-INI\*\/[\s\S]*?\/\*PXS-FIM\*\/\n?/, '');
-const ancora = '  function espSync(){';
-if (!html.includes(ancora)) throw new Error('espSync não encontrado');
-html = html.replace(ancora, SYNC + ancora);
+// A página do repositório (relatorio/src/app.js) já traz o apiSync novo, que
+// também funciona na aba Stoq do ScanLog: só põe o antigo em página sem ele.
+if (!html.includes('/*PXS-INI*/')) {
+  const ancora = '  function espSync(){';
+  if (!html.includes(ancora)) throw new Error('espSync não encontrado');
+  html = html.replace(ancora, SYNC + ancora);
+}
 const gancho = 'ruRender();sheetRender();if(unsaved)schedule();';
 if (!html.includes('setTimeout(apiSync,3000)')) {
   if (!html.includes(gancho)) throw new Error('gancho não encontrado');

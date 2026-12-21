@@ -22,9 +22,9 @@
   <body>
     <div id="m"><p>Carregando o relatório… · 正在加载…</p><div class="bar"><i></i></div></div>
     <script>
-      /* Cópia só de leitura do Relatório dos Containers. O original é um Artifact do Claude, que não abre
-         em alguns países (ex.: China). Quando o dono abre ou salva o Relatório, ele manda o código e os
-         dados ao Supabase; aqui montamos a mesma página com eles e recarregamos sozinhos quando chega coisa nova. */
+      /* Stoq (aba do ScanLog). O código vem deste site (pagina.html, gerado no build a partir de relatorio/src)
+         e os dados do Supabase (relatorio_espelho). Todos leem; só o dono, com a conta de Administrador do
+         ScanLog, grava. Quem só lê recarrega sozinho quando chega coisa nova. Abre também na China. */
       (function () {
         var U = 'https://pygedyytlcplfweibenv.supabase.co/rest/v1/relatorio_espelho';
         var K = 'sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ';
@@ -61,15 +61,33 @@
             .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/exceljs@[\d.]+\/dist\/exceljs\.min\.js/g, base + 'vendor/exceljs.min.js')
             .replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/xlsx\/[\d.]+\/xlsx\.full\.min\.js/g, base + 'vendor/xlsx.full.min.js');
         }
-        get('?select=chave,valor,atualizado')
-          .then(function (rows) {
-            var st = { ru: {} }, html = null, last = '';
+        /* Dono (caio): aparelho com a conta de Administrador do ScanLog (mesmo site). Só ele carrega o
+           módulo que grava no Supabase; o banco confere o papel de novo a cada gravação. */
+        var dono = false;
+        try {
+          var ss = JSON.parse(localStorage.getItem('scanlog-auth') || 'null');
+          dono = !!(ss && ss.user && ss.user.app_metadata && ss.user.app_metadata.role === 'admin');
+        } catch (e) {}
+        /* Veio pela aba Stoq do ScanLog: mostra o link de volta (o voltar do celular fica no Stoq). */
+        var voltar = false;
+        try {
+          if (/[?&]de=scanlog\b/.test(location.search)) sessionStorage.setItem('stoqVoltar', '1');
+          voltar = sessionStorage.getItem('stoqVoltar') === '1';
+        } catch (e) {}
+        /* Código do Stoq: vem do próprio site (build do repositório). Se faltar, usa o que o Artifact antigo mandou. */
+        var pagina = fetch('pagina.html', { cache: 'no-cache' })
+          .then(function (r) { return r.ok ? r.text() : null; })
+          .catch(function () { return null; });
+        Promise.all([get('?select=chave,valor,atualizado'), pagina])
+          .then(function (res) {
+            var rows = res[0], st = { ru: {} }, html = null, last = '';
             rows.forEach(function (r) {
               if (r.atualizado > last) last = r.atualizado;
-              if (r.chave === 'html') html = r.valor;
+              if (r.chave === 'html') html = html || r.valor;
               else if (r.chave.indexOf('ru:') === 0) st.ru[r.chave.slice(3)] = JSON.parse(r.valor);
               else if (r.chave.indexOf('s:') === 0) st[r.chave.slice(2)] = JSON.parse(r.valor);
             });
+            if (res[1] && res[1].indexOf(S) >= 0) html = res[1];
             var i = html ? html.indexOf(S) : -1;
             if (i < 0) throw new Error('vazio');
             var j = html.indexOf('<\/script>', i);
@@ -77,13 +95,16 @@
             html = html.slice(0, i + S.length) + json + html.slice(j);
             html = local(html);
             /* Marca o site espelho: o mapa das ruas mostra o código em cada quadrado (para imprimir). */
-            html = html.replace(S, '<script>window.ESPELHO=1<\/script>' + S);
+            var flags = 'window.ESPELHO=1;' + (dono ? 'window.STOQ_DONO=1;' : '') + (voltar ? 'window.STOQ_VOLTAR="../";' : '');
+            html = html.replace(S, '<script>' + flags + '<\/script>' + (dono ? '<script src="' + new URL('vendor/stoq-nuvem.js', location.href).href + '"><\/script>' : '') + S);
             /* Web app: o celular oferece "Instalar" / "Adicionar à tela inicial". */
             var base = new URL('./', location.href).href;
             html = html.replace(/<\/head>/i, '<link rel="manifest" href="'+base+'manifest.webmanifest" /><meta name="theme-color" content="#16181b" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-title" content="Stoq" /><link rel="apple-touch-icon" href="'+base+'../icons/apple-touch-icon.png" /></head>');
             if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js').catch(function () {});
             var e = html.lastIndexOf('</body>');
-            html = e < 0 ? html + watcher(last) : html.slice(0, e) + watcher(last) + html.slice(e);
+            /* O dono não recarrega sozinho: é ele quem grava. */
+            var w = dono ? '' : watcher(last);
+            html = e < 0 ? html + w : html.slice(0, e) + w + html.slice(e);
             document.open();
             document.write(html);
             document.close();
