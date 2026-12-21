@@ -3368,12 +3368,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Índice código → descritivo, peso e posições nas ruas (montado uma vez; o espelho recarrega quando chega dado novo) */
   var ivIx=null;
   function ivIndex(){if(ivIx)return ivIx;var o={};
-    ids().forEach(function(id){if(IVZ[id])return;var d=rdocs[id];kinds(d).forEach(function(k){nums(d,k).forEach(function(n){var g=gal(d,k,n);((g&&g.i)||[]).forEach(function(x){
+    ids().forEach(function(id){var d=rdocs[id],z0=!!IVZ[id];kinds(d).forEach(function(k){nums(d,k).forEach(function(n){var g=gal(d,k,n);((g&&g.i)||[]).forEach(function(x){
       if(!x.c||x.c===SC)return;var e=o[x.c]||(o[x.c]={d:x.d||'',p:x.p>0?x.p:null,L:[]});if(!e.p&&x.p>0)e.p=x.p;if(!e.d&&x.d)e.d=x.d;
-      e.L.push({k:id+'|'+k+n,r:d.r,a:d.a,e:id,t:k,n:n,lb:'R'+d.r+' '+d.a+' '+k+p2(n)})})})})});
+      /* ruas do inventário novo: só aproveita descritivo/peso, sem posição antiga */
+      if(!z0)e.L.push({k:id+'|'+k+n,r:d.r,a:d.a,e:id,t:k,n:n,lb:'R'+d.r+' '+d.a+' '+k+p2(n)})})})})});
     return ivIx=o}
   function ivInfo(c){var x=ivIndex()[c],px=state.px&&state.px[c],ct=state.ct&&state.ct[c],inf=state.inf&&state.inf[c];
-    var d=(x&&x.d)||(px&&px[0])||(ct&&ct[0])||'',p=ivPesoG(d)||(x&&x.p)||(px&&px[1]>0?px[1]:0)||(ct&&ct[2]>0?ct[2]:0)||null;
+    var d=(x&&x.d)||(px&&px[0])||(ct&&ct[0])||ivFix(c)||'',p=ivPesoG(d)||(x&&x.p)||(px&&px[1]>0?px[1]:0)||(ct&&ct[2]>0?ct[2]:0)||null;
     return {c:c,d:d,p:p,un:inf&&inf[1]?String(inf[1]).toUpperCase():'UN',sd:inf&&isFinite(+inf[0])?+inf[0]:null,L:x?x.L:[],ok:!!(x||px||ct||inf)}}
   /* Endereços do código: posições das ruas (galão/caixa) + prateleiras do Painel (R16A2C06EP01). r = só desta rua */
   function ivEnds(c,r){var out=ivInfo(c).L.filter(function(l){return r==null||l.r===r}).map(function(l){return {k:l.k,lb:l.lb}});
@@ -3728,12 +3729,26 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
      (ex.: "M5x25"), toca no código sugerido, digita as peças (soma "1299+722") e vai direto para a próxima. */
   var ivSx=null,ivFw=null;
   function ivNorm(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.').replace(/\s+/g,'')}
+  /* Medidas iguais para a busca: "M4 10MM", "4x10", "4 10" → "4X10" */
+  function ivDim(s){return String(s||'').toUpperCase().replace(/(\d)\s*MM\b/g,'$1').replace(/\bM\s?(\d)/g,'$1').replace(/(\d+(?:[.,]\d+)?)\s*(?:X|\s)\s*(\d+(?:[.,]\d+)?)/g,'$1X$2')}
+  /* Código de fixador sem descritivo (ITPFALLM410AI4 = parafuso allen M4 x 10 inox 304) */
+  var FXT={ALL:'ALLEN',PH:'PHILLIPS',FE:'FENDA',SE:'SEXTAVADO',MT:'CABECA DE MARTELO'},FXC={PA:'CAB PAN',CI:'CAB CILINDRICA',ES:'CAB ESCAREADA',RE:'CAB REDONDA',SC:'SEM CABECA',A:'CAB ABAULADA',B:'AUTO BROCANTE'},FXM={AI4:'INOX 304',I4:'INOX 304',AI6:'INOX 316',BC:'BICROMATIZADO',AC:'ACO',ACG:'GALVANIZADO',B:'ACO'};
+  function ivFix(c){var m=/^ITPF(ALL|PH|FE|SE|MT)(M?)(\d{3,5})([A-Z0-9]*)$/.exec(String(c||''));if(!m)return '';
+    var dg=m[3],dia,len,suf=m[4],out=['PARAFUSO',FXT[m[1]]];
+    if(m[2]){var two=dg.length>=4&&/^(0\d|1[0246]|20|24)/.test(dg);dia='M'+(+dg.slice(0,two?2:1));len=dg.slice(two?2:1)}
+    else{dia=dg[0]+','+dg[1];len=dg.slice(2);if(len.length===2&&len[1]==='5'&&+len[0]>=6)len=len[0]+','+len[1];out.push('AUTO ATARRAXANTE')}
+    out.push(dia+' X '+(+len.replace(',','.')+'').replace('.',',')+'MM');
+    var rp=/RP/.test(suf);suf=suf.replace('RP','');if(!m[2]&&suf[0]==='A'&&suf.length>2)suf=suf.slice(1);
+    var hd=['PA','CI','ES','RE','SC','A','B'].filter(function(h){return suf.indexOf(h)===0&&FXM[suf.slice(h.length)]})[0]||(suf==='AE'||/^AE/.test(suf)?'ES':'');
+    if(/^AE/.test(suf)){hd='ES';suf=suf.slice(2)}else if(hd)suf=suf.slice(hd.length);
+    if(hd)out.push(FXC[hd]);if(rp)out.push('ROSCA PARCIAL');if(FXM[suf])out.push(FXM[suf]);
+    return out.join(' ')}
   function ivSxList(){if(ivSx&&ivSx.ix===ivIndex())return ivSx.L;var seen={},L=[];
-    [ivIndex(),state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c+' '+i.d),sd:i.sd,un:i.un})})});
+    [ivIndex(),state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c+' '+ivDim(i.d)+' '+ivDim(ivFix(c))),sd:i.sd,un:i.un})})});
     ivSx={ix:ivIndex(),L:L};return L}
   /* Cada pedaço digitado tem que aparecer no código/descritivo, sem número colado antes ("5X25" não acha "15X25") */
-  function ivHas(n,t){var i=-1;while((i=n.indexOf(t,i+1))>=0){if(!/\d/.test(t[0])||i===0||!/\d/.test(n[i-1]))return true}return false}
-  function ivBusca(q){var T=String(q||'').toUpperCase().split(/\s+/).map(ivNorm).filter(Boolean);if(!T.length)return [];
+  function ivHas(n,t){var i=-1,e=/\d$/.test(t);while((i=n.indexOf(t,i+1))>=0){if((!/\d/.test(t[0])||i===0||!/\d/.test(n[i-1]))&&(!e||!/^\.?\d/.test(n.slice(i+t.length))))return true}return false}
+  function ivBusca(q){var T=ivDim(q).split(/\s+/).map(ivNorm).filter(Boolean);if(!T.length)return [];
     var c0=ivNorm(q);
     return ivSxList().filter(function(x){return T.every(function(t){return ivHas(x.n,t)})}).sort(function(a,b){return (b.c===c0)-(a.c===c0)||(b.sd!=null)-(a.sd!=null)||a.d.length-b.d.length}).slice(0,6)}
   /* "1.299 + 722 + 10.048" → 12069 (ponto de milhar) */
