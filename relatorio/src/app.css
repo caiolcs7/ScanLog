@@ -1064,6 +1064,7 @@ html.esp .gl.gx.ivt[data-v="vz"] .gx-h{background:var(--gx)}
 /* caio 11/12: peso embaixo do número do galão */
 .iv-nw{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
 .iv-pw{font-size:11px;font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}
+.iv-cod{font-family:var(--f-code);font-size:10px;font-weight:500;letter-spacing:0;white-space:nowrap}
 
 /* Etiquetas da Argox no Inventário (14/12): dois botões finos logo abaixo do código, sempre à vista */
 .et-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

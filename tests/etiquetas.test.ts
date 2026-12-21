@@ -65,6 +65,14 @@ describe('etiqueta 80x26', () => {
     expect(cmd).toContain('1311000001803651,2 KG');
     expect(cmd).toContain('Q0003');
   });
+  it('galão curto: Data Matrix com 16 caracteres, texto como antes', () => {
+    const e = etiquetaEndereco('R14A1G01');
+    expect(e.dados).toBe('A1;R14A10000000G001');
+    expect(e.elementos).toContainEqual(
+      expect.objectContaining({ k: 'texto', t: 'R14A1G01' }),
+    );
+    expect(etiquetaEndereco('R04A2G25A').dados).toBe('A1;R04A2000000G025A');
+  });
   it('endereço: A1;R..A..C..P.. que o ScanLog lê', async () => {
     const e = etiquetaEndereco('R16A2C06EP01');
     const [t] = await ler(e);
