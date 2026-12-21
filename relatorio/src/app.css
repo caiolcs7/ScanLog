@@ -1164,3 +1164,8 @@ html.esp .gl.gx.ivt[data-v="sc"]{--gx:#d97706;--gx-ink:#fff;--gx-line:#b45309}
 .ivf-nav{display:flex;justify-content:space-between}
 .ivf-nav .btn-link{min-height:40px;padding:0 4px}
 .ivf-nav .btn-link:disabled{opacity:.35}
+.ivf .cf-box.ivf-b>*,.ivf-s>*{flex-shrink:0}
+.ivf-op small{min-height:1.3em}
+.ivf-e{font-family:var(--f-code,monospace)!important;font-size:17px!important}
+.ivf-et{margin:0}
+.ivf-et .et-bt:disabled{opacity:.4}
