@@ -1127,3 +1127,6 @@ html.esp .gl.gx.ivt[data-v="vz"] .gx-h{background:var(--gx)}
 .et-sem{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface);color:var(--ink);font-size:14px;line-height:1.45}
 .et-ea{margin-bottom:12px}
 #et-ea{text-transform:uppercase}
+
+.iv-nmf [data-cam]{width:100%;justify-content:center;margin-top:10px}
+@media (max-width:480px){.iv-nmf .iv-cam span{display:inline}}
