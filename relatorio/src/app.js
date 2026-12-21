@@ -3742,7 +3742,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ivClose();var N=IVZ[d.e],w=document.createElement('div');w.className='cf iv-w ivf';ivFw=w;
     var st={},tq=null;
     function key(){return d.e+'|G'+st.n}
-    function load(n){st={n:n,t:'',c:null,q:''};var r=ivZr(ivHist(),d.e+'|G'+n);if(r&&!r.vz){st.c=r.sc?null:r.cod;st.t=r.sc?r.dt||'':'';st.q=r.qt!=null?String(r.qt):''}st.old=r}
+    function load(n){st={n:n,t:'',c:null,q:'',e:''};var r=ivZr(ivHist(),d.e+'|G'+n);if(r&&!r.vz){st.c=r.sc?null:r.cod;st.t=r.sc?r.dt||'':'';st.q=r.qt!=null?String(r.qt):'';st.e=r.fa||''}st.old=r}
+    function pos(){return 'R'+d.r+d.a+'G'+p2(st.n)}
+    function endE(){return String(st.e||'').toUpperCase().replace(/\s+/g,'')}
     function fit(){var v=window.visualViewport;if(!v)return;w.style.top=v.offsetTop+'px';w.style.height=v.height+'px';w.style.bottom='auto'}
     function sugHtml(){if(st.c){var i=ivInfo(st.c);return '<div class="ivf-sel"><div><b>'+esc(st.c)+'</b><small>'+esc(core(i.d)||tl('Sem descritivo'))+'</small></div><button type="button" class="btn-ghost-s" data-ivf-tr>'+esc(tl('Trocar'))+'</button></div>'}
       var R=ivBusca(st.t);if(!st.t.trim())return '<p class="ivf-hint">'+esc(tl('Digite a medida ou parte do descritivo. Ex.: M5x25'))+'</p>';
@@ -3756,6 +3758,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         +'<label class="iv-f"><span class="iv-l">'+esc(tl('O que está escrito na caixa'))+'</span><span class="ivf-r"><input id="ivf-t" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" value="'+esc(st.c||st.t)+'" placeholder="'+esc(tl('Ex.: M5x25 ou o código'))+'">'+(ivHasCam?'<button type="button" class="btn-ghost-s ivf-cam" data-ivf-cam aria-label="'+esc(tl('Ler Data Matrix com a câmera'))+'">'+CAM+'</button>':'')+'</span></label>'
         +'<div class="ivf-s" id="ivf-s">'+sugHtml()+'</div>'
         +'<label class="iv-f"><span class="iv-l">'+esc(tl('Quantidade ({0})',un))+' <i class="ivf-tot" id="ivf-tot">'+qInfo()+'</i></span><span class="ivf-r"><input id="ivf-q" type="text" inputmode="decimal" enterkeyhint="done" value="'+esc(st.q)+'" placeholder="0"><button type="button" class="btn-ghost-s ivf-plus" data-ivf-plus aria-label="'+esc(tl('Somar outro saco'))+'">+</button></span></label>'
+        +'<label class="iv-f"><span class="iv-l">'+esc(tl('Endereço (opcional)'))+'</span><span class="ivf-r"><input id="ivf-e" class="ivf-e" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" value="'+esc(st.e)+'" placeholder="'+esc(tl('ex.: R14A1C01EP01'))+'"></span></label>'
+        +'<div class="iv-f"><span class="iv-l">'+esc(tl('Imprimir etiqueta'))+'</span><div class="et-bar ivf-et" role="group"><button type="button" class="et-bt" data-ivf-et="p"'+(st.c?'':' disabled')+'>'+IPRN+'<span>'+esc(tl('Do código'))+'</span></button><button type="button" class="et-bt" data-ivf-et="e">'+IPRN+'<span>'+esc(tl('Do endereço'))+'</span></button></div></div>'
         +'<div class="ivf-a"><button type="button" class="btn-ghost" data-ivf-vz>'+esc(tl('Vazio'))+'</button><button type="submit" class="btn">'+esc(tl(st.n<N?'Salvar e próximo':'Salvar'))+'</button></div>'
         +'<div class="ivf-nav"><button type="button" class="btn-link" data-ivf-go="-1"'+(st.n<=1?' disabled':'')+'>← '+esc(tl('Anterior'))+'</button><button type="button" class="btn-link" data-ivf-go="1"'+(st.n>=N?' disabled':'')+'>'+esc(tl('Pular'))+' →</button></div>'
         +'</form>';
@@ -3767,7 +3771,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(!vz){if(!st.c&&!txt){toast(tl('Digite o que está escrito na caixa.'));$('ivf-t').focus();return}
         if(qt==null||isNaN(qt)){toast(tl('Digite a quantidade.'));$('ivf-q').focus();return}}
       var i=st.c?ivInfo(st.c):null,k=key();
-      var rec={id:ivId(),t:Date.now(),end:k,pk:k,lb:'R'+d.r+' '+d.a+' G'+p2(st.n),r:d.r,m:'q',qt:qt,un:i?i.un:'UN',ea:'R'+d.r+d.a+'G'+p2(st.n)};
+      var rec={id:ivId(),t:Date.now(),end:k,pk:k,lb:'R'+d.r+' '+d.a+' G'+p2(st.n),r:d.r,m:'q',qt:qt,un:i?i.un:'UN',ea:endE()||pos()};if(endE())rec.fa=endE();
       if(vz){rec.cod='#VAZIO';rec.vz=1}else if(st.c){rec.cod=st.c;rec.sd=i.sd}else{rec.cod='#'+ivNorm(txt).slice(0,60);rec.sc=1;rec.dt=txt.slice(0,120)}
       ivAdd(rec);
       if(st.n<N){load(st.n+1);paint('ivf-t')}else fim()}
@@ -3775,17 +3779,22 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     function esc0(e){if(e.key==='Escape')fim()}
     w.addEventListener('input',function(e){var t=e.target;
       if(t.id==='ivf-t'){st.t=t.value;if(st.c&&t.value!==st.c)st.c=null;clearTimeout(tq);tq=setTimeout(sug,110)}
-      else if(t.id==='ivf-q'){st.q=t.value;var x=$('ivf-tot');if(x)x.innerHTML=qInfo()}});
+      else if(t.id==='ivf-q'){st.q=t.value;var x=$('ivf-tot');if(x)x.innerHTML=qInfo()}
+      else if(t.id==='ivf-e')st.e=t.value;
+      var bp=w.querySelector('[data-ivf-et="p"]');if(bp)bp.disabled=!st.c});
     w.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='ivf-t'){e.preventDefault();var R=!st.c&&ivBusca(st.t);if(R&&R.length===1){st.c=R[0].c;sug()}$('ivf-q').focus()}});
     w.addEventListener('submit',function(e){e.preventDefault();salvar(false)});
     /* pointerdown + preventDefault: tocar nos botões não tira o foco do campo (o teclado não fecha e a tela não pula) */
     w.addEventListener('pointerdown',function(e){var b=e.target.closest('[data-ivf-c],[data-ivf-plus],[data-ivf-tr]');if(b)e.preventDefault()});
     w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]')){fim();return}
       var b=e.target.closest('button');if(!b||b.disabled)return;
-      if(b.dataset.ivfC){st.c=b.dataset.ivfC;st.t='';var ti=$('ivf-t');if(ti)ti.value=st.c;sug();var qi=$('ivf-q');if(qi)qi.focus();paintUn();return}
+      if(b.dataset.ivfC){st.c=b.dataset.ivfC;st.t='';var ti=$('ivf-t');if(ti)ti.value=st.c;sug();var qi=$('ivf-q');if(qi)qi.focus();paintUn();var bp=w.querySelector('[data-ivf-et="p"]');if(bp)bp.disabled=false;return}
       if(b.hasAttribute('data-ivf-tr')){st.c=null;st.t='';paint('ivf-t');return}
       if(b.hasAttribute('data-ivf-plus')){var q=$('ivf-q');st.q=(st.q.trim()?st.q.replace(/\s*\+\s*$/,'')+' + ':'');q.value=st.q;q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(x){}return}
       if(b.hasAttribute('data-ivf-vz')){salvar(true);return}
+      /* Etiqueta abre por cima da contagem; ao fechar, volta para o mesmo galão */
+      if(b.dataset.ivfEt==='p'&&st.c){var ii=ivInfo(st.c);etOpen('p',st.c,ii.d||null,ii.p?ii.p/1000:null,[]);return}
+      if(b.dataset.ivfEt==='e'){etOpen('e',null,null,null,[endE()||pos()]);return}
       if(b.dataset.ivfGo){go(st.n+ +b.dataset.ivfGo);return}
       if(b.hasAttribute('data-ivf-cam')){ivCam(function(t){var x=ivParse(t);if(!x||x.end)return;var c=x.c;if(ivInfo(c).ok){st.c=c;st.t=''}else{st.c=null;st.t=c}paint('ivf-q')});return}});
     function paintUn(){var l=w.querySelector('#ivf-q');if(!l)return;var sp=l.closest('.iv-f').querySelector('.iv-l');if(sp)sp.firstChild.nodeValue=tl('Quantidade ({0})',st.c?ivInfo(st.c).un:'UN')+' '}
@@ -3848,7 +3857,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ivIds().filter(function(id){return ivD(id).r===r}).forEach(function(id){var x=ivD(id);
       if(x.z){nums(x,'G').forEach(function(n){var z=ivZr(H,x.e+'|G'+n),e='R'+x.r+' '+x.a+' G'+p2(n);
         if(!z){linhas.push({e:e,fa:'R'+x.r+x.a+'G'+p2(n),c:'',d:'',k:'todo',sl:IVSL.todo});return}cont++;
-        var i=z.sc||z.vz?null:ivInfo(z.cod),o={e:e,fa:'R'+x.r+x.a+'G'+p2(n),c:z.sc||z.vz?'':z.cod,d:z.vz?tl('Vazio'):z.sc?tl('A identificar: {0}',z.dt):core(i.d||''),un:z.un,qt:z.qt,sd:i?i.sd:null,t:z.t,k:'ct',sl:IVSL.ct};
+        var i=z.sc||z.vz?null:ivInfo(z.cod),o={e:e,fa:z.fa||('R'+x.r+x.a+'G'+p2(n)),c:z.sc||z.vz?'':z.cod,d:z.vz?tl('Vazio'):z.sc?tl('A identificar: {0}',z.dt):core(i.d||''),un:z.un,qt:z.qt,sd:i?i.sd:null,t:z.t,k:'ct',sl:IVSL.ct};
         if(i&&i.sd!=null){o.df=z.qt-i.sd;o.pc=i.sd?o.df/i.sd:null}linhas.push(o)});return}kinds(x).forEach(function(k){nums(x,k).forEach(function(n){
       ivCodes(x,k,n).forEach(function(c){var h=H[c+'@'+x.e+'|'+k+n],l=h&&h[h.length-1],cd=l?code(c):null;if(l){cont++;if(cd.s==='dv'||cd.s==='cf')dv++}
         var o=ivLinha(c,'R'+x.r+' '+x.a+' '+k+p2(n),l,h&&h.length,H,cd);o.fa=l&&l.fa?l.fa:addrs(c,x).join(', ');linhas.push(o)})})})});
