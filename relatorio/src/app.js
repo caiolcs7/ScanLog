@@ -3436,8 +3436,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Situação da posição: cada código precisa estar contado aqui; a pior situação vence */
   var IVR={todo:0,pa:1,ct:2,ok:3,cf:4,dv:5};
   /* Ruas do inventário novo: vale a última contagem feita naquela posição (uma caixa = um produto) */
+  /* Posições que não têm galão no lugar (caio 22/12): verde, "Sem galão" */
+  var IVSG={'R12A1|G294':1};
   function ivZr(H,key){var P=H._pk&&H._pk[key],L=null;if(P)Object.keys(P).forEach(function(c){var x=P[c];if(!L||x.t>L.t)L=x});return L}
-  function ivPos(d,k,n,H){var cs=ivCodes(d,k,n),key=d.e+'|'+k+n;if(!cs.length){var pk=H._pk&&H._pk[key],vc=pk?Object.keys(pk):[];if(d.z){var zr=ivZr(H,key);return {s:zr?'ct':'todo',cs:[],qs:[],z:1,zr:zr}}return {s:'vz',cs:vc,qs:vc.map(function(c){return pk[c]}),fe:vc.length>0}}
+  function ivPos(d,k,n,H){var cs=ivCodes(d,k,n),key=d.e+'|'+k+n;if(!cs.length){var pk=H._pk&&H._pk[key],vc=pk?Object.keys(pk):[];if(d.z){if(IVSG[key])return {s:'ct',cs:[],qs:[],z:1,sg:1};var zr=ivZr(H,key);return {s:zr?'ct':'todo',cs:[],qs:[],z:1,zr:zr}}return {s:'vz',cs:vc,qs:vc.map(function(c){return pk[c]}),fe:vc.length>0}}
     var aqui=0,st='ok',qs=[];cs.forEach(function(c){var h=H[c+'@'+key];if(!h){qs.push(null);return}aqui++;qs.push(h[h.length-1]);var s=ivCode(c,H).s;if(s==='ct'&&st==='ok')st='ct';if(IVR[s]>IVR[st]&&s!=='ct')st=s});
     return {s:!aqui?'todo':aqui<cs.length?'pa':st,cs:cs,qs:qs,aqui:aqui}}
 
@@ -3506,6 +3508,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var gc=gcode(d,k,n),body,badge='';
     /* caio 21/12: código padrão do galão, pequeno, embaixo do número (R14A1G001) */
     var cod=k==='G'?'<small class="iv-cod">R'+d.r+d.a+'G'+String(n).replace(/^\d+/,function(x){return ('00'+x).slice(-Math.max(3,x.length))})+'</small>':'';
+    if(p.sg)return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-s="ok" data-v="ct" aria-label="'+gc+', '+esc(tl('sem galão'))+'"><span class="gx-h"><span class="iv-nw"><b class="gx-n">'+k+p2(n)+'</b>'+cod+'</span><span class="iv-st" aria-hidden="true">✓</span></span><span class="gx-b"><span class="gx-t">'+esc(tl('Sem galão'))+'</span></span></button>';
     if(p.z){var zr=p.zr;
       if(!zr)body='<span class="gx-t">'+esc(tl('Sem código'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>';
       else if(zr.vz)body='<span class="gx-t">'+esc(tl('Vazio'))+'</span>';
