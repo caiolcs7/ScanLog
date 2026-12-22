@@ -3772,7 +3772,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var ivSx=null,ivFw=null;
   function ivNorm(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.').replace(/\s+/g,'')}
   /* Medidas iguais para a busca: "M4 10MM", "4x10", "4 10" → "4X10" */
-  function ivDim(s){return String(s||'').toUpperCase().replace(/(\d)\s*MM\b/g,'$1').replace(/\bM\s?(\d)/g,'$1').replace(/(\d+(?:[.,]\d+)?)\s*(?:X|\s)\s*(\d+(?:[.,]\d+)?)/g,'$1X$2')}
+  /* q = texto digitado: "4 20" também vira 4X20 (no descritivo não, senão "INOX 304 M12 35" virava 304X12) */
+  function ivDim(s,q){s=String(s||'').toUpperCase().replace(/([A-Z]{2})M(\d)/g,'$1 M$2').replace(/(\d+(?:[.,]\d+)?)\s*MM\s*X?\s*(\d+(?:[.,]\d+)?)\s*MM\b/g,'$1X$2').replace(/(\d+[.,]\d+)\s+(\d+)\s*MM\b/g,'$1X$2').replace(/(\d)\s*MM\b/g,'$1').replace(/\bM\s?(\d+(?:[.,]\d+)?)(?:\s*X?\s*(\d+(?:[.,]\d+)?)(?![\d.,]*\s*X))?/g,function(m,a,b){return 'M'+a+(b?'X'+b:'')}).replace(/(\d+(?:[.,]\d+)?)\s*X\s*(\d+(?:[.,]\d+)?)/g,'$1X$2');
+    return q?s.replace(/(^|[^\d.,XM])(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)(?![\d.,]*X)/g,'$1$2X$3'):s}
+  /* Abreviações do Protheus → palavra inteira, para o leigo achar ("PARAF CAB SEX" acha "parafuso sextavado") */
+  var IVSIN={PARAF:'PARAFUSO',SEX:'SEXTAVADO',SEXT:'SEXTAVADO',ESC:'ESCAREADA',ATARR:'ATARRAXANTE',ARR:'ARRUELA',AI:'INOX',CIL:'CILINDRICA',AC:'ACO',FEND:'FENDA',PH:'PHILLIPS',GALV:'GALVANIZADO',ZINC:'ZINCADO',SERR:'SERRILHADA',PRESS:'PRESSAO',ROSC:'ROSCA',BICROM:'BICROMATIZADO'};
+  function ivHay(s){var w=ivDim(s).split(/\s+/).map(ivNorm).filter(Boolean);w.slice().forEach(function(x){var y=IVSIN[x.replace(/[.(),\/]+$/,'')];if(y)w.push(y)});return w.join(' ')}
   /* Código de fixador sem descritivo (ITPFALLM410AI4 = parafuso allen M4 x 10 inox 304) */
   var FXT={ALL:'ALLEN',PH:'PHILLIPS',FE:'FENDA',SE:'SEXTAVADO',MT:'CABECA DE MARTELO'},FXC={PA:'CAB PAN',CI:'CAB CILINDRICA',ES:'CAB ESCAREADA',RE:'CAB REDONDA',SC:'SEM CABECA',A:'CAB ABAULADA',B:'AUTO BROCANTE'},FXM={AI4:'INOX 304',I4:'INOX 304',AI6:'INOX 316',BC:'BICROMATIZADO',AC:'ACO',ACG:'GALVANIZADO',B:'ACO'};
   function ivFix(c){var m=/^ITPF(ALL|PH|FE|SE|MT)(M?)(\d{3,5})([A-Z0-9]*)$/.exec(String(c||''));if(!m)return '';
@@ -3786,13 +3791,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(hd)out.push(FXC[hd]);if(rp)out.push('ROSCA PARCIAL');if(FXM[suf])out.push(FXM[suf]);
     return out.join(' ')}
   function ivSxList(){if(ivSx&&ivSx.ix===ivIndex())return ivSx.L;var seen={},L=[];
-    [ivIndex(),IVP,state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c+' '+ivDim(i.d)+' '+ivDim(ivFix(c))),sd:i.sd,un:i.un})})});
+    [ivIndex(),IVP,state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c)+' '+ivHay(i.d+' '+ivFix(c)),f:ivNorm(String(i.d).split(/\s+/)[0]),sd:i.sd,un:i.un})})});
     ivSx={ix:ivIndex(),L:L};return L}
   /* Cada pedaço digitado tem que aparecer no código/descritivo, sem número colado antes ("5X25" não acha "15X25") */
   function ivHas(n,t){var i=-1,e=/\d$/.test(t);while((i=n.indexOf(t,i+1))>=0){if((!/\d/.test(t[0])||i===0||!/\d/.test(n[i-1]))&&(!e||!/^\.?\d/.test(n.slice(i+t.length))))return true}return false}
-  function ivBusca(q){var T=ivDim(q).split(/\s+/).map(ivNorm).filter(Boolean);if(!T.length)return [];
-    var c0=ivNorm(q);
-    return ivSxList().filter(function(x){return T.every(function(t){return ivHas(x.n,t)})}).sort(function(a,b){return (b.c===c0)-(a.c===c0)||(b.sd!=null)-(a.sd!=null)||a.d.length-b.d.length}).slice(0,6)}
+  function ivBusca(q){var T=ivDim(q,1).split(/\s+/).map(ivNorm).filter(Boolean);if(!T.length)return [];
+    var c0=ivNorm(q),t0=T[0],st=function(x){return x.f&&(x.f.indexOf(t0)===0||IVSIN[x.f.replace(/[.(),\/]+$/,'')]===t0)?1:0},mb=function(x){return T.some(function(t){return /^\d/.test(t)&&ivHas(x.n,'M'+t)})?1:0};
+    return ivSxList().filter(function(x){return T.every(function(t){return ivHas(x.n,t)})}).sort(function(a,b){return (b.c===c0)-(a.c===c0)||st(b)-st(a)||mb(b)-mb(a)||(b.sd!=null)-(a.sd!=null)||a.d.length-b.d.length}).slice(0,8)}
   /* "1.299 + 722 + 10.048" → 12069 (ponto de milhar) */
   function ivSoma(s){var p=String(s||'').split('+'),t=0,ok=false;for(var j=0;j<p.length;j++){var x=p[j].trim();if(!x)continue;x=x.replace(/\.(?=\d{3}(?!\d))/g,'');var v=ivNum(x);if(v==null||isNaN(v)||v<0)return NaN;t+=v;ok=true}return ok?t:null}
   function ivFast(d,n0){
