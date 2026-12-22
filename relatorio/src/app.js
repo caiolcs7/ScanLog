@@ -3404,9 +3404,16 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       /* ruas do inventário novo: só aproveita descritivo/peso, sem posição antiga */
       if(!z0)e.L.push({k:id+'|'+k+n,r:d.r,a:d.a,e:id,t:k,n:n,lb:'R'+d.r+' '+d.a+' '+k+p2(n)})})})})});
     return ivIx=o}
-  function ivInfo(c){var x=ivIndex()[c],px=state.px&&state.px[c],ct=state.ct&&state.ct[c],inf=state.inf&&state.inf[c];
-    var d=(x&&x.d)||(px&&px[0])||(ct&&ct[0])||ivFix(c)||'',p=ivPesoG(d)||(x&&x.p)||(px&&px[1]>0?px[1]:0)||(ct&&ct[2]>0?ct[2]:0)||null;
-    return {c:c,d:d,p:p,un:inf&&inf[1]?String(inf[1]).toUpperCase():'UN',sd:inf&&isFinite(+inf[0])?+inf[0]:null,L:x?x.L:[],ok:!!(x||px||ct||inf)}}
+  /* Descritivo, unidade e saldo direto do Protheus (códigos com estoque ou galão); o Protheus vence o resto */
+  var IVP={},ivPl=0;
+  function ivRpc(body){return fetch(ET_SB+'protheus_consulta',{method:'POST',headers:{apikey:ET_K,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+  function ivPut(a){(a||[]).forEach(function(x){if(x&&x.codigo)IVP[String(x.codigo).trim().toUpperCase()]=[String(x.descricao_api||x.descricao||'').trim(),x.unidade,x.saldo_estoque]})}
+  function ivProt(){if(ivPl)return;ivPl=1;var n=0;
+    (function pg(dep){ivRpc(dep?{p_modo:'estoque',p_depois:dep}:{p_modo:'estoque'}).then(function(a){ivPut(a);
+      if(a&&a.length>=1000&&++n<40)return pg(a[a.length-1].codigo);ivIx=null;ivSx=null;invRender()}).catch(function(){ivIx=null;ivSx=null})})(null)}
+  function ivInfo(c){var x=ivIndex()[c],px=state.px&&state.px[c],ct=state.ct&&state.ct[c],inf=state.inf&&state.inf[c],pv=IVP[c];
+    var d=(pv&&pv[0])||(x&&x.d)||(px&&px[0])||(ct&&ct[0])||ivFix(c)||'',p=ivPesoG(d)||(x&&x.p)||(px&&px[1]>0?px[1]:0)||(ct&&ct[2]>0?ct[2]:0)||null;
+    return {c:c,d:d,p:p,un:inf&&inf[1]?String(inf[1]).toUpperCase():pv&&pv[1]?String(pv[1]).toUpperCase():'UN',sd:inf&&isFinite(+inf[0])?+inf[0]:pv&&pv[2]!=null&&isFinite(+pv[2])?+pv[2]:null,L:x?x.L:[],ok:!!(x||px||ct||inf||pv)}}
   /* Endereços do código: posições das ruas (galão/caixa) + prateleiras do Painel (R16A2C06EP01). r = só desta rua */
   function ivEnds(c,r){var out=ivInfo(c).L.filter(function(l){return r==null||l.r===r}).map(function(l){return {k:l.k,lb:l.lb}});
     /* Prateleira só conta como endereço à parte quando o código não tem galão/caixa naquela rua e andar
@@ -3458,7 +3465,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
 
   function invRender(){
-    if(!vinv||vinv.hidden)return;
+    if(!vinv||vinv.hidden)return;ivProt();
     [].forEach.call(vinv.querySelectorAll('[data-ivm]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.ivm===ivMode))});
     $('iv-rua').hidden=ivMode!=='rua';$('iv-av').hidden=ivMode!=='av';
     var H=ivHist();
@@ -3539,9 +3546,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     s=s.replace(/\x1d/g,'').toUpperCase();
     if(/^251/.test(s)){var IX=ivIndex();for(var j=s.length;j>3;j--){var c=s.slice(3,j);if(IX[c]||(state.inf&&state.inf[c])||(state.px&&state.px[c]))return {c:c}}return {c:s.slice(3).replace(/37\d+$/,'')}}
     return {c:s.replace(/\s+/g,'')}}
-  function ivGo(raw){
+  function ivGo(raw,tried){
     var x=ivParse(raw);if(!x)return;if(x.end){toast('Isso é a etiqueta do endereço. Leia a etiqueta do produto.');return}
     var c=x.c,i=ivInfo(c);
+    /* código fora da lista (saldo zero): pergunta ao Protheus uma vez */
+    if(!IVP[c]&&!tried){ivRpc({p_codigos:[c]}).then(ivPut,function(){}).then(function(){ivIx=null;ivSx=null;ivGo(raw,1)});return}
     if(ivMode==='rua'){var d=ivD(ivSel),E=d?ivEnds(c,d.r):[];
       if(E.length){var e0=E.filter(function(e){return e.k.indexOf(d.e+'|')===0})[0]||E[0];ivOpen(c,e0.k,d.r);return}
       if(!i.ok)toast(tl('Código {0} não está no relatório: digite o peso unitário.',c));else toast(tl('{0} não está na R{1}. Abri como avulso.',c,d?d.r:''));ivOpen(c,'AV',d?d.r:null);return}
@@ -3777,7 +3786,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(hd)out.push(FXC[hd]);if(rp)out.push('ROSCA PARCIAL');if(FXM[suf])out.push(FXM[suf]);
     return out.join(' ')}
   function ivSxList(){if(ivSx&&ivSx.ix===ivIndex())return ivSx.L;var seen={},L=[];
-    [ivIndex(),state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c+' '+ivDim(i.d)+' '+ivDim(ivFix(c))),sd:i.sd,un:i.un})})});
+    [ivIndex(),IVP,state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c+' '+ivDim(i.d)+' '+ivDim(ivFix(c))),sd:i.sd,un:i.un})})});
     ivSx={ix:ivIndex(),L:L};return L}
   /* Cada pedaço digitado tem que aparecer no código/descritivo, sem número colado antes ("5X25" não acha "15X25") */
   function ivHas(n,t){var i=-1,e=/\d$/.test(t);while((i=n.indexOf(t,i+1))>=0){if((!/\d/.test(t[0])||i===0||!/\d/.test(n[i-1]))&&(!e||!/^\.?\d/.test(n.slice(i+t.length))))return true}return false}
