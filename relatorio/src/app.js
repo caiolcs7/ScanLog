@@ -3602,6 +3602,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Material em desuso (caio 23/12): conta normal, marca o registro (rec.ds), quadrado roxo e aviso na planilha */
   function ivDsB(on){return '<button type="button" class="iv-dsb" data-ivds aria-pressed="'+!!on+'">'+esc(tl(on?'Material em desuso ✓':'Material em desuso'))+'</button>'}
   function ivDsT(b,on){b.setAttribute('aria-pressed',String(on));b.textContent=tl(on?'Material em desuso ✓':'Material em desuso')}
+  /* caio 23/12: com a contagem aberta, a tela de trás fica travada (no celular dava para rolar as duas e tudo pulava) */
+  var ivLk=null;
+  function ivLock(){if(ivLk)return;var y=window.scrollY||0,b=document.body,s=b.style;ivLk={y:y,s:[s.position,s.top,s.left,s.right,s.width,s.overflow]};
+    s.position='fixed';s.top=-y+'px';s.left='0';s.right='0';s.width='100%';s.overflow='hidden';document.documentElement.classList.add('iv-lk');
+    var mo=new MutationObserver(function(){if(document.querySelector('.iv-w'))return;mo.disconnect();var k=ivLk;ivLk=null;s.position=k.s[0];s.top=k.s[1];s.left=k.s[2];s.right=k.s[3];s.width=k.s[4];s.overflow=k.s[5];document.documentElement.classList.remove('iv-lk');window.scrollTo(0,k.y)});
+    mo.observe(b,{childList:true})}
   function ivClose(){if(ivW){ivW.remove();ivW=null;document.removeEventListener('keydown',ivEsc)}}
   function ivEsc(e){if(e.key==='Escape')ivClose()}
   function ivOpen(c,endK,r,cs,ea0,pk0){
@@ -3707,11 +3713,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     document.addEventListener('keydown',ivEsc);
     /* Teclado do celular (caio 23/12): a janela acompanha a área visível e o campo focado fica no meio */
     var vv=window.visualViewport;
-    function fit(){if(!vv||ivW!==w)return;w.style.top=vv.offsetTop+'px';w.style.height=vv.height+'px';w.style.bottom='auto'}
+    var fr=0;function fit(){if(!vv||ivW!==w||fr)return;fr=requestAnimationFrame(function(){fr=0;if(ivW!==w)return;w.style.top=vv.offsetTop+'px';w.style.height=vv.height+'px';w.style.bottom='auto'})}
+    /* tocar em recipiente/modo/desuso não tira o foco do campo: o teclado não fecha e reabre (era o "pulo") */
+    w.addEventListener('pointerdown',function(e){if(e.target.closest('[data-ivt],[data-ivmd],[data-ivds],[data-ivfa],[data-ive]')&&document.activeElement&&document.activeElement.tagName==='INPUT')e.preventDefault()});
     if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);var mo=new MutationObserver(function(){if(!w.isConnected){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);mo.disconnect()}});mo.observe(document.body,{childList:true})}
     /* só rola se o campo estiver escondido (atrás do teclado); não puxa a tela à toa */
     var t0=Date.now();w.addEventListener('focusin',function(e){var t=e.target;if(t.tagName!=='INPUT'||Date.now()-t0<700)return;setTimeout(function(){if(!t.isConnected||document.activeElement!==t)return;var R=t.getBoundingClientRect(),H=vv?vv.height:innerHeight;if(R.top<8||R.bottom>H-8)t.scrollIntoView({block:'nearest',behavior:'smooth'})},320)});
-    faIni();document.body.appendChild(w);fit();paint();
+    faIni();document.body.appendChild(w);ivLock();fit();paint();
     var f0=$(st.m==='p'?(i.p||i.un==='KG'?'iv-br':'iv-pu'):'iv-qt');if(f0)setTimeout(function(){f0.focus()},60);
   }
 
@@ -3942,7 +3950,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(b.hasAttribute('data-ivf-cam')){ivCam(function(t){var x=ivParse(t);if(!x||x.end)return;var c=x.c;if(ivInfo(c).ok){st.c=c;st.t=''}else{st.c=null;st.t=c}paint('ivf-q')});return}});
     function paintUn(){var l=w.querySelector('#ivf-q');if(!l)return;var sp=l.closest('.iv-f').querySelector('.iv-l');if(sp)sp.firstChild.nodeValue=tl('Quantidade ({0})',st.c?ivInfo(st.c).un:'UN')+' '}
     document.addEventListener('keydown',esc0);addEventListener('resize',fit);if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
-    document.body.appendChild(w);fit();load(n0);paint();
+    document.body.appendChild(w);ivLock();fit();load(n0);paint();
   }
 
   /* ---------- Câmera (ZXing, só no clique; mesmo leitor da calculadora Bombcal) ---------- */
