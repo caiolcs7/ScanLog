@@ -3753,10 +3753,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(b.hasAttribute('data-etr')){carregar();paint();return}
       if(b.dataset.eti){st.loc.imp=b.dataset.eti;try{localStorage.setItem(ET_IMP,st.loc.imp)}catch(x){}st.cn=false;paint();return}
       if(b.id==='et-ok'&&st.d==='dv'){etSistema(st.t==='l'?lote.its.map(function(x){return st.lib.imagem(loteEt(x))}):st.lib.imagem(et()),st.n);etClose();return}
-      /* Lote: vai de 40 em 40 etiquetas, uma parte depois da outra */
+      /* Lote: vai em partes, uma depois da outra */
       if(b.id==='et-ok'&&st.t==='l'){st.busy=true;paint();var LT=lote.its.map(loteEt),cps=st.n,li0=st.loc&&st.loc.imp,i0=0,nm0=lote.nome;
         (function lt(){if(i0>=LT.length){toast(tl('{0} etiquetas enviadas: {1}.',LT.length*cps,nm0));etClose();return}
-          var parte=LT.slice(i0,i0+40),cm=st.lib.lista(parte,cps),rot=nm0+' ('+(i0+1)+'-'+(i0+parte.length)+')';i0+=parte.length;
+          /* A fila aceita até 30 etiquetas e 60 mil caracteres por pedido */
+          var q=Math.max(1,Math.floor(30/cps)),parte=LT.slice(i0,i0+q),cm=st.lib.lista(parte,cps);
+          while(parte.length>1&&cm.length>58000){parte=parte.slice(0,Math.ceil(parte.length/2));cm=st.lib.lista(parte,cps)}
+          varrot=nm0+' ('+(i0+1)+'-'+(i0+parte.length)+')';i0+=parte.length;
           function fl(){return etRpc('etiqueta_pedir',{p_rotulo:rot,p_comandos:cm})}
           var go=li0?fetch(ET_PONTE+'/imprimir?impressora='+encodeURIComponent(li0),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:new TextEncoder().encode(cm)}).then(function(r){if(!r.ok)throw 0}).catch(function(){li0=null;etPonte=null;return fl()}):fl();
           go.then(lt).catch(function(){st.busy=false;if(etW===w)paint();toast(tl('Não consegui mandar a etiqueta. Tente de novo.'))})})();return}
