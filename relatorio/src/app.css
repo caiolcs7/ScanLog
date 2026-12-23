@@ -1326,3 +1326,9 @@ html.esp .tut-w{display:none}
 @media (max-width:560px){.iv-w .cf-box.iv{max-height:calc(100% - 6px)}.et-bar{gap:6px}.et-bar .et-bt{padding:0 8px;gap:5px;font-size:12.5px;min-height:42px}.iv-ta{gap:6px}}
 @media (max-width:380px){.et-bar .et-bt span{font-size:12px}}
 .iv-pu .iv-src{margin-top:4px;font-size:12px}
+
+/* caio 23/12: contagem aberta trava o fundo e a rolagem fica só dentro da janela */
+html.iv-lk,html.iv-lk body{overscroll-behavior:none}
+.iv-w{overscroll-behavior:contain;touch-action:none}
+.iv-w .cf-box{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.iv-w .iv-ta img{transform:translateZ(0)}
