@@ -279,6 +279,18 @@ export function etiquetaEndereco(endereco: string): Etiqueta {
   return { elementos: el, dados };
 }
 
+/**
+ * Galão sem produto (VAZIO, SEM CODIGO): mesmo topo e Data Matrix da etiqueta
+ * de endereço, e a situação em letra grande no lugar do endereço.
+ */
+export function etiquetaSituacao(endereco: string, situacao: string): Etiqueta {
+  const e = etiquetaEndereco(endereco);
+  const i = e.elementos.findIndex((x) => x.k === 'texto' && x.t === 'ENDERECO');
+  const sit = ascii(situacao.trim().toUpperCase());
+  e.elementos.splice(i, 2, texto(92, X0, 1, 'SITUACAO'), texto(20, X0, larguraTexto(sit, 5) <= XW ? 5 : 4, sit));
+  return e;
+}
+
 /** Comandos PPLA de uma etiqueta (quantidade de cópias em Q). */
 export function ppla(e: Etiqueta, copias: number): string {
   const n4 = (n: number) => String(Math.round(n)).padStart(4, '0');

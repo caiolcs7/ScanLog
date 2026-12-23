@@ -113,7 +113,7 @@ test('espelho: R12–R14 A1 no Inventário vêm todos vermelhos e sem código', 
     const a1 = page.locator('#iv-and [data-iva="R' + r + 'A1"]');
     if (await a1.count()) await a1.click();
     await expect(page.locator('#iv-grid .ivt')).toHaveCount(n);
-    await expect(page.locator('#iv-grid .ivt[data-v="todo"]')).toHaveCount(n);
+    await expect(page.locator('#iv-grid .ivt[data-v="todo"]')).toHaveCount(r === '12' ? n - 1 : n); // R12A1 G294 = sem galão
     await expect(page.locator('#iv-grid .iv-ad')).toHaveCount(0);
   }
 });
@@ -213,4 +213,22 @@ test('espelho: etiqueta do código e do endereço na contagem (fila do celular)'
   await page.keyboard.press('Escape');
   await expect(page.locator('.et-w')).toHaveCount(0);
   await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+});
+
+test('espelho: aba Etiquetas do Inventário monta intervalo, vazio e lista de códigos', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await expect(page.locator('#iv-scan')).toBeHidden();
+  await expect(page.locator('#ie-s .ie-hd b')).not.toHaveText('0');
+  await page.locator('#ie-de').fill('1');
+  await page.locator('#ie-ate').fill('1');
+  await expect(page.locator('#ie-s .ie-l li')).toHaveCount(1);
+  await page.locator('[data-iem="cd"]').click();
+  await page.locator('#ie-c').fill('TESTPAR001\nTESTPAR001 XYZ');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
+  await page.locator('#ie-go').click();
+  await expect(page.locator('.et-w #et-t')).toHaveText(/2/);
 });
