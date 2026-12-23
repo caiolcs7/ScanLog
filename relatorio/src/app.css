@@ -1358,3 +1358,4 @@ html.iv-lk,html.iv-lk body{overscroll-behavior:none}
 .ml-q2{font-family:var(--f-code);font-size:13.5px;white-space:nowrap}
 .ml-d{margin:2px 0 0;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
 .ml-v{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-family:var(--f-code)}
+.iv-lda{font-family:var(--f-code);font-size:12.5px!important;letter-spacing:0;overflow-wrap:anywhere}

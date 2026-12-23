@@ -391,3 +391,20 @@ test('aba MACLED mostra ruas LD, endereços e produtos', async ({ page }) => {
   await page.locator('#ml-q').fill('nada-assim');
   await expect(page.locator('#ml-empty')).toBeVisible();
 });
+
+test('espelho: ruas LD da MACLED no Inventário com endereço completo no lugar do galão', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivr="LD1"]').click();
+  await expect(page.locator('#iv-title')).toContainText('LD1 · MACLED');
+  const t = page.locator('#iv-grid .ivt').first();
+  await expect(t.locator('.gx-n')).toHaveText('LD1A0C01EP02');
+  await expect(t).toContainText('TESTML002');
+  await expect(page.locator('[data-ivr="LD4"]')).toHaveCount(1);
+  await t.click();
+  await expect(page.locator('body')).toContainText('LD1A0C01EP02');
+});
