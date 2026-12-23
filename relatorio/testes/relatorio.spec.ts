@@ -250,3 +250,39 @@ test('espelho: Etiquetas de endereço saem uma por galão', async ({ page }) => 
   await page.locator('#ie-c').fill('R14A1C01EP01 R14A1C01EP02');
   await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
 });
+
+test('espelho: lote grande de etiquetas vai para a fila em partes aceitas', async ({ page }) => {
+  const pedidos: { n: number; len: number }[] = [];
+  await page.route('**/vendor/stoq-etiqueta.js', (r) =>
+    r.fulfill({ path: 'public/relatorio/vendor/stoq-etiqueta.js', contentType: 'text/javascript' }),
+  );
+  await page.route(/rest\/v1\/rpc\/etiqueta_/, async (r) => {
+    const u = r.request().url();
+    if (u.includes('pedir')) {
+      const c = JSON.parse(r.request().postData() || '{}').p_comandos as string;
+      const n = [...c.matchAll(/\rQ(\d{4})\r/g)].reduce((a, m) => a + Number(m[1]), 0);
+      pedidos.push({ n, len: c.length });
+      return r.fulfill({ json: pedidos.length });
+    }
+    if (u.includes('status')) return r.fulfill({ json: { impressora: 'Argox', segundos: 1 } });
+    return r.fulfill({ json: 'impressa' });
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ier="12"]').click();
+  await page.locator('#ie-de').fill('550');
+  await page.locator('#ie-ate').fill('590');
+  const total = Number(await page.locator('#ie-s .ie-hd b').innerText());
+  await page.locator('#ie-go').click();
+  await page.locator('[data-etd="ax"]').click();
+  await expect(page.locator('#et-ok')).toBeEnabled({ timeout: 15000 });
+  await page.locator('#et-ok').click();
+  await expect.poll(() => pedidos.reduce((a, p) => a + p.n, 0), { timeout: 15000 }).toBe(total);
+  for (const p of pedidos) {
+    expect(p.n).toBeLessThanOrEqual(30);
+    expect(p.len).toBeLessThanOrEqual(60000);
+  }
+});
