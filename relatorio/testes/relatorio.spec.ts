@@ -113,7 +113,7 @@ test('espelho: R12–R14 A1 no Inventário vêm todos vermelhos e sem código', 
     const a1 = page.locator('#iv-and [data-iva="R' + r + 'A1"]');
     if (await a1.count()) await a1.click();
     await expect(page.locator('#iv-grid .ivt')).toHaveCount(n);
-    await expect(page.locator('#iv-grid .ivt[data-v="todo"]')).toHaveCount(r === '12' ? n - 1 : n); // R12A1 G294 = sem galão
+    await expect(page.locator('#iv-grid .ivt[data-v="todo"]')).toHaveCount(r === '12' ? n - 1 : n); // R12A1 G294 = "Sem galão" (verde)
     await expect(page.locator('#iv-grid .iv-ad')).toHaveCount(0);
   }
 });
