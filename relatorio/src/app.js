@@ -1721,7 +1721,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function mark(id,s){state.c[id]={s:s,t:Date.now()};keepLocal();render(id);schedule()}
 
   app.addEventListener('click',function(e){
-    var t=e.target.closest('.ct');
+    /* só container (.ct com data-id); quadrado do Inventário também é .ct e abria "Marcar , como feito?" por trás */
+    var t=e.target.closest('.ct[data-id]');
     if(t){if(ro)return;var id=t.dataset.id;ask(id,st(id)===brush?'todo':brush);return}
     var f=e.target.closest('.lg');if(f){filter=filter===f.dataset.f?'all':f.dataset.f;render();return}
     if(e.target.id==='showAll'){filter='all';render();return}
