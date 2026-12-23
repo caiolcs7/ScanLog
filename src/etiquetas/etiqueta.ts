@@ -276,6 +276,22 @@ export function etiquetaEndereco(endereco: string): Etiqueta {
     c += ws[i] + gap;
   });
   el.push(linha(118), texto(92, X0, 1, 'ENDERECO'), texto(20, X0, 5, end));
+  // Galão (R12A1G295): modelo novo aprovado em 22/12, com o Data Matrix à
+  // direita, o texto começando na borda esquerda e o endereço pequeno embaixo
+  // do número do galão.
+  if (/^R\d+A\dG\d+[A-Z]?$/.test(end)) {
+    const L = el.map((x) =>
+      x.k === 'caixa' && x.c < 225
+        ? { ...x, c: x.c + 600 }
+        : x.k === 'caixa' && x.c === 225
+          ? { ...x, c: 595 }
+          : { ...x, c: x.c - 185 },
+    );
+    const g = partes.find((p) => p.rotulo === 'GALAO');
+    const cg = L.find((x) => x.k === 'texto' && x.t === g?.valor && x.r === 150);
+    if (cg) L.push(texto(128, cg.c, 1, end));
+    return { elementos: L, dados };
+  }
   return { elementos: el, dados };
 }
 
