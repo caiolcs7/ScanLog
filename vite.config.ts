@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 const base = process.env.BASE_PATH || './';
 const supabase = new URL(
@@ -18,7 +19,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'wasm-unsafe-eval' blob: ${ocrCdn}`,
   `worker-src 'self' blob: ${ocrCdn}`,
-  `connect-src 'self' data: blob: ${supabase.origin} wss://${supabase.host} ${ocrCdn}`,
+  // 127.0.0.1:9123 = ponte das etiquetas no próprio PC (manda para a Argox).
+  `connect-src 'self' data: blob: ${supabase.origin} wss://${supabase.host} ${ocrCdn} http://127.0.0.1:9123`,
   `img-src 'self' data: blob: ${supabase.origin}`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
@@ -49,9 +51,40 @@ function painelSemManifesto(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler: (html, ctx) =>
-        ctx.path.includes('/painel/')
+        ctx.path.includes('/painel/') || ctx.path.includes('/etiquetas/')
           ? html.replace(/\s*<link rel="manifest"[^>]*>/, '')
           : html,
+    },
+  };
+}
+/**
+ * Stoq (aba do ScanLog, em /relatorio/): o código da página sai daqui no build,
+ * montado de relatorio/src com o estado vazio. Os dados vêm do Supabase.
+ * Mesmo resultado que relatorio/montar.mjs com estado '{}'.
+ */
+function stoqPagina(): Plugin {
+  const ler = (f: string) =>
+    readFileSync(new URL(`relatorio/src/${f}`, import.meta.url), 'utf8');
+  return {
+    name: 'scanlog-stoq-pagina',
+    apply: 'build',
+    generateBundle() {
+      let html = ler('pagina.html');
+      const partes: [string, string][] = [
+        ['/*APP-CSS*/', ler('app.css')],
+        ['/*APP-JS*/', ler('app.js')],
+        ['/*ESTADO*/', '{}'],
+      ];
+      for (const [marca, v] of partes) {
+        if (html.split(marca).length !== 2)
+          throw new Error(`Stoq: marca ${marca} faltando`);
+        html = html.replace(marca, () => v);
+      }
+      this.emitFile({
+        type: 'asset',
+        fileName: 'relatorio/pagina.html',
+        source: html,
+      });
     },
   };
 }
@@ -96,12 +129,18 @@ export default defineConfig({
         // fora do cache do app e da página de reserva offline.
         globIgnores: [
           'painel/**',
+          'etiquetas/**',
+          'assets/etiquetas*',
           'relatorio/**',
           'assets/painel*',
           'assets/big-shoulders*',
           'assets/barlow*',
         ],
-        navigateFallbackDenylist: [/\/painel(\/|$)/, /\/relatorio(\/|$)/],
+        navigateFallbackDenylist: [
+          /\/painel(\/|$)/,
+          /\/relatorio(\/|$)/,
+          /\/etiquetas(\/|$)/,
+        ],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
@@ -125,6 +164,7 @@ export default defineConfig({
       },
     }),
     painelSemManifesto(),
+    stoqPagina(),
   ],
   worker: { format: 'es' },
   build: {
@@ -133,17 +173,22 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         painel: fileURLToPath(new URL('painel/index.html', import.meta.url)),
+        etiquetas: fileURLToPath(
+          new URL('etiquetas/index.html', import.meta.url),
+        ),
       },
       output: {
         manualChunks: (id: string) =>
           id.includes('/exceljs/')
             ? 'excel'
-            : id.includes('/node_modules/three/') ||
-                id.includes('/src/painel/luz.ts')
-              ? 'painel-3d'
-              : id.includes('/src/painel/ruas.json')
-                ? 'painel-ruas'
-                : undefined,
+            : id.includes('/bwip-js/')
+              ? 'etiquetas-bwip'
+              : id.includes('/node_modules/three/') ||
+                  id.includes('/src/painel/luz.ts')
+                ? 'painel-3d'
+                : id.includes('/src/painel/ruas.json')
+                  ? 'painel-ruas'
+                  : undefined,
       },
     },
   },

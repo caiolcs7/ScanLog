@@ -12,12 +12,22 @@ const tabs = [
     icon: <IdentifyIcon />,
   },
   {
+    key: 'stoq',
+    path: '',
+    label: 'Stoq',
+    icon: <StoqIcon />,
+  },
+  {
     key: 'settings',
     path: '/settings',
     label: 'Configurações',
     icon: <SettingsIcon />,
   },
 ] as const;
+
+/** Stoq (antigo Relatório) é uma página própria em /relatorio/, fora do app. */
+export const stoqHref = () =>
+  new URL('relatorio/?de=scanlog', document.baseURI).href;
 
 const fineHover =
   typeof matchMedia === 'function' &&
@@ -99,7 +109,8 @@ export function MainNav({
             }}
             onClick={() => {
               setRipple((r) => ({ key: tab.key, n: (r?.n ?? 0) + 1 }));
-              navigate(tab.path);
+              if (tab.key === 'stoq') window.location.assign(stoqHref());
+              else navigate(tab.path);
             }}
           >
             <span className="nav-orb">
@@ -120,6 +131,20 @@ export function MainNav({
   );
 }
 
+function StoqIcon() {
+  return (
+    <svg className="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <g className="ico-shelf">
+        <path d="M3.5 8.5h17M3.5 14.5h17M3.5 20.5h17" />
+        <rect x="5" y="3.5" width="4" height="5" rx="1" />
+        <rect x="10" y="3.5" width="4" height="5" rx="1" />
+        <rect x="5" y="9.5" width="4" height="5" rx="1" />
+        <rect className="ico-slot" x="10" y="9.5" width="4" height="5" rx="1" />
+        <rect x="15" y="15.5" width="4" height="5" rx="1" />
+      </g>
+    </svg>
+  );
+}
 function SurveysIcon() {
   return (
     <svg className="nav-svg" viewBox="0 0 24 24" aria-hidden="true">

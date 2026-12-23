@@ -7,6 +7,8 @@ const pagina = pathToFileURL(path.resolve('dist-relatorio/pagina.html')).href;
 
 test.beforeEach(async ({ page }) => {
   // Sem internet para CDNs no teste: o 3D e as fontes podem falhar sem quebrar a página.
+  // Nunca tocar o banco de verdade: sem isto a contagem de teste é gravada no inventário.
+  await page.route(/\.supabase\.co\//, (r) => r.abort());
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
   await page.goto(pagina, { waitUntil: 'domcontentloaded' });
@@ -85,17 +87,225 @@ test('Relatório normal: quadrado pequeno, legenda visível', async ({ page }) =
   await expect(page.locator('#ru-map')).toHaveCount(0);
 });
 
-test('espelho: código embaixo do número, sem legenda, botão imprimir', async ({ page }) => {
+test('espelho: só o Inventário, galões com código e cores de vazio/sem código', async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('.tabs button').nth(1).click();
-  await expect(page.locator('.ru-key')).toBeHidden();
-  await expect(page.locator('#ru-map')).toBeVisible();
-  const g = page.locator('.gl.gx').first();
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('#v-inv')).toBeVisible();
+  await expect(page.locator('#ru-map')).toBeHidden();
+  const g = page.locator('#iv-grid .ivt').first();
   await expect(g.locator('.gx-n')).toHaveText(/^G0?1$/);
-  await expect(g.locator('.gx-t')).toContainText('TESTPAR001');
-  const textos = await page.locator('.gl.gx .gx-t').allTextContents();
-  expect(textos.every((t) => t.trim().length > 0)).toBe(true);
+  await expect(g.locator('.gx-t').first()).toContainText('TESTPAR001');
+  // galão sem material: abre para contar e leva a cor do Relatório (data-g)
+  const vz = page.locator('#iv-grid .ivt[data-v="vz"]');
+  if (await vz.count()) await expect(vz.first()).toHaveAttribute('data-g', /^(no|sc|todo)$/);
+});
+
+test('espelho: R12–R14 A1 no Inventário vêm todos vermelhos e sem código', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  for (const [r, n] of [['12', 584], ['13', 544], ['14', 584]] as const) {
+    await page.locator(`#iv-chips [data-ivr="${r}"]`).click();
+    const a1 = page.locator('#iv-and [data-iva="R' + r + 'A1"]');
+    if (await a1.count()) await a1.click();
+    await expect(page.locator('#iv-grid .ivt')).toHaveCount(n);
+    await expect(page.locator('#iv-grid .ivt[data-v="todo"]')).toHaveCount(r === '12' ? n - 1 : n); // R12A1 G294 = "Sem galão" (verde)
+    await expect(page.locator('#iv-grid .iv-ad')).toHaveCount(0);
+  }
+});
+
+test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  // espelho: só o Inventário, sem abas
+  await expect(page.locator('.tabs')).toBeHidden();
+  await expect(page.locator('#v-inv')).toBeVisible();
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  // TESTPAR001: PESO 0,005 KG no descritivo, saldo 120 UN
+  await expect(page.locator('#iv-pu')).toHaveValue('5');
+  await page.locator('[data-ivt="ga"]').click(); // galão azul, 1 kg
+  await page.locator('#iv-br').fill('1,632'); // (1,632 − 1) kg ÷ 5 g × 0,95 = 120,08 → 120
+  await expect(page.locator('.iv-rq b')).toHaveText('120');
+  await expect(page.locator('.iv-cmp')).toContainText('120 UN');
+  await page.locator('#iv-ok').click();
+  await expect(page.locator('#iv-ok')).toContainText('Confirmar 120');
+  await page.locator('#iv-ok').click();
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ct');
+  // a contagem fica no aparelho: some do localStorage e volta do IndexedDB
+  await page.waitForTimeout(300);
+  await page.evaluate(() => localStorage.removeItem('stoq-inventario-v1'));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toHaveAttribute('data-v', 'ct');
+  // só quantidade: mostra os kg
+  await page.locator('#iv-grid [data-ivp="G|2"]').click();
+  await page.locator('[data-ivmd="q"]').click();
+  await page.locator('#iv-pu').fill('10');
+  await page.locator('#iv-qt').fill('50');
+  await expect(page.locator('.iv-rq b')).toHaveText('0,526'); // 50 × 10 g ÷ 0,95
+  await page.locator('.iv-x').click();
+  // pesquisa igual à aba Ruas: tocar no item abre a contagem
+  await page.locator('#sx-q').fill('testpar');
+  await expect(page.locator('#sx-res .sr').first()).toBeVisible();
+  await expect(page.locator('#iv-rua')).toBeHidden();
+  await page.locator('#sx-res .sr').first().click();
+  await expect(page.locator('#iv-t')).toContainText('TESTPAR');
+  await page.locator('.iv-x').click();
+  await page.locator('#sx-x').click();
+  await expect(page.locator('#iv-rua')).toBeVisible();
+  // avulso por Data Matrix
+  await page.locator('[data-ivm="av"]').click();
+  await page.locator('#sx-q').fill('~1251TESTPAR001~13712');
+  await page.locator('#sx-q').press('Enter');
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+});
+
+test('Relatório normal não tem aba Inventário', async ({ page }) => {
+  await expect(page.locator('.tabs [data-tab="inv"]')).toHaveCount(0);
+});
+
+test('espelho: etiqueta do código e do endereço na contagem (fila do celular)', async ({ page }) => {
+  const lib = path.resolve('public/relatorio/vendor/stoq-etiqueta.js');
+  await page.route(/vendor\/stoq-etiqueta\.js$/, (r) =>
+    r.fulfill({ path: lib, contentType: 'text/javascript' }),
+  );
+  await page.route(/127\.0\.0\.1:9123/, (r) => r.abort()); // sem ponte neste PC
+  const pedidos: { p_rotulo: string; p_comandos: string }[] = [];
+  await page.route(/rest\/v1\/rpc\/etiqueta_ponte_status/, (r) =>
+    r.fulfill({ json: { impressora: '', segundos: null } }),
+  );
+  await page.route(/rest\/v1\/rpc\/etiqueta_(pedir|situacao)/, (r) => {
+    if (r.request().url().endsWith('pedir')) {
+      pedidos.push(r.request().postDataJSON());
+      return r.fulfill({ json: 7 });
+    }
+    return r.fulfill({ json: 'impressa' });
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+    (window as unknown as { impressoes: number }).impressoes = 0;
+    window.print = () => {
+      (window as unknown as { impressoes: number }).impressoes++;
+    };
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  await page.locator('[data-ivet="p"]').click();
+  await expect(page.locator('.et #et-t')).toHaveText('TESTPAR001');
+  // Argox desligada: começa na impressora do aparelho (impressão do sistema, 80x26)
+  await expect(page.locator('[data-etd="dv"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#et-ok')).toBeEnabled();
+  await page.locator('#et-ok').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { impressoes: number }).impressoes))
+    .toBe(1);
+  await page.locator('[data-ivet="p"]').click();
+  await page.locator('[data-etd="ax"]').click();
+  await expect(page.locator('.et-imp')).toContainText('Argox do almoxarifado');
+  await page.locator('[data-etn="1"]').click();
+  await expect(page.locator('#et-ok')).toContainText('Imprimir 2');
+  await page.locator('#et-ok').click();
+  await expect(page.locator('.et-w')).toHaveCount(0);
+  expect(pedidos).toHaveLength(1);
+  expect(pedidos[0].p_rotulo).toBe('TESTPAR001');
+  expect(pedidos[0].p_comandos).toContain('TESTPAR001');
+  expect(pedidos[0].p_comandos).toContain('\rQ0002\r');
+  // a janela da contagem continua aberta embaixo
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+  await page.locator('[data-ivet="e"]').click();
+  await expect(page.locator('.et #et-t')).not.toHaveText('—');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.et-w')).toHaveCount(0);
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+});
+
+test('espelho: aba Etiquetas do Inventário monta intervalo, vazio e lista de códigos', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await expect(page.locator('#iv-scan')).toBeHidden();
+  await expect(page.locator('#ie-s .ie-hd b')).not.toHaveText('0');
+  await page.locator('#ie-de').fill('1');
+  await page.locator('#ie-ate').fill('1');
+  await expect(page.locator('#ie-s .ie-tb tbody tr')).toHaveCount(1);
+  await page.locator('[data-iem="cd"]').click();
+  await page.locator('#ie-c').fill('TESTPAR001');
+  await page.locator('#ie-c').press('Enter');
+  await page.locator('#ie-c').fill('XYZ');
+  await page.locator('#ie-c').press('Enter');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
+  await page.locator('#ie-go').click();
+  await expect(page.locator('.et-w #et-t')).toHaveText(/2/);
+});
+
+test('espelho: Etiquetas de endereço saem uma por galão', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-iet="e"]').click();
+  await page.locator('#ie-de').fill('1');
+  await page.locator('#ie-ate').fill('2');
+  await expect(page.locator('#ie-s .ie-tb tbody tr').first()).toContainText('R01A1G01');
+  await page.locator('[data-iem="cd"]').click();
+  await page.locator('#ie-c').fill('R14A1C01EP01 R14A1C01EP02');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
+});
+
+test('espelho: lote grande de etiquetas vai para a fila em partes aceitas', async ({ page }) => {
+  const pedidos: { n: number; len: number }[] = [];
+  await page.route('**/vendor/stoq-etiqueta.js', (r) =>
+    r.fulfill({ path: 'public/relatorio/vendor/stoq-etiqueta.js', contentType: 'text/javascript' }),
+  );
+  await page.route(/rest\/v1\/rpc\/etiqueta_/, async (r) => {
+    const u = r.request().url();
+    if (u.includes('pedir')) {
+      const c = JSON.parse(r.request().postData() || '{}').p_comandos as string;
+      const n = [...c.matchAll(/\rQ(\d{4})\r/g)].reduce((a, m) => a + Number(m[1]), 0);
+      pedidos.push({ n, len: c.length });
+      return r.fulfill({ json: pedidos.length });
+    }
+    if (u.includes('status')) return r.fulfill({ json: { impressora: 'Argox', segundos: 1 } });
+    return r.fulfill({ json: 'impressa' });
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ier="12"]').click();
+  await page.locator('#ie-de').fill('550');
+  await page.locator('#ie-ate').fill('590');
+  const total = Number(await page.locator('#ie-s .ie-hd b').innerText());
+  await page.locator('#ie-go').click();
+  await page.locator('[data-etd="ax"]').click();
+  await expect(page.locator('#et-ok')).toBeEnabled({ timeout: 15000 });
+  await page.locator('#et-ok').click();
+  await expect.poll(() => pedidos.reduce((a, p) => a + p.n, 0), { timeout: 15000 }).toBe(total);
+  for (const p of pedidos) {
+    expect(p.n).toBeLessThanOrEqual(30);
+    expect(p.len).toBeLessThanOrEqual(60000);
+  }
+});
+
+test('espelho: Etiquetas aceitam galões além do último (saem VAZIO)', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ier="12"]').click();
+  await page.locator('#ie-de').fill('583');
+  await page.locator('#ie-ate').fill('590');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('8');
+  await expect(page.locator('#ie-s .ie-tb tbody tr').last()).toContainText('R12A1G590');
+  await expect(page.locator('#ie-s .ie-tb tbody tr').last()).toContainText('Vazio');
 });

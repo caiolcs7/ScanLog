@@ -9,7 +9,11 @@ export function posicoes(d) {
   const m = /\*?\s*ESTOQUE\b\s*:?([\s\S]*)$/i.exec(lastEstoque(d));
   if (!m) return [];
   // Endereços de container (EXTA1C75P00) não são galão.
-  const txt = m[1].toUpperCase().replace(/EXT\w*/g, ' ')
+  // caio (10/12): "*ESTOQUE R09G73S PESO: 0,001 KG": o peso depois do
+  // endereço não é galão (virava G1, G45, G327...).
+  const txt = m[1].toUpperCase()
+    .replace(/\bPESO\b\s*(?:IA\b)?\s*:?\s*(?:[\d.,]+\s*(?:KGS?|G)?\b)?/g, ' ')
+    .replace(/EXT\w*/g, ' ')
     // "G59S/G62G": G no fim depois de lista com S é erro de digitação do S.
     .replace(/(\dS\s*\/\s*G\s*\d+)G(?![A-Z0-9])/g, '$1S');
   const out = [];
