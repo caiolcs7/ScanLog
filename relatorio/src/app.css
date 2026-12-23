@@ -481,6 +481,12 @@ svg{display:block}
 .sx-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:13.5px;box-shadow:var(--sh-2)}
 .sx-back svg{width:16px;height:16px}
 .searching>:not(.sx){display:none!important}
+.ivsx>:not(.iv-bar),.ivsx .iv-mode,.ivsx #iv-on{display:none!important}
+.iv-scan .sx{margin:0}
+.sx-cam{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-right:4px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.sx-cam svg{width:22px;height:22px}
+.sx-cam:active{background:var(--line)}
+.sx-ivgo{margin-top:12px}
 .sx-res{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sx-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 .sx-t{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
