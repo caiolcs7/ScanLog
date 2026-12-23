@@ -3475,7 +3475,29 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +'<div id="iv-et" class="view" hidden></div>'
       +'</div>');
     app.appendChild(vinv);
+    ivVoltar();
     var ivHasCam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);$('sx').querySelector('.sx-box').insertAdjacentHTML('beforeend','<button class="sx-cam" type="button" id="iv-cam" hidden aria-label="'+esc(tl('Ler com a câmera'))+'">'+CAM+'</button>');
+  }
+
+  /* Voltar do celular (caio 23/12): a seta fecha a janela aberta ou limpa a pesquisa; na tela principal pede um segundo toque para sair */
+  function ivVoltar(){
+    if(!window.history||!history.pushState)return;
+    var ult=0,av=null;
+    function vis(w){return w.isConnected&&!w.hidden&&getComputedStyle(w).display!=='none'}
+    function topo(){var l=[].filter.call(document.querySelectorAll('body > .cf'),vis);return l.length?l[l.length-1]:null}
+    function fecha(w){var x=w.querySelector('[data-x]');if(x)x.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));if(vis(w)){if(w.id)w.hidden=true;else w.remove()}}
+    function aviso(){if(!av){av=document.createElement('p');av.className='iv-volta';av.setAttribute('role','status');document.body.appendChild(av)}
+      av.textContent=tl('Toque em voltar de novo para sair');av.hidden=false;clearTimeout(av._t);av._t=setTimeout(function(){av.hidden=true},2000)}
+    try{history.replaceState({iv:0},'');history.pushState({iv:1},'')}catch(e){return}
+    /* Uma entrada só no histórico: cada voltar desfaz um passo e a entrada volta */
+    window.addEventListener('popstate',function(){
+      var w=topo();
+      if(w){fecha(w);history.pushState({iv:1},'');return}
+      var xs=$('sx-x');
+      if(xs&&!xs.hidden){xs.click();history.pushState({iv:1},'');return}
+      if(Date.now()-ult<2000){history.back();return}
+      ult=Date.now();history.pushState({iv:1},'');aviso();
+    });
   }
 
   function invRender(){
