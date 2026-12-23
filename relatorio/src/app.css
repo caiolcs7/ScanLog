@@ -1286,3 +1286,7 @@ html.esp .tut-w{display:none}
 .ie-del{width:28px;height:28px;border:0;border-radius:3px;background:none;color:var(--muted);font-size:13px}
 .ie-del:hover{background:#fde2e1;color:#b91c1c}
 .ie-clr{border:0;background:none;padding:0;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+/* Material em desuso (caio 23/12): botão vermelho na contagem, quadrado roxo */
+.iv-dsb{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin:0 0 12px;border:1.5px solid #dc2626;border-radius:8px;background:#fff;color:#b91c1c;font:600 14px/1.2 inherit;cursor:pointer}
+.iv-dsb[aria-pressed="true"]{background:#dc2626;color:#fff}
+:is(html.esp,html.ivn) .gl.gx.ivt[data-v="ds"]{--gx:#6d28d9;--gx-ink:#fff;--gx-line:#5b21b6}
