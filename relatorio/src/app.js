@@ -3702,7 +3702,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var st={t:tipo,e:ends[0]||'',man:tipo==='e'&&!ends.length,n:1,busy:false,lib:null,libErr:false,loc:undefined,rem:undefined,cn:false,d:dsv==='dv'||dsv==='ax'?dsv:'ax',dx:!!dsv};
     var w=document.createElement('div');w.className='cf et-w';etW=w;
     function nome(){return st.t==='l'?lote.nome:st.t==='p'?c:st.e}
-    function loteEt(x){return x.t==='p'?st.lib.produto(x.c,x.d||null,x.p||null):st.lib.situacao(x.e,x.s)}
+    function loteEt(x){if(x.t==='e')return st.lib.endereco(x.e);return x.t==='p'?st.lib.produto(x.c,x.d||null,x.p||null):st.lib.situacao(x.e,x.s)}
     function remOn(){return st.rem&&st.rem.s<30}
     /* Onde imprimir: Argox do almoxarifado (fila/Ponte) ou a impressora do próprio aparelho (Wi-Fi, Bluetooth, AirPrint...) */
     function argoxHtml(){var s,t,d;
@@ -3956,22 +3956,26 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
 
   /* ===== Aba Etiquetas do Inventário (caio 23/12): galões de uma rua (do/até, com código, sem código, vazio) ou lista de códigos ===== */
-  var IE={m:'ru',id:null,k:null,de:1,ate:0,inc:{c:1,s:1,v:1},cods:''};
+  var IE={t:'p',m:'ru',ends:'',id:null,k:null,de:1,ate:0,inc:{c:1,s:1,v:1},cods:''};
   function ieNum(n){return typeof n==='number'?n:parseInt(n,10)||0}
   function ieRua(){var L=ivIds();if(!IE.id||!ivD(IE.id))IE.id=ivSel&&ivD(ivSel)?ivSel:L[0];var d=ivD(IE.id),ks=ivKs(d);if(ks.indexOf(IE.k)<0)IE.k=ks[0];return d}
   function ieMax(d){var L=nums(d,IE.k);return L.length?ieNum(L[L.length-1]):0}
   function iePrd(c,pos){var i=ivInfo(c);return {t:'p',c:c,d:i.d||'',p:i.p?i.p/1000:null,pos:pos,nd:!i.d}}
   function ieItens(all){var out=[],inc=all?{c:1,s:1,v:1}:IE.inc;
-    if(IE.m==='cd'){var seen={};String(IE.cods).toUpperCase().split(/[\s,;]+/).forEach(function(c){if(!c||seen[c])return;seen[c]=1;out.push(iePrd(c,''))});return out}
+    var E=IE.t==='e';
+    if(IE.m==='cd'){var seen={};String(E?IE.ends:IE.cods).toUpperCase().split(/[\s,;]+/).forEach(function(c){if(!c||seen[c])return;seen[c]=1;out.push(E?{t:'e',e:c,pos:''}:iePrd(c,''))});return out}
     var d=ieRua(),H=d.z?ivHist():null,de=Math.min(IE.de,IE.ate),ate=Math.max(IE.de,IE.ate);
     nums(d,IE.k).forEach(function(n){var v=ieNum(n);if(v<de||v>ate)return;var pos='R'+d.r+d.a+IE.k+p2(n),it=((gal(d,IE.k,n)||{}).i)||[],cs=ivCodes(d,IE.k,n),sc={t:'s',e:pos,s:SC,pos:pos,k:'s'};
       /* R12–R14 A1 (sem código no sistema): vale o código da última contagem */
       if(d.z){var zr=ivZr(H,d.e+'|'+IE.k+n);if(zr&&zr.cod&&zr.cod!==SC)cs=[zr.cod];else{if(inc.s)out.push(sc);return}}
       if(cs.length){if(inc.c)cs.forEach(function(c){var x=iePrd(c,pos);x.k='c';out.push(x)});return}
       if(it.some(function(x){return x.c===SC})){if(inc.s)out.push(sc)}else if(inc.v)out.push({t:'s',e:pos,s:'VAZIO',pos:pos,k:'v'})});
+    /* Etiqueta de endereço: uma por galão, com o endereço dele (o filtro escolhe quais galões) */
+    if(E){var sn={};out=out.filter(function(x){if(sn[x.pos])return false;sn[x.pos]=1;return true}).map(function(x){return {t:'e',e:x.pos,pos:x.pos,k:x.k}})}
     return out}
-  function ivEtRender(){var w=$('iv-et'),fm='<section class="panel ie-f"><div class="seg seg2 ie-m" role="group" aria-label="'+esc(tl('O que imprimir'))+'"><button type="button" data-iem="ru" aria-pressed="'+(IE.m==='ru')+'">'+TL('Galões da rua')+'</button><button type="button" data-iem="cd" aria-pressed="'+(IE.m==='cd')+'">'+TL('Lista de códigos')+'</button></div>';
-    if(IE.m==='ru'){if(!ids().length){w.innerHTML='<div class="ie">'+fm+'<p class="empty">'+TL('Carregando as ruas…')+'</p></section></div>';return}
+  function ivEtRender(){var w=$('iv-et'),E=IE.t==='e',tp='<div class="seg seg2 ie-tp" role="tablist" aria-label="'+esc(tl('Tipo de etiqueta'))+'"><button type="button" role="tab" data-iet="p" aria-selected="'+!E+'" aria-pressed="'+!E+'">'+TL('Etiqueta de código')+'</button><button type="button" role="tab" data-iet="e" aria-selected="'+E+'" aria-pressed="'+E+'">'+TL('Etiqueta de endereço')+'</button></div>'
+      ,fm='<section class="panel ie-f"><div class="seg seg2 ie-m" role="group" aria-label="'+esc(tl('De onde'))+'"><button type="button" data-iem="ru" aria-pressed="'+(IE.m==='ru')+'">'+TL('Galões da rua')+'</button><button type="button" data-iem="cd" aria-pressed="'+(IE.m==='cd')+'">'+TL(E?'Lista de endereços':'Lista de códigos')+'</button></div>';
+    if(IE.m==='ru'){if(!ids().length){w.innerHTML=tp+'<div class="ie">'+fm+'<p class="empty">'+TL('Carregando as ruas…')+'</p></section></div>';return}
       var d=ieRua(),mx=ieMax(d),ks=ivKs(d),ruas={};if(!IE.ate||IE.ate>mx)IE.ate=mx;if(IE.de>mx||IE.de<1)IE.de=1;
       ivIds().forEach(function(id){var x=ivD(id);(ruas[x.r]||(ruas[x.r]=[])).push(id)});
       var ands=ruas[d.r];
@@ -3980,22 +3984,23 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
           +(ks.length>1?'<div class="iv-f"><span class="iv-l">'+TL('Tipo')+'</span><div class="seg seg2" role="group">'+ks.map(function(k){return '<button type="button" data-iek="'+k+'" aria-pressed="'+(k===IE.k)+'">'+cap(kn(k,1))+'</button>'}).join('')+'</div></div>':'')+'</div>':'')
         +'<div class="iv-f"><div class="ie-lh"><span class="iv-l">'+TL('Galões')+'</span><button type="button" class="ie-all" data-ieall'+(IE.de===1&&IE.ate===mx?' hidden':'')+'>'+esc(tl('Rua inteira (1 a {0})',mx))+'</button></div><div class="ie-rg"><input id="ie-de" type="number" inputmode="numeric" min="1" max="'+mx+'" value="'+IE.de+'" aria-label="'+esc(tl('Do galão'))+'"><span aria-hidden="true">até</span><input id="ie-ate" type="number" inputmode="numeric" min="1" max="'+mx+'" value="'+IE.ate+'" aria-label="'+esc(tl('Até o galão'))+'"></div></div>'
         +'<div class="iv-f"><span class="iv-l">'+TL('Imprimir os galões')+'</span><div class="ie-inc" id="ie-inc" role="group"></div></div>'}
-    else fm+='<label class="iv-f"><span class="iv-l">'+TL('Códigos')+'</span><textarea id="ie-c" rows="7" autocapitalize="characters" spellcheck="false" placeholder="'+esc(tl('Cole ou digite os códigos, um por linha'))+'">'+esc(IE.cods)+'</textarea></label>';
-    w.innerHTML='<div class="ie">'+fm+'</section><section class="panel ie-r" id="ie-s" aria-live="polite"></section></div>';ieSum()}
+    else fm+='<label class="iv-f"><span class="iv-l">'+TL(E?'Endereços':'Códigos')+'</span><textarea id="ie-c" rows="7" autocapitalize="characters" spellcheck="false" placeholder="'+esc(tl(E?'Cole ou digite os endereços, um por linha':'Cole ou digite os códigos, um por linha'))+'">'+esc(E?IE.ends:IE.cods)+'</textarea></label>';
+    w.innerHTML=tp+'<div class="ie">'+fm+'</section><section class="panel ie-r" id="ie-s" aria-live="polite"></section></div>';ieSum()}
   function ieSum(){var s=$('ie-s');if(!s)return;var L=ieItens(),inc=$('ie-inc'),all=document.querySelector('[data-ieall]');
     if(all)all.hidden=Math.min(IE.de,IE.ate)===1&&Math.max(IE.de,IE.ate)===ieMax(ivD(IE.id));
     if(inc){var n={c:0,s:0,v:0};ieItens(1).forEach(function(x){n[x.k]++});
       inc.innerHTML=[['c','Com código'],['s','Sem código'],['v','Vazio']].map(function(o){return '<button type="button" class="ie-t" data-iei="'+o[0]+'" data-k="'+o[0]+'" aria-pressed="'+!!IE.inc[o[0]]+'"'+(n[o[0]]?'':' disabled')+'><span class="ie-ck" aria-hidden="true"></span>'+TL(o[1])+'<small>'+n[o[0]]+'</small></button>'}).join('')}
     s.innerHTML='<div class="ie-hd"><p><b>'+L.length+'</b> '+esc(tl(L.length===1?'etiqueta':'etiquetas'))+'</p><button class="btn ie-go" type="button" id="ie-go"'+(L.length?'':' disabled')+'>'+IPRN+'<span>'+esc(tl('Imprimir'))+'</span></button></div>'
-      +(L.length?'<ol class="ie-l">'+L.map(function(x){return '<li>'+(x.pos?'<span class="ie-p">'+esc(x.pos)+'</span>':'')+(x.t==='p'?'<span class="ie-cd"><b>'+esc(x.c)+'</b><small>'+esc(x.nd?tl('sem descritivo'):core(x.d))+'</small></span>':'<i data-s="'+x.k+'">'+esc(x.k==='v'?'VAZIO':'SEM CÓDIGO')+'</i>')+'</li>'}).join('')+'</ol>':'<p class="ie-0">'+esc(tl(IE.m==='cd'?'Os códigos aparecem aqui conforme você digita.':'Nenhum galão nesse intervalo.'))+'</p>')}
+      +(L.length?'<ol class="ie-l">'+L.map(function(x){return '<li>'+(x.pos&&x.t!=='e'?'<span class="ie-p">'+esc(x.pos)+'</span>':'')+(x.t==='e'?'<span class="ie-cd"><b>'+esc(x.e)+'</b></span>'+(x.k?'<i data-s="'+x.k+'">'+esc(x.k==='v'?'VAZIO':x.k==='s'?'SEM CÓDIGO':'COM CÓDIGO')+'</i>':''):x.t==='p'?'<span class="ie-cd"><b>'+esc(x.c)+'</b><small>'+esc(x.nd?tl('sem descritivo'):core(x.d))+'</small></span>':'<i data-s="'+x.k+'">'+esc(x.k==='v'?'VAZIO':'SEM CÓDIGO')+'</i>')+'</li>'}).join('')+'</ol>':'<p class="ie-0">'+esc(tl(IE.m==='cd'?(IE.t==='e'?'Os endereços aparecem aqui conforme você digita.':'Os códigos aparecem aqui conforme você digita.'):'Nenhum galão nesse intervalo.'))+'</p>')}
   function ieGo(){var L=ieItens();if(!L.length)return;var d=IE.m==='ru'?ivD(IE.id):null;
-    etOpen('l',null,null,null,[],{nome:d?'R'+d.r+d.a+' '+IE.k+p2(Math.min(IE.de,IE.ate))+'–'+IE.k+p2(Math.max(IE.de,IE.ate)):tl('{0} códigos',L.length),its:L})}
+    etOpen('l',null,null,null,[],{nome:d?'R'+d.r+d.a+' '+IE.k+p2(Math.min(IE.de,IE.ate))+'–'+IE.k+p2(Math.max(IE.de,IE.ate)):tl(IE.t==='e'?'{0} endereços':'{0} códigos',L.length),its:L})}
 
   if(vinv){
-    vinv.addEventListener('input',function(e){var t=e.target;if(t.id==='ie-c'){IE.cods=t.value;ieSum()}else if(t.id==='ie-de'||t.id==='ie-ate'){var v=parseInt(t.value,10);if(v>0){IE[t.id==='ie-de'?'de':'ate']=v;ieSum()}}});
+    vinv.addEventListener('input',function(e){var t=e.target;if(t.id==='ie-c'){IE[IE.t==='e'?'ends':'cods']=t.value;ieSum()}else if(t.id==='ie-de'||t.id==='ie-ate'){var v=parseInt(t.value,10);if(v>0){IE[t.id==='ie-de'?'de':'ate']=v;ieSum()}}});
     vinv.addEventListener('change',function(e){if(e.target.id==='ie-r'){IE.id=e.target.value;IE.de=1;IE.ate=0;ivEtRender()}});
     vinv.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;
+      if(b.dataset.iet){IE.t=b.dataset.iet;ivEtRender();return}
       if(b.dataset.iem){IE.m=b.dataset.iem;ivEtRender();return}
       if(b.dataset.ier){var a0=ivD(IE.id),want='R'+b.dataset.ier+(a0?a0.a:'A1');IE.id=ivD(want)?want:ivIds().filter(function(id){return ivD(id).r===b.dataset.ier})[0];IE.de=1;IE.ate=0;ivEtRender();return}
       if(b.dataset.iea){IE.id=b.dataset.iea;IE.de=1;IE.ate=0;ivEtRender();return}

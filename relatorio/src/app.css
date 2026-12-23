@@ -1222,3 +1222,8 @@ html.esp .gl.gx.ivt[data-v="sc"]{--gx:#d97706;--gx-ink:#fff;--gx-line:#b45309}
 .ie-0{margin:0;padding:28px 16px;text-align:center;font-size:14px;color:var(--muted)}
 @media (max-width:899px){.ie-l{max-height:none}.ie-hd{position:sticky;top:0;z-index:2;background:var(--surface)}}
 @media (max-width:899px){.ie-r{overflow:visible}.ie-hd{border-radius:inherit}}
+.ie-tp{display:grid;margin-bottom:14px;min-height:50px}
+.ie-tp button{font-size:15px}
+.ie-l i[data-s="c"]{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ie-cd+i{margin-left:auto}
+#iv-et .ie-tp{height:auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;flex:none}#iv-et .ie-tp button{min-height:46px;height:auto}
