@@ -1178,32 +1178,47 @@ html.esp .gl.gx.ivt[data-v="sc"]{--gx:#d97706;--gx-ink:#fff;--gx-line:#b45309}
 .volta+.brand{margin-right:auto}
 @media (max-width:440px){.volta{padding:0 7px}.volta span{display:none}}
 @media print{.volta{display:none}}
-/* Aba Etiquetas do Inventário (23/12) */
-.ie{display:flex;flex-direction:column;gap:16px}
-.ie .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ie-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
-.ie-g:has(>:only-child){grid-template-columns:1fr}
-.ie select,.ie textarea{width:100%;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
-.ie select{height:48px;padding:0 12px}
-.ie textarea{padding:10px 12px;resize:vertical;min-height:132px;font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;line-height:1.5}
-.ie select:focus,.ie textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
-.ie-rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end}
-.ie-all{height:48px;white-space:nowrap}
-.ie-inc{display:flex;flex-wrap:wrap;gap:8px}
-.ie-t{min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--muted);font-weight:600;font-size:14px}
-.ie-t[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.ie-hd{display:flex;align-items:baseline;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
-.ie-hd b{font-size:26px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.ie-hd span{color:var(--muted);font-size:14px}
-.ie-l{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
-.ie-l li{display:flex;align-items:baseline;gap:10px;min-height:34px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
-.ie-p{flex:none;width:9.5ch;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;color:var(--muted)}
-.ie-l b{font-family:'Geist Mono',ui-monospace,monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ie-l em{font-style:normal;font-size:12px;color:var(--muted)}
-.ie-l i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:4px;background:var(--sunk);color:var(--ink-2)}
-.ie-l i[data-s="s"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink)}
-.ie-mais{margin:8px 0 0;font-size:13px;color:var(--muted)}
-.ie-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:14px}
+/* Aba Etiquetas do Inventário (23/12): formulário + lista; no PC lado a lado */
+.ie{display:grid;gap:14px;align-items:start}
+@media (min-width:900px){.ie{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.ie-r{position:sticky;top:14px}}
+.ie-f{display:flex;flex-direction:column;gap:18px}
+.ie-f .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ie-f>.seg{flex:none;min-height:44px}
+.ie-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.ie-ch button{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:600 14px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ie-ch button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ie-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.ie-lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ie-all{border:0;background:none;padding:2px 0;font-size:13px;font-weight:600;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.ie-rg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.ie-rg span{font-size:13px;color:var(--muted)}
+.ie-rg input,.ie textarea{width:100%;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:600 17px/1.4 'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.ie-rg input{height:48px;padding:0 12px;text-align:center}
+.ie textarea{padding:10px 12px;resize:vertical;min-height:160px;font-size:16px}
+.ie-rg input:focus,.ie textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.ie-inc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ie-t{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;text-align:left}
+.ie-t:first-child{border-top:0}
+.ie-t small{margin-left:auto;font:500 13px 'Geist Mono',ui-monospace,monospace;color:var(--muted)}
+.ie-ck{flex:none;width:18px;height:18px;border:1.5px solid var(--line-2);border-radius:5px;display:grid;place-items:center}
+.ie-t[aria-pressed="true"] .ie-ck{background:var(--ink);border-color:var(--ink)}
+.ie-t[aria-pressed="true"] .ie-ck::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.ie-t:disabled{color:var(--muted);opacity:.6}
+.ie-r{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ie-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ie-hd p{margin:0;font-size:14px;color:var(--muted)}
+.ie-hd b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:2px}
+.ie-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px}
 .ie-go svg{width:16px;height:16px}
-@media (max-width:520px){.ie-rg{grid-template-columns:repeat(2,minmax(0,1fr))}.ie-all{grid-column:1/-1}}
-.ie>.seg{flex:none;height:auto;min-height:44px}
+.ie-l{list-style:none;margin:0;padding:0 16px;max-height:min(60vh,560px);overflow:auto;overscroll-behavior:contain}
+.ie-l li{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line);min-width:0}
+.ie-l li:last-child{border-bottom:0}
+.ie-p{flex:none;width:10ch;font:500 12.5px 'Geist Mono',ui-monospace,monospace;color:var(--muted)}
+.ie-cd{display:flex;flex-direction:column;min-width:0}
+.ie-cd b{font:600 14px 'Geist Mono',ui-monospace,monospace;color:var(--ink)}
+.ie-cd small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ie-l i{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:4px;background:var(--sunk);color:var(--ink-2)}
+.ie-l i[data-s="s"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink)}
+.ie-0{margin:0;padding:28px 16px;text-align:center;font-size:14px;color:var(--muted)}
+@media (max-width:899px){.ie-l{max-height:none}.ie-hd{position:sticky;top:0;z-index:2;background:var(--surface)}}
+@media (max-width:899px){.ie-r{overflow:visible}.ie-hd{border-radius:inherit}}
