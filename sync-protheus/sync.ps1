@@ -54,7 +54,7 @@ $basic = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($cred.UserName
 [IO.File]::WriteAllText($CabFile, "Authorization: Basic $basic`r`n")
 
 function Supabase([string]$funcao, $corpo) {
-  $bytes = [Text.Encoding]::UTF8.GetBytes(($corpo | ConvertTo-Json -Depth 5 -Compress))
+  $bytes = [Text.Encoding]::UTF8.GetBytes(($corpo | ConvertTo-Json -Depth 6 -Compress))
   for ($t = 1; ; $t++) {
     try {
       return Invoke-RestMethod -Method Post -Uri ($Supabase + $funcao) -Headers @{ apikey = $Chave } `
@@ -180,6 +180,7 @@ function Guardar($j) {
       peso_liquido = $p.'Peso Liquido'
       des_subfam = [string]$p.'Des SubFam'
       bitmap = [string]$p.BITMAP
+      enderecos = @($p.Enderecos)
     })
   }
   if ($itens.Count -ge $Lote) { Enviar }
