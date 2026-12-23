@@ -1651,7 +1651,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(ro||apiBusy||!window.PXA||!(web||(window.claude&&window.claude.use)))return;apiBusy=true;
     var mcp=null;function sql(q){return mcp.callTool(ESP.srv,'execute_sql',{project_id:ESP.proj,query:q},{cache:false})}
     function q(v){return "'"+String(v).replace(/'/g,"''")+"'"}
-    var ex=null,cols='codigo,descricao,tipo,unidade,saldo_estoque,saldo_compra,custo,moeda,fab_importado,fab_nacional';
+    var ex=null,cols='codigo,descricao,tipo,unidade,saldo_estoque,saldo_compra,custo,moeda,fab_importado,fab_nacional,enderecos';
     /* Mesmas leituras pelos dois caminhos: conector do Claude (Artifact) ou Supabase direto (aba Stoq do ScanLog) */
     var SRC=web?{
       exec:function(){return NUVEM.ultimaExec()},
@@ -1677,13 +1677,20 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       return pag('').then(resto)
     }).then(function(rows){if(!rows.length)throw 0;
       var x=PXA.aplicar(state,rows,{terminado_em:ex.terminado_em}),z=x.resumo;goffClean();
-      var n={d:z.descritivo.length,p:z.peso.length,e:z.entrou.length,s:z.saiu.length,i:z.inf,nv:z.novos.length};
+      /* Endereços vindos da API: substituem os da planilha; vazio ou sem campo mantém o que havia */
+      var ne=0;state.ad=state.ad||{};state.aq=state.aq||{};rows.forEach(function(r){var l=r.enderecos;if(typeof l==='string')try{l=JSON.parse(l)}catch(_){l=null}if(!Array.isArray(l)||!l.length)return;var a=[],m={};l.forEach(function(x){if(x.endereco&&a.indexOf(x.endereco)<0){a.push(x.endereco);m[x.endereco]=x.qtd}});if(!a.length)return;if(JSON.stringify(a)!==JSON.stringify(state.ad[r.codigo]||[])||JSON.stringify(m)!==JSON.stringify(state.aq[r.codigo]||{}))ne++;state.ad[r.codigo]=a;state.aq[r.codigo]=m});if(ne)x.mudou=true;
+      var n={ad:ne,d:z.descritivo.length,p:z.peso.length,e:z.entrou.length,s:z.saiu.length,i:z.inf,nv:z.novos.length};
       /* Endereço de prateleira dos produtos novos: vem do Painel (só acrescenta) */
       if(z.novos.length)SRC.locais(z.novos).then(function(r){var ch=false;state.ad=state.ad||{};r.forEach(function(m){var a=state.ad[m.codigo]||[];(m.locais||[]).forEach(function(l){if(!/^R\d\dA[12][GBC]\d{1,3}$/.test(l)&&a.indexOf(l)<0){a.push(l);ch=true}});if(a.length)state.ad[m.codigo]=a});if(ch){sxL=null;keepLocal();schedule()}}).catch(function(){});
       state.api={exec:ex.id,em:new Date().toISOString(),n:n};
       ruLoad();ruRender();sheetRender();keepLocal();schedule();
+<<<<<<< ours
       if(x.mudou)toast('Relatório atualizado com o Protheus: '+n.d+' descritivos, '+n.p+' pesos, '+n.e+' entraram, '+n.s+' saíram'+(n.nv?', '+n.nv+' produtos novos na pesquisa':'')+'.');
       SRC.log(ex.id,n).catch(function(){});
+=======
+      if(x.mudou)toast('Relatório atualizado com o Protheus: '+n.d+' descritivos, '+n.p+' pesos, '+n.e+' entraram, '+n.s+' saíram'+(n.nv?', '+n.nv+' produtos novos na pesquisa':'')+(n.ad?', '+n.ad+' endereços':'')+'.');
+      sql('insert into public.relatorio_api_log(exec,resumo) values('+(+ex.id)+','+q(JSON.stringify(n))+'::jsonb) on conflict (exec) do update set em=now(),resumo=excluded.resumo').catch(function(){});
+>>>>>>> theirs
       setTimeout(function(){trNew(false)},2500);
     }).catch(function(e){if(e!==0)console.warn('apiSync',e)}).then(function(){apiBusy=false});
   }
@@ -2621,13 +2628,15 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     $('gs-its').innerHTML=its.length?its.map(function(x,i){
       var tags=(x.m?'<span class="tag tag-m">'+tl(x.o?'Editado em {0}':'Adicionado em {0}',fmtWhen(x.m))+'</span>':'')+(/USAR\s+C[OÓ]D/i.test(x.d||'')?'<span class="tag tag-w">'+tl('Código obsoleto')+'</span>':'')+(x.c===SC?'<span class="tag tag-sc">'+tl('Sem código')+'</span>':'');
       return '<li class="it"><div class="it-top">'+(x.c!==SC?'<button class="it-c it-fi" type="button" data-fi="'+esc(x.c)+'">'+esc(x.c)+CHV+'</button>':'<span class="it-c">'+esc(x.c)+'</span>')+'<span class="it-p'+(x.p>0?'':' none')+'">'+(x.c===SC&&!(x.p>0)?'':fmtG(x.p))+'</span></div>'
-        +(x.d&&x.c!==SC?'<p class="it-d"'+(LANG!=='pt'&&!hasTr(x.d)?' data-pt="1"':'')+'>'+esc(trD(x.d))+'</p>':'')+(x.c!==SC?(function(e){return e.length?'<p class="it-e"><span>'+tl(e.length>1?'Endereços':'Endereço')+'</span>'+e.map(function(v){return '<b>'+esc(v)+'</b>'}).join('')+'</p>':'<p class="it-e none">'+tl('Endereço não informado nesta rua')+'</p>'})(addrs(x.c,d)):'')+(tags?'<div class="tags">'+tags+'</div>':'')
+        +(x.d&&x.c!==SC?'<p class="it-d"'+(LANG!=='pt'&&!hasTr(x.d)?' data-pt="1"':'')+'>'+esc(trD(x.d))+'</p>':'')+(x.c!==SC?(function(e){return e.length?'<p class="it-e"><span>'+tl(e.length>1?'Endereços':'Endereço')+'</span>'+e.map(function(v){return '<b>'+esc(v)+adQ(x.c,v)+'</b>'}).join('')+'</p>':'<p class="it-e none">'+tl('Endereço não informado nesta rua')+'</p>'})(addrs(x.c,d)):'')+(tags?'<div class="tags">'+tags+'</div>':'')
         +(ruEdit?'<div class="it-a"><button class="btn-link" type="button" data-ed="'+i+'">'+tl('Editar')+'</button><button class="btn-link" type="button" data-rm="'+i+'">'+tl('Remover')+'</button></div>':'')+'</li>';
     }).join(''):'<li class="it-none">'+(s==='no'?tl('{0} marcado como vazio.',cap(kn(k))):tl('Nenhum item aqui ainda.'))+'</li>';
     $('gs-acts').hidden=!ruEdit;
     $('gs-vz').textContent=tl(s==='no'?'Desmarcar vazio':'Marcar vazio');
   }
   /* Endereço completo (prateleira) de cada código, da Consulta de estoque: mostra só o da rua aberta */
+  /* Saldo em cada endereço (API do Protheus, campo Enderecos) */
+  function adQ(c,v){var q=state.aq&&state.aq[c]&&state.aq[c][v];return q==null?'':' <small class="ad-q">'+esc(String(+q).replace('.',','))+' '+esc(tl('un'))+'</small>'}
   function addrs(c,d){var a=(state.ad&&state.ad[c])||[],p='R'+d.r,x=a.filter(function(e){return e.indexOf(p+d.a)===0});return x.length?x:a.filter(function(e){return e.indexOf(p)===0})}
   function known(){var K={};ids().forEach(function(id){var d=rdocs[id];Object.keys(d.g||{}).forEach(function(key){(d.g[key].i||[]).forEach(function(x){if(x.c&&(!K[x.c]||(!K[x.c].p&&x.p)))K[x.c]={d:x.d||'',p:x.p||null}})})});return K}
   function itemForm(i){
@@ -3124,12 +3133,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +'<section class="fi-s"><h3>'+tl('Onde encontrar')+'</h3>'
       +ord.map(function(id){var g=grp[id];return '<div class="fi-l"><p class="fi-lh"><b>'+esc(tl('Rua {0}',g.r))+'</b><span>'+esc(tl('Andar {0}',g.a.slice(1)))+'</span><small>'+esc(id)+'</small></p>'
         +'<div class="fi-ps">'+g.ps.map(function(x){return '<button class="fi-p" type="button" data-go="'+x.e+'|'+x.k+'|'+x.n+'"><small>'+esc(cap(kn(x.k)))+'</small><b>'+x.k+p2(x.n)+'</b>'+CHV+'</button>'}).join('')+'</div>'
-        +(g.ad.length?'<ul class="fi-ad">'+g.ad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+'</span><span>'+esc(adrTxt(v))+'</span></li>'}).join('')+'</ul>':'<p class="fi-na">'+tl('Endereço não informado nesta rua')+'</p>')
+        +(g.ad.length?'<ul class="fi-ad">'+g.ad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+adQ(e.c,v)+'</span><span>'+esc(adrTxt(v))+'</span></li>'}).join('')+'</ul>':'<p class="fi-na">'+tl('Endereço não informado nesta rua')+'</p>')
         +'</div>'}).join('')
       +(e.ct&&e.ct.length?'<div class="fi-l"><p class="fi-lh"><b>'+esc(tl('Containers'))+'</b>'+(state.ctT?'<small>'+esc(tl('Consulta de {0}',state.ctT.split(',')[0]))+'</small>':'')+'</p><ul class="fi-ad">'+e.ct.map(function(a){var z=ctA(a);return '<li><span class="fi-ac">'+esc(a)+'</span><span>'+esc(ctLbl(a)+(z?' · '+tl('Andar {0}',z.slice(1)):''))+'</span></li>'}).join('')+'</ul></div>':'')
-      +(solo?(sad.length?'<div class="fi-l"><ul class="fi-ad">'+sad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+'</span><span>'+esc((/^R(\d+)A(\d)/.exec(v)?tl('Rua {0}',/^R(\d+)/.exec(v)[1])+' · '+tl('Andar {0}',/^R\d+A(\d)/.exec(v)[1])+' · ':'')+adrTxt(v))+'</span></li>'}).join('')+'</ul></div>':'<p class="fi-na">'+tl('Endereço não informado')+'</p>'):'')
+      +(solo?(sad.length?'<div class="fi-l"><ul class="fi-ad">'+sad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+adQ(e.c,v)+'</span><span>'+esc((/^R(\d+)A(\d)/.exec(v)?tl('Rua {0}',/^R(\d+)/.exec(v)[1])+' · '+tl('Andar {0}',/^R\d+A(\d)/.exec(v)[1])+' · ':'')+adrTxt(v))+'</span></li>'}).join('')+'</ul></div>':'<p class="fi-na">'+tl('Endereço não informado')+'</p>'):'')
       +'</section>'
-      +(ad.length?'<section class="fi-s"><h3>'+tl('Também cadastrado em')+'</h3><ul class="fi-ad">'+ad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+'</span><span>'+esc((/^R(\d+)A(\d)/.exec(v)?tl('Rua {0}',/^R(\d+)/.exec(v)[1])+' · '+tl('Andar {0}',/^R\d+A(\d)/.exec(v)[1])+' · ':'')+adrTxt(v))+'</span></li>'}).join('')+'</ul></section>':'')
+      +(ad.length?'<section class="fi-s"><h3>'+tl('Também cadastrado em')+'</h3><ul class="fi-ad">'+ad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+adQ(e.c,v)+'</span><span>'+esc((/^R(\d+)A(\d)/.exec(v)?tl('Rua {0}',/^R(\d+)/.exec(v)[1])+' · '+tl('Andar {0}',/^R\d+A(\d)/.exec(v)[1])+' · ':'')+adrTxt(v))+'</span></li>'}).join('')+'</ul></section>':'')
       +(inf&&(inf[2]||inf[3])?'<dl class="fi-x2">'+(inf[2]?'<div><dt>'+tl('Em pedido de compra')+'</dt><dd>'+nf(inf[2])+'</dd></div>':'')+(inf[3]?'<div><dt>'+tl('Embarcado')+'</dt><dd>'+nf(inf[3])+'</dd></div>':'')+'</dl>':'')
       +'<p class="fi-n">'+esc(tl('O saldo é o total do código na Consulta de estoque de {0}; o sistema não informa a quantidade de cada endereço.',state.infT?state.infT.split(',')[0]:'—'))+'</p>'
       +'<button class="btn-ghost fi-cp" type="button" id="fi-cp">'+tl('Copiar código')+'</button>';
