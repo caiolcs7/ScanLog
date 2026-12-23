@@ -1289,26 +1289,20 @@ html.esp .tut-w{display:none}
 /* Material em desuso (caio 23/12): botão vermelho na contagem, quadrado roxo */
 /* From Uiverse.io by elijahgummer - https://uiverse.io/elijahgummer/sweet-rabbit-5
    MIT License, Copyright (c) elijahgummer (Elijah W Gummer) — adaptado em vermelho */
-.iv-dsb{display:block;width:100%;margin:0 0 16px;font:inherit;font-size:15px;font-weight:600;padding:.6em 1em;border:0;border-radius:.5em;cursor:pointer;background:#fde8e8;color:#b91c1c;text-shadow:0 .0625em 0 #fff;
-  box-shadow:inset 0 .0625em 0 0 #fef2f2,0 .0625em 0 0 #fbd5d5,0 .125em 0 0 #f8c4c4,0 .25em 0 0 #f2a8a8,0 .3125em 0 0 #ee9a9a,0 .375em 0 0 #e98c8c,0 .425em 0 0 #dc6b6b,0 .425em .5em 0 #e9a3a3;transition:.15s ease}
-.iv-dsb:active,.iv-dsb[aria-pressed="true"]{translate:0 .225em;box-shadow:inset 0 .03em 0 0 #fef2f2,0 .03em 0 0 #fbd5d5,0 .0625em 0 0 #f8c4c4,0 .125em 0 0 #f2a8a8,0 .125em 0 0 #ee9a9a,0 .2em 0 0 #e98c8c,0 .225em 0 0 #dc6b6b,0 .225em .375em 0 #e9a3a3}
-.iv-dsb[aria-pressed="true"]{background:#dc2626;color:#fff;text-shadow:0 .0625em 0 #991b1b;box-shadow:inset 0 .03em 0 0 #ef4444,0 .03em 0 0 #c81e1e,0 .0625em 0 0 #b91c1c,0 .125em 0 0 #a51818,0 .2em 0 0 #991b1b,0 .225em 0 0 #7f1d1d,0 .225em .375em 0 #e9a3a3}
+.iv-dsb{display:block;width:100%;margin:0 0 16px;font:inherit;font-size:15px;font-weight:700;padding:.6em 1em;border:0;border-radius:.5em;cursor:pointer;background:#dc2626;color:#fff;text-shadow:0 .0625em 0 #991b1b;
+  box-shadow:inset 0 .0625em 0 0 #ef4444,0 .0625em 0 0 #d32020,0 .125em 0 0 #c81e1e,0 .25em 0 0 #b91c1c,0 .3125em 0 0 #a51818,0 .375em 0 0 #991b1b,0 .425em 0 0 #7f1d1d,0 .425em .5em 0 rgba(127,29,29,.45);transition:.15s ease}
+.iv-dsb:active,.iv-dsb[aria-pressed="true"]{translate:0 .225em;box-shadow:inset 0 .03em 0 0 #ef4444,0 .03em 0 0 #d32020,0 .0625em 0 0 #c81e1e,0 .125em 0 0 #b91c1c,0 .125em 0 0 #a51818,0 .2em 0 0 #991b1b,0 .225em 0 0 #7f1d1d,0 .225em .375em 0 rgba(127,29,29,.45)}
+.iv-dsb[aria-pressed="true"]{background:#b91c1c}
 /* From Uiverse.io by shokat_2650 - https://uiverse.io/shokat_2650/massive-snail-29
    MIT License, Copyright (c) shokat_2650 (Shokat Javed) — vidro nos botões de etiqueta */
-@property --et-a1{syntax:"<angle>";inherits:false;initial-value:-75deg}
-@property --et-a2{syntax:"<angle>";inherits:false;initial-value:-45deg}
-.et-bar .et-bt{--bw:clamp(1px,.0625em,4px);--t:400ms;--e:cubic-bezier(.25,1,.5,1);position:relative;border:0;border-radius:999vw;color:#323232;-webkit-tap-highlight-color:transparent;
-  background:linear-gradient(-75deg,rgba(255,255,255,.05),rgba(255,255,255,.2),rgba(255,255,255,.05));backdrop-filter:blur(clamp(1px,.125em,4px));-webkit-backdrop-filter:blur(clamp(1px,.125em,4px));
-  box-shadow:inset 0 .125em .125em rgba(0,0,0,.05),inset 0 -.125em .125em rgba(255,255,255,.5),0 .25em .125em -.125em rgba(0,0,0,.2),0 0 .1em .25em inset rgba(255,255,255,.2),0 .35em .7em -.3em rgba(0,0,0,.18);transition:all var(--t) var(--e)}
-.et-bar .et-bt::after{content:"";position:absolute;inset:calc(var(--bw)/-2);border-radius:999vw;padding:var(--bw);box-sizing:border-box;pointer-events:none;
-  background:conic-gradient(from var(--et-a1) at 50% 50%,rgba(0,0,0,.5),rgba(0,0,0,0) 5% 40%,rgba(0,0,0,.5) 50%,rgba(0,0,0,0) 60% 95%,rgba(0,0,0,.5)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.5));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;transition:all var(--t) var(--e),--et-a1 500ms ease}
-.et-bar .et-bt::before{content:"";position:absolute;inset:0;border-radius:999vw;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(var(--et-a2),rgba(255,255,255,0) 0%,rgba(255,255,255,.5) 40% 50%,rgba(255,255,255,0) 55%) 0% 50%/200% 200% no-repeat;transition:background-position calc(var(--t)*1.25) var(--e),--et-a2 calc(var(--t)*1.25) var(--e)}
-.et-bar .et-bt span{letter-spacing:-.02em;text-shadow:0 .25em .05em rgba(0,0,0,.1)}
-.et-bar .et-bt svg{color:#323232}
-@media (hover:hover){.et-bar .et-bt:hover:not(:disabled){transform:scale(.975);color:#323232}.et-bar .et-bt:hover:not(:disabled)::after{--et-a1:-125deg}.et-bar .et-bt:hover:not(:disabled)::before{background-position:25% 50%}}
-.et-bar .et-bt:active:not(:disabled){background:linear-gradient(-75deg,rgba(255,255,255,.05),rgba(255,255,255,.2),rgba(255,255,255,.05));transform:perspective(300px) rotate3d(1,0,0,25deg);box-shadow:inset 0 .125em .125em rgba(0,0,0,.05),inset 0 -.125em .125em rgba(255,255,255,.5),0 .125em .125em -.125em rgba(0,0,0,.2),0 0 .1em .25em inset rgba(255,255,255,.2),0 .225em .05em 0 rgba(0,0,0,.05),0 .25em 0 0 rgba(255,255,255,.75),inset 0 .25em .05em 0 rgba(0,0,0,.15)}
-.et-bar .et-bt:active:not(:disabled)::before{background-position:50% 15%;--et-a2:-15deg}
+.et-bar .et-bt{--t:400ms;--e:cubic-bezier(.25,1,.5,1);position:relative;overflow:hidden;border:1px solid rgba(15,23,42,.10);border-radius:999vw;color:#1f2328;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(240,243,247,.48));backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(15,23,42,.04),0 1px 2px rgba(15,23,42,.06),0 6px 16px -6px rgba(15,23,42,.18);transition:transform var(--t) var(--e),box-shadow var(--t) var(--e),background var(--t) var(--e)}
+.et-bar .et-bt::before{content:"";position:absolute;inset:0 0 50% 0;border-radius:999vw 999vw 40% 40%/999vw 999vw 100% 100%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0))}
+.et-bar .et-bt>*{position:relative}
+.et-bar .et-bt svg{color:#1f2328}
+@media (hover:hover){.et-bar .et-bt:hover:not(:disabled){transform:scale(.98);color:#1f2328;border-color:rgba(15,23,42,.14);background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(240,243,247,.58))}}
+.et-bar .et-bt:active:not(:disabled){transform:scale(.96);background:linear-gradient(180deg,rgba(235,239,244,.7),rgba(225,230,236,.55));box-shadow:inset 0 1px 3px rgba(15,23,42,.12),0 1px 2px rgba(15,23,42,.06)}
 /* Impressora em traço: ao passar o dedo/mouse a folha de cima desce, a luz acende e a etiqueta sai (uma vez, sem loop) */
 .et-bt svg .pr-in,.et-bt svg .pr-out{transition:transform .35s cubic-bezier(.25,1,.5,1)}
 .et-bt svg .pr-led{opacity:.25;transition:opacity .2s}
