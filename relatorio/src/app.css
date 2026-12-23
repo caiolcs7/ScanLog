@@ -1311,3 +1311,6 @@ html.esp .tut-w{display:none}
 .et-bt:is(:hover,:active,:focus-visible):not(:disabled) svg .pr-led{opacity:1;color:#16a34a}
 @media (prefers-reduced-motion:reduce){.et-bt svg *,.et-bar .et-bt,.iv-dsb{transition:none}}
 :is(html.esp,html.ivn) .gl.gx.ivt[data-v="ds"]{--gx:#6d28d9;--gx-ink:#fff;--gx-line:#5b21b6}
+/* Aviso do voltar do celular (Inventário) */
+.iv-volta{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:8px;background:#1f1f24;color:#fff;font-size:14px;z-index:9999;pointer-events:none;max-width:90vw;text-align:center}
+.iv-volta[hidden]{display:none}
