@@ -2452,7 +2452,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function setTab(t){
     if(ESPS&&vinv)t='inv';
     if(t==='inv'&&!vinv)t='ru';
-    var moved=!tab0&&t!==tab;tab=t;tab0=false;vct.hidden=t!=='ct';vru.hidden=t!=='ru';vus.hidden=t!=='us';if(vinv)vinv.hidden=t!=='inv';usBg.hidden=t!=='us';setTimeout(usBgBuild,60);meta.hidden=t!=='ct';
+    var moved=!tab0&&t!==tab;tab=t;tab0=false;vct.hidden=t!=='ct';vru.hidden=t!=='ru';vus.hidden=t!=='us';if(vinv)vinv.hidden=t!=='inv';document.documentElement.classList.toggle('ivn',!ESPS&&t==='inv');usBg.hidden=t!=='us';setTimeout(usBgBuild,60);meta.hidden=t!=='ct';
     h1.firstChild.textContent=t==='ct'?tt('Relatório dos'):t==='us'?tt('Relatório da'):t==='inv'?tt('Inventário das'):tt('Relatório das');
     var w=h1.querySelector('.ttl-w');w.textContent=t==='ct'?tt('Containers'):t==='us'?tt('Usinagem'):tt('Ruas');
     stage.dataset.t=t==='inv'?'ru':t;
