@@ -1321,3 +1321,8 @@ html.esp .tut-w{display:none}
 .iv-ta button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 #e3e7eb,0 2px 6px -4px rgba(15,23,42,.25)}
 .iv-ta button[aria-checked="true"]{transform:translateY(2px);border-color:var(--accent);background:linear-gradient(180deg,#fff7f2,#fdeee4);box-shadow:inset 0 0 0 1px var(--accent),inset 0 2px 4px rgba(15,23,42,.08),0 1px 0 #e3e7eb}
 @media (max-width:560px){.iv-ta button{padding:8px 2px 7px;border-radius:12px}.iv-ta img{width:40px;height:40px}}
+/* Janela da contagem no celular (caio 23/12): cabe na área visível com teclado aberto; etiquetas sem cortar */
+.iv-w .cf-box.iv{max-height:calc(100% - 10px)}
+@media (max-width:560px){.iv-w .cf-box.iv{max-height:calc(100% - 6px)}.et-bar{gap:6px}.et-bar .et-bt{padding:0 8px;gap:5px;font-size:12.5px;min-height:42px}.iv-ta{gap:6px}}
+@media (max-width:380px){.et-bar .et-bt span{font-size:12px}}
+.iv-pu .iv-src{margin-top:4px;font-size:12px}
