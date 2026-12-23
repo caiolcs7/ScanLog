@@ -1500,7 +1500,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     +'<h1 class="ttl"><span class="ttl-a">Relatório dos</span><span class="ttl-b"><span class="ttl-w">Containers</span></span></h1>'
     +'<p class="meta" id="meta"><span id="upd"></span><span id="esp"></span></p>'
     +'<div class="stage" id="stage" data-t="ct"><div class="sc sc-ct">'+CX+'</div><div class="sc sc-ru"><div class="rk" id="rk"></div></div><div class="sc sc-us"><svg class="us-g" viewBox="0 0 200 140" aria-hidden="true"><defs><radialGradient id="usSt"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#d3d9dd"/><stop offset="1" stop-color="#8f98a0"/></radialGradient><radialGradient id="usSt2"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#b3bbc1"/></radialGradient><radialGradient id="usOr"><stop offset="0" stop-color="#ffb27a"/><stop offset=".6" stop-color="#ee6a1c"/><stop offset="1" stop-color="#a93f09"/></radialGradient><radialGradient id="usOr2"><stop offset="0" stop-color="#ffa569"/><stop offset="1" stop-color="#d5560f"/></radialGradient><radialGradient id="usHole"><stop offset="0" stop-color="#1b2024"/><stop offset="1" stop-color="#454d54"/></radialGradient><radialGradient id="usHub"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#7f8890"/></radialGradient></defs><g transform="translate(69.5 87.0)"><g class="us-r1"><path d="M33.6 -26.0L41.9 -28.1L45.3 -22.3L39.3 -16.1L41.6 -8.8L50.0 -7.2L50.5 -0.4L42.4 2.5L41.3 10.1L48.1 15.2L45.7 21.6L37.1 20.7L32.8 27.0L36.8 34.6L31.8 39.2L24.5 34.8L17.9 38.6L18.1 47.1L11.6 49.1L7.0 41.9L-0.6 42.5L-4.2 50.3L-10.9 49.3L-11.9 40.8L-19.0 38.0L-25.6 43.5L-31.2 39.7L-28.4 31.6L-33.6 26.0L-41.9 28.1L-45.3 22.3L-39.3 16.1L-41.6 8.8L-50.0 7.2L-50.5 0.4L-42.4 -2.5L-41.3 -10.1L-48.1 -15.2L-45.7 -21.6L-37.1 -20.7L-32.8 -27.0L-36.8 -34.6L-31.8 -39.2L-24.5 -34.8L-17.9 -38.6L-18.1 -47.1L-11.6 -49.1L-7.0 -41.9L0.6 -42.5L4.2 -50.3L10.9 -49.3L11.9 -40.8L19.0 -38.0L25.6 -43.5L31.2 -39.7L28.4 -31.6Z" fill="#000" opacity=".2"/></g></g><g transform="translate(136.2 48.5)"><g class="us-r2"><path d="M-12.2 23.0L-19.0 28.2L-24.5 23.6L-20.5 16.0L-24.1 9.7L-32.7 9.4L-33.9 2.4L-26.0 -0.9L-24.7 -8.0L-31.1 -13.8L-27.5 -20.0L-19.3 -17.4L-13.8 -22.0L-14.9 -30.6L-8.2 -33.0L-3.6 -25.7L3.6 -25.7L8.2 -33.0L14.9 -30.6L13.8 -22.0L19.3 -17.4L27.5 -20.0L31.1 -13.8L24.7 -8.0L26.0 -0.9L33.9 2.4L32.7 9.4L24.1 9.7L20.5 16.0L24.5 23.6L19.0 28.2L12.2 23.0L5.4 25.4L3.6 33.8L-3.6 33.8L-5.4 25.4Z" fill="#000" opacity=".2"/></g></g><g transform="translate(66.0 82.0)"><g class="us-r1"><path d="M33.6 -26.0L41.9 -28.1L45.3 -22.3L39.3 -16.1L41.6 -8.8L50.0 -7.2L50.5 -0.4L42.4 2.5L41.3 10.1L48.1 15.2L45.7 21.6L37.1 20.7L32.8 27.0L36.8 34.6L31.8 39.2L24.5 34.8L17.9 38.6L18.1 47.1L11.6 49.1L7.0 41.9L-0.6 42.5L-4.2 50.3L-10.9 49.3L-11.9 40.8L-19.0 38.0L-25.6 43.5L-31.2 39.7L-28.4 31.6L-33.6 26.0L-41.9 28.1L-45.3 22.3L-39.3 16.1L-41.6 8.8L-50.0 7.2L-50.5 0.4L-42.4 -2.5L-41.3 -10.1L-48.1 -15.2L-45.7 -21.6L-37.1 -20.7L-32.8 -27.0L-36.8 -34.6L-31.8 -39.2L-24.5 -34.8L-17.9 -38.6L-18.1 -47.1L-11.6 -49.1L-7.0 -41.9L0.6 -42.5L4.2 -50.3L10.9 -49.3L11.9 -40.8L19.0 -38.0L25.6 -43.5L31.2 -39.7L28.4 -31.6Z" fill="url(#usSt)" stroke="#2a3035" stroke-width="1.4" stroke-linejoin="round"/><circle r="39.5" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle r="36.0" fill="url(#usSt2)" stroke="#4d565d" stroke-width="1"/><circle cx="27.0" cy="0.0" r="7.5" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle cx="8.3" cy="25.7" r="7.5" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle cx="-21.8" cy="15.9" r="7.5" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle cx="-21.8" cy="-15.9" r="7.5" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle cx="8.3" cy="-25.7" r="7.5" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle r="11" fill="url(#usHub)" stroke="#2a3035" stroke-width="1.3"/><path d="M6.1 0L3.0 5.3L-3.0 5.3L-6.1 0L-3.0 -5.3L3.0 -5.3Z" fill="#cfd5da" stroke="#2a3035" stroke-width=".9"/><circle r="1.3" fill="#2a3035"/></g></g><g transform="translate(132.7 43.5)"><g class="us-r2"><path d="M-12.2 23.0L-19.0 28.2L-24.5 23.6L-20.5 16.0L-24.1 9.7L-32.7 9.4L-33.9 2.4L-26.0 -0.9L-24.7 -8.0L-31.1 -13.8L-27.5 -20.0L-19.3 -17.4L-13.8 -22.0L-14.9 -30.6L-8.2 -33.0L-3.6 -25.7L3.6 -25.7L8.2 -33.0L14.9 -30.6L13.8 -22.0L19.3 -17.4L27.5 -20.0L31.1 -13.8L24.7 -8.0L26.0 -0.9L33.9 2.4L32.7 9.4L24.1 9.7L20.5 16.0L24.5 23.6L19.0 28.2L12.2 23.0L5.4 25.4L3.6 33.8L-3.6 33.8L-5.4 25.4Z" fill="url(#usOr)" stroke="#2a3035" stroke-width="1.4" stroke-linejoin="round"/><circle r="23" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle r="19.5" fill="url(#usOr2)" stroke="#4d565d" stroke-width="1"/><circle cx="16.0" cy="0.0" r="4.4" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle cx="-8.0" cy="13.9" r="4.4" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle cx="-8.0" cy="-13.9" r="4.4" fill="url(#usHole)" stroke="rgba(255,255,255,.55)" stroke-width=".9"/><circle r="7" fill="url(#usHub)" stroke="#2a3035" stroke-width="1.3"/><path d="M3.9 0L1.9 3.4L-1.9 3.4L-3.9 0L-1.9 -3.4L1.9 -3.4Z" fill="#cfd5da" stroke="#2a3035" stroke-width=".9"/><circle r="1.3" fill="#2a3035"/></g></g></svg></div></div>'
-    +'<div class="tabs" role="tablist" aria-label="Relatórios"><button type="button" role="tab" data-tab="ct">'+ICT+TL('Containers')+'</button><button type="button" role="tab" data-tab="ru">'+IRU+TL('Ruas')+'</button><button type="button" role="tab" data-tab="us">'+IUS+TL('Usinagem')+'</button>'+(IVON?'<button type="button" role="tab" data-tab="inv">'+IINV+TL('Inventário')+'</button>':'')+'</div>'
+    +'<div class="tabs" role="tablist" aria-label="Relatórios"><button type="button" role="tab" data-tab="ct">'+ICT+TL('Containers')+'</button><button type="button" role="tab" data-tab="ru">'+IRU+TL('Ruas')+'</button><button type="button" role="tab" data-tab="us">'+IUS+TL('Usinagem')+'</button><button type="button" role="tab" data-tab="ml">'+IRU+'MACLED</button>'+(IVON?'<button type="button" role="tab" data-tab="inv">'+IINV+TL('Inventário')+'</button>':'')+'</div>'
     +'</header>'));
 
   (function(){var cx=app.querySelector('.cx');if(cx&&'IntersectionObserver' in window)new IntersectionObserver(function(e){cx.classList.toggle('cx-off',!e[e.length-1].isIntersecting)}).observe(cx)})();
@@ -2027,7 +2027,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var CT=state.ct||{};Object.keys(CT).forEach(function(c){var v=CT[c],e=by[c];if(!e){e=by[c]=mkE(c,v[0]);list.push(e)}e.ct=v[1];if(!(e.p>0)&&v[2]>0)e.p=v[2]});
     /* Demais produtos da empresa (Protheus com saldo + Painel), sem galão: entram com o endereço da prateleira */
     var PXX=state.px||{};Object.keys(PXX).forEach(function(c){if(by[c])return;var v=PXX[c],e=by[c]=mkE(c,v[0]);e.x=1;if(v[1]>0)e.p=v[1];list.push(e)});
-    function mkE(c,dd){var b=mkBase(c,dd,tr),e={},k;for(k in b)e[k]=b[k];e.p=null;e.pos=[];e.a={};for(k in b.a)e.a[k]=b.a[k];e.ad=(state.ad&&state.ad[c])||[];var nf=state.inf&&state.inf[c];if(nf)e.a.fab=nf[5]&&nf[5].length?nf[5]:['Não informado'];return e}
+    function mkE(c,dd){var b=mkBase(c,dd,tr),e={},k;for(k in b)e[k]=b[k];e.p=null;e.pos=[];e.a={};for(k in b.a)e.a[k]=b.a[k];e.ad=((state.ad&&state.ad[c])||[]).concat(mlAd(c));var nf=state.inf&&state.inf[c];if(nf)e.a.fab=nf[5]&&nf[5].length?nf[5]:['Não informado'];return e}
     list.forEach(function(e){e.pos.sort(function(a,b){return (+a.r-+b.r)||(a.a<b.a?-1:a.a>b.a?1:0)||(a.k<b.k?-1:1)||a.n-b.n})});
     return list;
   }
@@ -2150,6 +2150,69 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
   vus.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-us]');if(!b)return;usSel=+b.dataset.us;try{localStorage.setItem(LS+'-us',String(usSel))}catch(x){}usRender()});
   app.appendChild(vus);
+  /* MACLED: galpão próprio, ruas LD1, LD2… com endereços de prateleira (LD1A0C01EP02 = rua LD1, andar 0, coluna 01, lado E, prateleira 02).
+     Dados em state.ml = {t,f,p:{endereço:[{c,d,q,v,m}]}}, vindos da planilha "Saldo por Endereço" (Código, Descrição, Localização, Quantidade, Preço, Moeda).
+     Planilha nova troca só os endereços que ela traz; endereço fora da planilha fica como está. */
+  var mlSel=null,mlQ='';try{mlSel=localStorage.getItem(LS+'-ml')}catch(e){}
+  var vml=h('<div class="view" id="v-ml" hidden><section class="ml-pick" aria-label="Escolher rua"><div class="ml-lbl"><h2 class="h2">'+TL('Rua')+'</h2><span id="ml-tot"></span></div><div class="ml-chips" id="ml-chips" role="group" aria-label="Rua"></div></section><section class="lane" id="ml-lane"><div class="lane-h"><h2 id="ml-title"></h2><span class="lane-s" id="ml-sub"></span></div><input class="ml-q" id="ml-q" type="search" autocomplete="off" placeholder="'+esc(tl('Filtrar código, descritivo ou endereço'))+'"><div id="ml-list"></div><p class="empty" id="ml-empty" hidden></p><div class="ru-dl" id="ml-act" hidden><button class="btn" type="button" id="ml-imp">'+TL('Importar planilha da MACLED')+'</button><input type="file" id="ml-file" accept=".xlsx,.xls,.csv" hidden></div></section></div>');
+  function mlData(){return (state.ml&&state.ml.p)||{}}
+  function mlRua(a){var m=/^(LD\d+)/.exec(a);return m?m[1]:null}
+  function mlRuas(){var o={};Object.keys(mlData()).forEach(function(a){var r=mlRua(a);if(r)(o[r]||(o[r]=[])).push(a)});return o}
+  function mlPos(a){var m=/^LD\d+A(\d+)(?:C(\d+)([EDC])P(\d+)|([A-Z]+)([EDC])P(\d+))$/.exec(a);if(!m)return '';var L={E:'esquerdo',D:'direito',C:'centro'};
+    return m[2]?tl('Coluna {0} · lado {1} · prateleira {2}',m[2],tl(L[m[3]]),m[4]):tl('{0} · lado {1} · prateleira {2}',m[5],tl(L[m[6]]),m[7])}
+  var MLM={'Real':'R$','Dólar':'US$','Dolar':'US$','Yuan':'¥','Euro':'€'};
+  function mlNum(v,dg){return Number(v).toLocaleString('pt-BR',{maximumFractionDigits:dg})}
+  function mlPreco(x){if(!(x.v>0))return x.m==='Estrutura'?tl('Estrutura'):'';return (MLM[x.m]||x.m||'')+' '+mlNum(x.v,4)}
+  var mlIx=null;function mlAd(c){if(!mlIx){mlIx={};var p=mlData();Object.keys(p).forEach(function(a){p[a].forEach(function(x){var l=mlIx[x.c]||(mlIx[x.c]=[]);if(l.indexOf(a)<0)l.push(a)})})}return mlIx[c]||[]}
+  function mlRender(){
+    if(vml.hidden)return;
+    var R=mlRuas(),ks=Object.keys(R).sort(function(a,b){return +a.slice(2)-+b.slice(2)}),p=mlData();
+    if(!mlSel||!R[mlSel])mlSel=ks[0]||null;
+    $('ml-act').hidden=ro;
+    var ni=0;ks.forEach(function(r){R[r].forEach(function(a){ni+=p[a].length})});
+    $('ml-tot').textContent=ks.length?tl('{0} ruas · {1} itens',ks.length,ni):'';
+    $('ml-chips').innerHTML=ks.map(function(r){var n=0;R[r].forEach(function(a){n+=p[a].length});return '<button class="ml-chip" type="button" data-ml="'+r+'" aria-pressed="'+(r===mlSel)+'"><b>'+r+'</b><small>'+n+' '+esc(tl(n>1?'itens':'item'))+'</small></button>'}).join('');
+    var em=$('ml-empty'),list=$('ml-list');
+    if(!mlSel){$('ml-title').textContent='MACLED';$('ml-sub').textContent='';list.innerHTML='';$('ml-q').hidden=true;em.hidden=false;em.textContent=tl('Nenhum dado da MACLED ainda.');return}
+    $('ml-q').hidden=false;
+    var ads=R[mlSel].slice().sort(),q=mlQ.trim().toUpperCase(),nE=0,nI=0,col={},ord=[];
+    ads.forEach(function(a){var its=p[a].filter(function(x){return !q||a.indexOf(q)>=0||x.c.indexOf(q)>=0||String(x.d||'').toUpperCase().indexOf(q)>=0});if(!its.length)return;nE++;nI+=its.length;
+      var m=/^LD\d+A\d+(C\d+|[A-Z]+)/.exec(a),k=m?m[1]:'?';if(!col[k]){col[k]=[];ord.push(k)}col[k].push({a:a,i:its})});
+    $('ml-title').textContent=mlSel+' · MACLED';
+    $('ml-sub').textContent=tl('{0} itens em {1} endereços',nI,nE);
+    list.innerHTML=ord.map(function(k){var t=/^C(\d+)$/.exec(k);return '<div class="ml-col"><h3 class="ml-ch">'+esc(t?tl('Coluna {0}',t[1]):k)+'</h3>'+col[k].map(function(e){
+      return '<article class="ml-pos"><header><span class="ml-ad">'+esc(e.a)+'</span><span class="ml-ps">'+esc(mlPos(e.a))+'</span></header><ul>'+e.i.map(function(x){var pr=mlPreco(x);
+        return '<li><div class="ml-it"><span class="ml-c">'+esc(x.c)+'</span><span class="ml-q2">'+mlNum(x.q,3)+'</span></div><p class="ml-d">'+esc(x.d||'')+'</p>'+(pr?'<p class="ml-v">'+esc(pr)+'</p>':'')+'</li>'}).join('')+'</ul></article>'}).join('')+'</div>'}).join('');
+    em.hidden=nE>0;if(!nE)em.textContent=tl('Nada encontrado nesta rua.');
+  }
+  function mlParse(X,wb){
+    var ws=wb.Sheets[wb.SheetNames[0]],rows=X.utils.sheet_to_json(ws,{header:1,defval:''}),hi=-1,col={};
+    for(var i=0;i<rows.length&&i<20&&hi<0;i++){var hs=rows[i].map(norm);if(hs.indexOf('codigo')>=0&&hs.some(function(v){return v.indexOf('localiza')===0||v.indexOf('endereco')===0})){hi=i;hs.forEach(function(v,j){if(v==='codigo')col.c=j;else if(v.indexOf('descri')===0)col.d=j;else if(v.indexOf('localiza')===0||v.indexOf('endereco')===0)col.a=j;else if(v.indexOf('quant')===0)col.q=j;else if(v.indexOf('preco')===0)col.v=j;else if(v==='moeda')col.m=j})}}
+    if(hi<0)throw {user:'Não achei as colunas "Código" e "Localização".'};
+    function num(v){if(typeof v==='number')return v;v=String(v||'').trim();if(!v)return 0;if(v.indexOf(',')>=0)v=v.replace(/\./g,'').replace(',','.');var n=parseFloat(v);return isNaN(n)?0:n}
+    var p={},n=0;
+    for(i=hi+1;i<rows.length;i++){var r=rows[i],c=String(r[col.c]||'').trim().toUpperCase().replace(/\s+/g,''),a=String(r[col.a]||'').trim().toUpperCase().replace(/\s+/g,'');
+      if(!c||!/^LD\d+/.test(a))continue;
+      var it={c:c,d:col.d!=null?String(r[col.d]||'').trim().replace(/\s+/g,' '):'',q:col.q!=null?num(r[col.q]):0,v:col.v!=null?num(r[col.v]):0,m:col.m!=null?String(r[col.m]||'').trim():''};
+      var l=p[a]||(p[a]=[]),o=l.filter(function(x){return x.c===c})[0];if(o)o.q+=it.q;else l.push(it);n++}
+    if(!n)throw {user:'A planilha não tem endereços da MACLED (LD1, LD2…).'};
+    return p;
+  }
+  function mlImport(f){
+    toast('Lendo a planilha…');
+    Promise.all([loadX(),f.arrayBuffer()]).then(function(r){return mlParse(r[0],r[0].read(r[1],{type:'array'}))}).then(function(np){
+      var old=mlData(),ads=Object.keys(np),rs={},ni=0,nv=0,tr=0;ads.forEach(function(a){rs[mlRua(a)]=1;ni+=np[a].length;if(old[a])tr++;else nv++});
+      var ds=tl('{0} itens em {1} endereços ({2}).',ni,ads.length,Object.keys(rs).sort().join(', '))+' '+tl('{0} endereços novos, {1} atualizados. Endereços que não estão na planilha ficam como estão.',nv,tr);
+      return confirmBox(tl('Importar planilha da MACLED?'),ds,'Importar').then(function(ok){
+        if(!ok)return;var p={},k;for(k in old)p[k]=old[k];for(k in np)p[k]=np[k];
+        state.ml={t:Date.now(),f:String(f.name||'').slice(0,120),p:p};mlIx=null;sxL=null;keepLocal();schedule();mlRender();toast(tl('MACLED atualizada: {0} endereços.',ads.length));
+      });
+    }).catch(function(e){if(e&&e.user)toast(e.user);else toast('Não consegui ler esta planilha.')});
+  }
+  vml.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ml]');if(b){mlSel=b.dataset.ml;try{localStorage.setItem(LS+'-ml',mlSel)}catch(x){}mlRender();return}if(e.target.closest&&e.target.closest('#ml-imp'))$('ml-file').click()});
+  vml.addEventListener('input',function(e){if(e.target.id==='ml-q'){mlQ=e.target.value;mlRender()}});
+  vml.addEventListener('change',function(e){if(e.target.id==='ml-file'&&e.target.files[0]){mlImport(e.target.files[0]);e.target.value=''}});
+  app.appendChild(vml);
 
   var h1=app.querySelector('h1'),meta=$('meta'),tabs=app.querySelector('.tabs'),stage=$('stage');
   var tab='ct',tab0=true;try{var t0=localStorage.getItem(LS+'-tab');if(t0==='ru'||t0==='us'||(t0==='inv'&&ESPS))tab=t0}catch(e){}
@@ -2455,16 +2518,16 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function setTab(t){
     if(ESPS&&vinv)t='inv';
     if(t==='inv'&&!vinv)t='ru';
-    var moved=!tab0&&t!==tab;tab=t;tab0=false;vct.hidden=t!=='ct';vru.hidden=t!=='ru';vus.hidden=t!=='us';if(vinv)vinv.hidden=t!=='inv';sxMove(t);document.documentElement.classList.toggle('ivn',!ESPS&&t==='inv');usBg.hidden=t!=='us';setTimeout(usBgBuild,60);meta.hidden=t!=='ct';
-    h1.firstChild.textContent=t==='ct'?tt('Relatório dos'):t==='us'?tt('Relatório da'):t==='inv'?tt('Inventário das'):tt('Relatório das');
-    var w=h1.querySelector('.ttl-w');w.textContent=t==='ct'?tt('Containers'):t==='us'?tt('Usinagem'):tt('Ruas');
-    stage.dataset.t=t==='inv'?'ru':t;
+    var moved=!tab0&&t!==tab;tab=t;tab0=false;vct.hidden=t!=='ct';vru.hidden=t!=='ru';vus.hidden=t!=='us';vml.hidden=t!=='ml';if(vinv)vinv.hidden=t!=='inv';sxMove(t);document.documentElement.classList.toggle('ivn',!ESPS&&t==='inv');usBg.hidden=t!=='us';setTimeout(usBgBuild,60);meta.hidden=t!=='ct';
+    h1.firstChild.textContent=t==='ct'?tt('Relatório dos'):t==='us'?tt('Relatório da'):t==='ml'?tt('Relatório do galpão'):t==='inv'?tt('Inventário das'):tt('Relatório das');
+    var w=h1.querySelector('.ttl-w');w.textContent=t==='ct'?tt('Containers'):t==='us'?tt('Usinagem'):t==='ml'?'MACLED':tt('Ruas');
+    stage.dataset.t=t==='inv'||t==='ml'?'ru':t;
     if(moved){[w,stage.querySelector(t==='ct'?'.sc-ct':t==='us'?'.sc-us':'.sc-ru')].forEach(function(e){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')})}
     [].forEach.call(tabs.children,function(b){b.setAttribute('aria-selected',String(b.dataset.tab===t))});
     try{localStorage.setItem(LS+'-tab',t)}catch(e){}
     if(t==='ru'||t==='inv')ensureRack();
     if(rk)rk.active(t==='ru'||t==='inv');
-    usRender();ruRender();invRender();
+    usRender();ruRender();invRender();mlRender();
   }
   tabs.addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==tab)setTab(b.dataset.tab)});
 

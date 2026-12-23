@@ -1332,3 +1332,29 @@ html.iv-lk,html.iv-lk body{overscroll-behavior:none}
 .iv-w{overscroll-behavior:contain;touch-action:none}
 .iv-w .cf-box{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .iv-w .iv-ta img{transform:translateZ(0)}
+
+/* MACLED: ruas LD com endereços de prateleira */
+.ml-pick{display:flex;flex-direction:column;gap:10px}
+.ml-lbl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ml-lbl span{color:var(--muted);font-size:13px}
+.ml-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ml-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);text-align:left}
+.ml-chip b{font-family:var(--f-code);font-size:15px;font-weight:600}
+.ml-chip small{color:var(--muted);font-size:12px}
+.ml-chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ml-chip[aria-pressed="true"] b{color:var(--accent-ink)}
+.ml-q{width:100%;height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font:inherit;font-size:16px;margin:4px 0 12px}
+.ml-col{margin-bottom:18px}
+.ml-ch{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ml-pos{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:8px;overflow:hidden}
+.ml-pos header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 12px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.ml-ad{font-family:var(--f-code);font-size:14px;font-weight:600}
+.ml-ps{color:var(--muted);font-size:12.5px}
+.ml-pos ul{list-style:none;margin:0;padding:0}
+.ml-pos li{padding:8px 12px;border-top:1px solid var(--line)}
+.ml-pos li:first-child{border-top:0}
+.ml-it{display:flex;justify-content:space-between;gap:12px}
+.ml-c{font-family:var(--f-code);font-size:13.5px;font-weight:600}
+.ml-q2{font-family:var(--f-code);font-size:13.5px;white-space:nowrap}
+.ml-d{margin:2px 0 0;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.ml-v{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-family:var(--f-code)}
