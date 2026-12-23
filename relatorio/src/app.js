@@ -1684,13 +1684,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(z.novos.length)SRC.locais(z.novos).then(function(r){var ch=false;state.ad=state.ad||{};r.forEach(function(m){var a=state.ad[m.codigo]||[];(m.locais||[]).forEach(function(l){if(!/^R\d\dA[12][GBC]\d{1,3}$/.test(l)&&a.indexOf(l)<0){a.push(l);ch=true}});if(a.length)state.ad[m.codigo]=a});if(ch){sxL=null;keepLocal();schedule()}}).catch(function(){});
       state.api={exec:ex.id,em:new Date().toISOString(),n:n};
       ruLoad();ruRender();sheetRender();keepLocal();schedule();
-<<<<<<< ours
-      if(x.mudou)toast('Relatório atualizado com o Protheus: '+n.d+' descritivos, '+n.p+' pesos, '+n.e+' entraram, '+n.s+' saíram'+(n.nv?', '+n.nv+' produtos novos na pesquisa':'')+'.');
-      SRC.log(ex.id,n).catch(function(){});
-=======
       if(x.mudou)toast('Relatório atualizado com o Protheus: '+n.d+' descritivos, '+n.p+' pesos, '+n.e+' entraram, '+n.s+' saíram'+(n.nv?', '+n.nv+' produtos novos na pesquisa':'')+(n.ad?', '+n.ad+' endereços':'')+'.');
-      sql('insert into public.relatorio_api_log(exec,resumo) values('+(+ex.id)+','+q(JSON.stringify(n))+'::jsonb) on conflict (exec) do update set em=now(),resumo=excluded.resumo').catch(function(){});
->>>>>>> theirs
+      SRC.log(ex.id,n).catch(function(){});
       setTimeout(function(){trNew(false)},2500);
     }).catch(function(e){if(e!==0)console.warn('apiSync',e)}).then(function(){apiBusy=false});
   }
