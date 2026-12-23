@@ -3692,7 +3692,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       }
     });
     document.addEventListener('keydown',ivEsc);
-    faIni();document.body.appendChild(w);paint();
+    /* Teclado do celular (caio 23/12): a janela acompanha a área visível e o campo focado fica no meio */
+    var vv=window.visualViewport;
+    function fit(){if(!vv||ivW!==w)return;w.style.top=vv.offsetTop+'px';w.style.height=vv.height+'px';w.style.bottom='auto'}
+    if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);var mo=new MutationObserver(function(){if(!w.isConnected){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);mo.disconnect()}});mo.observe(document.body,{childList:true})}
+    var t0=Date.now();w.addEventListener('focusin',function(e){var t=e.target;if(t.tagName!=='INPUT'||Date.now()-t0<700)return;setTimeout(function(){if(t.isConnected&&document.activeElement===t)t.scrollIntoView({block:'center',behavior:'smooth'})},280)});
+    faIni();document.body.appendChild(w);fit();paint();
     var f0=$(st.m==='p'?(i.p||i.un==='KG'?'iv-br':'iv-pu'):'iv-qt');if(f0)setTimeout(function(){f0.focus()},60);
   }
 
