@@ -3447,8 +3447,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Ruas do inventário novo: vale a última contagem feita naquela posição (uma caixa = um produto) */
   /* Posições que não têm galão no lugar (caio 22/12): verde, "Sem galão" */
   var IVSG={'R12A1|G294':1};
+  /* R13A1 do G294 ao último (caio 23/12) */
+  function ivSg(e,k,n){return IVSG[e+'|'+k+n]||(e==='R13A1'&&k==='G'&&n>=294)}
   function ivZr(H,key){var P=H._pk&&H._pk[key],L=null;if(P)Object.keys(P).forEach(function(c){var x=P[c];if(!L||x.t>L.t)L=x});return L}
-  function ivPos(d,k,n,H){var cs=ivCodes(d,k,n),key=d.e+'|'+k+n;if(!cs.length){var pk=H._pk&&H._pk[key],vc=pk?Object.keys(pk):[];if(d.z){if(IVSG[key])return {s:'ct',cs:[],qs:[],z:1,sg:1};var zr=ivZr(H,key);return {s:zr?'ct':'todo',cs:[],qs:[],z:1,zr:zr}}return {s:'vz',cs:vc,qs:vc.map(function(c){return pk[c]}),fe:vc.length>0}}
+  function ivPos(d,k,n,H){var cs=ivCodes(d,k,n),key=d.e+'|'+k+n;if(!cs.length){var pk=H._pk&&H._pk[key],vc=pk?Object.keys(pk):[];if(d.z){if(ivSg(d.e,k,n))return {s:'ct',cs:[],qs:[],z:1,sg:1};var zr=ivZr(H,key);return {s:zr?'ct':'todo',cs:[],qs:[],z:1,zr:zr}}return {s:'vz',cs:vc,qs:vc.map(function(c){return pk[c]}),fe:vc.length>0}}
     var aqui=0,st='ok',qs=[];cs.forEach(function(c){var h=H[c+'@'+key];if(!h){qs.push(null);return}aqui++;qs.push(h[h.length-1]);var s=ivCode(c,H).s;if(s==='ct'&&st==='ok')st='ct';if(IVR[s]>IVR[st]&&s!=='ct')st=s});
     return {s:!aqui?'todo':aqui<cs.length?'pa':st,cs:cs,qs:qs,aqui:aqui}}
 
