@@ -3677,7 +3677,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
      para a impressora; no celular vai pela fila do Supabase e a Ponte do PC da Argox imprime. */
   var ET_DST='stoq-etiqueta-destino',ET_SB='https://pygedyytlcplfweibenv.supabase.co/rest/v1/rpc/',ET_K='sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ',ET_PONTE='http://127.0.0.1:9123',ET_IMP='scanlog-etiquetas-impressora';
   var etP=null,etPonte=null,etW=null;
-  var IPRN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.5 9.5h7v4h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  var IPRN='<svg viewBox="0 0 16 16" aria-hidden="true"><path class="pr-in" d="M4.5 6V2.5h7V6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.5 11.5h-2v-5h11v5h-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle class="pr-led" cx="11.3" cy="8.3" r=".7" fill="currentColor"/><path class="pr-out" d="M4.5 9.5h7v4h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   function etLib(){if(window.StoqEtiqueta)return Promise.resolve(window.StoqEtiqueta);
     if(!etP)etP=new Promise(function(res,rej){var s=document.createElement('script');s.src=new URL('vendor/stoq-etiqueta.js',location.href).href;s.onload=function(){window.StoqEtiqueta?res(window.StoqEtiqueta):rej(0)};s.onerror=function(){etP=null;rej(0)};document.head.appendChild(s)});
     return etP}
