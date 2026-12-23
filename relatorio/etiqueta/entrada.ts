@@ -10,6 +10,7 @@ import {
   LARGURA,
   etiquetaEndereco,
   etiquetaProduto,
+  etiquetaSituacao,
   trabalho,
   type Etiqueta,
 } from '../../src/etiquetas/etiqueta';
@@ -22,6 +23,11 @@ export function produto(
   return etiquetaProduto({ codigo, descricao, peso_liquido: pesoKg });
 }
 export const endereco = (e: string) => etiquetaEndereco(e);
+export const situacao = (e: string, s: string) => etiquetaSituacao(e, s);
+/** Várias etiquetas num trabalho só, na ordem da lista. */
+export function lista(es: Etiqueta[], copias: number) {
+  return trabalho(es.map((etiqueta) => ({ etiqueta, copias })));
+}
 export function comandos(e: Etiqueta, copias: number) {
   return trabalho([{ etiqueta: e, copias }]);
 }

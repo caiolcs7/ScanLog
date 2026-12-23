@@ -214,3 +214,36 @@ test('espelho: etiqueta do código e do endereço na contagem (fila do celular)'
   await expect(page.locator('.et-w')).toHaveCount(0);
   await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
 });
+
+test('espelho: aba Etiquetas do Inventário monta intervalo, vazio e lista de códigos', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await expect(page.locator('#iv-scan')).toBeHidden();
+  await expect(page.locator('#ie-s .ie-hd b')).not.toHaveText('0');
+  await page.locator('#ie-de').fill('1');
+  await page.locator('#ie-ate').fill('1');
+  await expect(page.locator('#ie-s .ie-tb tbody tr')).toHaveCount(1);
+  await page.locator('[data-iem="cd"]').click();
+  await page.locator('#ie-c').fill('TESTPAR001\nTESTPAR001 XYZ');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
+  await page.locator('#ie-go').click();
+  await expect(page.locator('.et-w #et-t')).toHaveText(/2/);
+});
+
+test('espelho: Etiquetas de endereço saem uma por galão', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-iet="e"]').click();
+  await page.locator('#ie-de').fill('1');
+  await page.locator('#ie-ate').fill('2');
+  await expect(page.locator('#ie-s .ie-tb tbody tr').first()).toContainText('R01A1G01');
+  await page.locator('[data-iem="cd"]').click();
+  await page.locator('#ie-c').fill('R14A1C01EP01\nR14A1C01EP02');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
+});
