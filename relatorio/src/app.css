@@ -1227,3 +1227,41 @@ html.esp .gl.gx.ivt[data-v="sc"]{--gx:#d97706;--gx-ink:#fff;--gx-line:#b45309}
 .ie-l i[data-s="c"]{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .ie-cd+i{margin-left:auto}
 #iv-et .ie-tp{height:auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;flex:none}#iv-et .ie-tp button{min-height:46px;height:auto}
+/* Etiquetas com cara de ERP (caio 23/12): abas sublinhadas, cantos retos, campos compactos, tabela */
+#iv-et{--ie-r:4px;font-size:13.5px}
+#iv-et .ie-tp{display:flex;gap:0;max-width:none;padding:0;margin:0 0 12px;border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:none;box-shadow:none}
+#iv-et .ie-tp button{flex:none;min-height:40px;padding:0 18px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;background:none;box-shadow:none;font-size:14px;font-weight:600;color:var(--muted)}
+#iv-et .ie-tp button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent);background:none;box-shadow:none}
+#iv-et .panel{border-radius:var(--ie-r);box-shadow:none;border:1px solid var(--line-2)}
+#iv-et .ie-f{gap:14px;padding:14px 16px}
+#iv-et .ie-f .seg{border-radius:var(--ie-r);min-height:36px}
+#iv-et .ie-f .seg button{border-radius:3px;min-height:32px;font-size:13px}
+#iv-et .iv-l{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#iv-et .ie-ch{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+#iv-et .ie-ch button{height:32px;border-radius:var(--ie-r);border-color:var(--line-2);font-size:13px}
+#iv-et .ie-rg input,#iv-et textarea{border-radius:var(--ie-r);font-size:15px}
+#iv-et .ie-rg input{height:36px;text-align:left}
+#iv-et .ie-inc{border-radius:var(--ie-r);border-color:var(--line-2)}
+#iv-et .ie-t{min-height:36px;font-size:13.5px;font-weight:500}
+#iv-et .ie-ck{width:15px;height:15px;border-radius:2px}
+#iv-et .ie-all{font-size:12px}
+#iv-et .ie-r{padding:0}
+#iv-et .ie-hd{padding:8px 12px;background:var(--sunk);border-bottom:1px solid var(--line-2);border-radius:var(--ie-r) var(--ie-r) 0 0}
+#iv-et .ie-hd p{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#iv-et .ie-hd b{font-size:14px;margin-left:4px}
+#iv-et .ie-go{min-height:34px;padding:0 16px;border-radius:var(--ie-r);font-size:13.5px}
+.ie-tw{max-height:min(62vh,600px);overflow:auto;overscroll-behavior:contain}
+.ie-tb{width:100%;border-collapse:collapse;font-size:13px}
+.ie-tb th{position:sticky;top:0;z-index:1;background:var(--surface);text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.ie-tb td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.ie-tb tbody tr:nth-child(even){background:color-mix(in srgb,var(--sunk) 45%,transparent)}
+.ie-tb tbody tr:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ie-tb .n{width:1%;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.ie-tb .m{font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px}
+.ie-tb .b{font-weight:600}
+.ie-tb .ds{white-space:normal;color:var(--ink-2);min-width:160px}
+.ie-tb i{font-style:normal;font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:2px;background:var(--sunk);color:var(--ink-2)}
+.ie-tb i[data-s="s"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink)}
+.ie-tb i[data-s="c"]{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+@media (max-width:899px){.ie-tw{max-height:none;overflow-x:auto}.ie-tb .ds{min-width:200px}}
+@media (max-width:599px){.ie-tb .ds{display:none}.ie-tb th,.ie-tb td{padding:7px 8px}}
