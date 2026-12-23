@@ -286,3 +286,17 @@ test('espelho: lote grande de etiquetas vai para a fila em partes aceitas', asyn
     expect(p.len).toBeLessThanOrEqual(60000);
   }
 });
+
+test('espelho: Etiquetas aceitam galões além do último (saem VAZIO)', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ier="12"]').click();
+  await page.locator('#ie-de').fill('583');
+  await page.locator('#ie-ate').fill('590');
+  await expect(page.locator('#ie-s .ie-hd b')).toHaveText('8');
+  await expect(page.locator('#ie-s .ie-tb tbody tr').last()).toContainText('R12A1G590');
+  await expect(page.locator('#ie-s .ie-tb tbody tr').last()).toContainText('Vazio');
+});
