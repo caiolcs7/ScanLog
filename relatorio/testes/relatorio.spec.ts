@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
   await page.goto(pagina, { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.tabs button')).toHaveCount(3);
+  await expect(page.locator('.tabs button')).toHaveCount(4);
   (page as unknown as { erros: string[] }).erros = erros;
 });
 
@@ -377,4 +377,17 @@ test('espelho: voltar do celular fecha a janela e não sai do Inventário', asyn
   await page.goBack();
   await expect(page.locator('.iv-volta')).toBeVisible();
   await expect(page.locator('#v-inv')).toBeVisible();
+});
+
+test('aba MACLED mostra ruas LD, endereços e produtos', async ({ page }) => {
+  await page.locator('.tabs [data-tab="ml"]').click();
+  await expect(page.locator('#ml-chips .ml-chip')).toHaveCount(3);
+  await expect(page.locator('#ml-title')).toHaveText('LD1 · MACLED');
+  await expect(page.locator('#ml-list .ml-ad')).toHaveText(['LD1A0C01EP02']);
+  await expect(page.locator('#ml-list')).toContainText('TESTML002');
+  await expect(page.locator('#ml-list')).toContainText('¥ 0,12');
+  await page.locator('[data-ml="LD4"]').click();
+  await expect(page.locator('#ml-list .ml-ad')).toHaveText(['LD4A0ARMEP04']);
+  await page.locator('#ml-q').fill('nada-assim');
+  await expect(page.locator('#ml-empty')).toBeVisible();
 });
