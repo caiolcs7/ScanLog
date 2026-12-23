@@ -3959,14 +3959,17 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
 
   /* ===== Aba Etiquetas do Inventário (caio 23/12): galões de uma rua (do/até, com código, sem código, vazio) ou lista de códigos ===== */
-  var IE={t:'p',m:'ru',ends:'',id:null,k:null,de:1,ate:0,inc:{c:1,s:1,v:1},cods:''};
+  /* Lista digitada: um campo + Incluir (aceita colar vários de uma vez), grade com remover */
+  function ieLst(){return IE.t==='e'?IE.ends:IE.cods}
+  function ieAdd(v){var L=ieLst(),n=0;String(v||'').toUpperCase().split(/[\s,;]+/).forEach(function(c){if(c&&L.indexOf(c)<0){L.push(c);n++}});return n}
+  var IE={t:'p',m:'ru',ends:[],id:null,k:null,de:1,ate:0,inc:{c:1,s:1,v:1},cods:[]};
   function ieNum(n){return typeof n==='number'?n:parseInt(n,10)||0}
   function ieRua(){var L=ivIds();if(!IE.id||!ivD(IE.id))IE.id=ivSel&&ivD(ivSel)?ivSel:L[0];var d=ivD(IE.id),ks=ivKs(d);if(ks.indexOf(IE.k)<0)IE.k=ks[0];return d}
   function ieMax(d){var L=nums(d,IE.k);return L.length?ieNum(L[L.length-1]):0}
   function iePrd(c,pos){var i=ivInfo(c);return {t:'p',c:c,d:i.d||'',p:i.p?i.p/1000:null,pos:pos,nd:!i.d}}
   function ieItens(all){var out=[],inc=all?{c:1,s:1,v:1}:IE.inc;
     var E=IE.t==='e';
-    if(IE.m==='cd'){var seen={};String(E?IE.ends:IE.cods).toUpperCase().split(/[\s,;]+/).forEach(function(c){if(!c||seen[c])return;seen[c]=1;out.push(E?{t:'e',e:c,pos:''}:iePrd(c,''))});return out}
+    if(IE.m==='cd')return ieLst().map(function(c){return E?{t:'e',e:c,pos:''}:iePrd(c,'')});
     var d=ieRua(),H=d.z?ivHist():null,de=Math.min(IE.de,IE.ate),ate=Math.max(IE.de,IE.ate);
     nums(d,IE.k).forEach(function(n){var v=ieNum(n);if(v<de||v>ate)return;var pos='R'+d.r+d.a+IE.k+p2(n),it=((gal(d,IE.k,n)||{}).i)||[],cs=ivCodes(d,IE.k,n),sc={t:'s',e:pos,s:SC,pos:pos,k:'s'};
       /* R12–R14 A1 (sem código no sistema): vale o código da última contagem */
@@ -3987,7 +3990,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
           +(ks.length>1?'<div class="iv-f"><span class="iv-l">'+TL('Tipo')+'</span><div class="seg seg2" role="group">'+ks.map(function(k){return '<button type="button" data-iek="'+k+'" aria-pressed="'+(k===IE.k)+'">'+cap(kn(k,1))+'</button>'}).join('')+'</div></div>':'')+'</div>':'')
         +'<div class="iv-f"><div class="ie-lh"><span class="iv-l">'+TL('Galões')+'</span><button type="button" class="ie-all" data-ieall'+(IE.de===1&&IE.ate===mx?' hidden':'')+'>'+esc(tl('Rua inteira (1 a {0})',mx))+'</button></div><div class="ie-rg"><input id="ie-de" type="number" inputmode="numeric" min="1" max="'+mx+'" value="'+IE.de+'" aria-label="'+esc(tl('Do galão'))+'"><span aria-hidden="true">até</span><input id="ie-ate" type="number" inputmode="numeric" min="1" max="'+mx+'" value="'+IE.ate+'" aria-label="'+esc(tl('Até o galão'))+'"></div></div>'
         +'<div class="iv-f"><span class="iv-l">'+TL('Imprimir os galões')+'</span><div class="ie-inc" id="ie-inc" role="group"></div></div>'}
-    else fm+='<label class="iv-f"><span class="iv-l">'+TL(E?'Endereços':'Códigos')+'</span><textarea id="ie-c" rows="7" autocapitalize="characters" spellcheck="false" placeholder="'+esc(tl(E?'Cole ou digite os endereços, um por linha':'Cole ou digite os códigos, um por linha'))+'">'+esc(E?IE.ends:IE.cods)+'</textarea></label>';
+    else fm+='<div class="iv-f"><label class="iv-l" for="ie-c">'+TL(E?'Endereço':'Código do produto')+'</label><form class="ie-add" id="ie-add" autocomplete="off"><input id="ie-c" type="text" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="'+esc(tl(E?'ex.: R14A1C01EP01':'ex.: ITPC148N0114CV'))+'"><button class="btn" type="submit">'+TL('Incluir')+'</button></form><p class="ie-hint">'+esc(tl('Enter inclui na lista. Dá para colar vários de uma vez.'))+'</p></div>';
     w.innerHTML=tp+'<div class="ie">'+fm+'</section><section class="panel ie-r" id="ie-s" aria-live="polite"></section></div>';ieSum()}
   function ieSum(){var s=$('ie-s');if(!s)return;var L=ieItens(),inc=$('ie-inc'),all=document.querySelector('[data-ieall]');
     if(all)all.hidden=Math.min(IE.de,IE.ate)===1&&Math.max(IE.de,IE.ate)===ieMax(ivD(IE.id));
@@ -3995,16 +3998,19 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       inc.innerHTML=[['c','Com código'],['s','Sem código'],['v','Vazio']].map(function(o){return '<button type="button" class="ie-t" data-iei="'+o[0]+'" data-k="'+o[0]+'" aria-pressed="'+!!IE.inc[o[0]]+'"'+(n[o[0]]?'':' disabled')+'><span class="ie-ck" aria-hidden="true"></span>'+TL(o[1])+'<small>'+n[o[0]]+'</small></button>'}).join('')}
     s.innerHTML='<div class="ie-hd"><p>'+esc(tl('Etiquetas a imprimir'))+' <b>'+L.length+'</b></p><button class="btn ie-go" type="button" id="ie-go"'+(L.length?'':' disabled')+'>'+IPRN+'<span>'+esc(tl('Imprimir'))+'</span></button></div>'
       +(L.length?(function(){var E=IE.t==='e',P=IE.m==='ru',sit=function(k){return k?'<i data-s="'+k+'">'+esc(k==='v'?'Vazio':k==='s'?'Sem código':'Com código')+'</i>':''};
-        return '<div class="ie-tw"><table class="ie-tb"><thead><tr><th class="n">#</th>'+(P||E?'<th>'+esc(tl('Endereço'))+'</th>':'')+(E?'':'<th>'+esc(tl('Código'))+'</th><th class="ds">'+esc(tl('Descrição'))+'</th>')+(P?'<th>'+esc(tl('Situação'))+'</th>':'')+'</tr></thead><tbody>'
-        +L.map(function(x,i){return '<tr><td class="n">'+(i+1)+'</td>'+(P||E?'<td class="m">'+esc(x.t==='e'?x.e:x.pos)+'</td>':'')+(E?'':'<td class="m b">'+(x.t==='p'?esc(x.c):'—')+'</td><td class="ds">'+(x.t==='p'?esc(x.nd?tl('sem descritivo'):core(x.d)):'')+'</td>')+(P?'<td>'+sit(x.k)+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>'})():'<p class="ie-0">'+esc(tl(IE.m==='cd'?(IE.t==='e'?'Os endereços aparecem aqui conforme você digita.':'Os códigos aparecem aqui conforme você digita.'):'Nenhum galão nesse intervalo.'))+'</p>')}
+        return '<div class="ie-tw"><table class="ie-tb"><thead><tr><th class="n">#</th>'+(P||E?'<th>'+esc(tl('Endereço'))+'</th>':'')+(E?'':'<th>'+esc(tl('Código'))+'</th><th class="ds">'+esc(tl('Descrição'))+'</th>')+(P?'<th>'+esc(tl('Situação'))+'</th>':'<th class="x"><button type="button" class="ie-clr" data-ieclr>'+esc(tl('Limpar'))+'</button></th>')+'</tr></thead><tbody>'
+        +L.map(function(x,i){return '<tr><td class="n">'+(i+1)+'</td>'+(P||E?'<td class="m">'+esc(x.t==='e'?x.e:x.pos)+'</td>':'')+(E?'':'<td class="m b">'+(x.t==='p'?esc(x.c):'—')+'</td><td class="ds">'+(x.t==='p'?esc(x.nd?tl('sem descritivo'):core(x.d)):'')+'</td>')+(P?'<td>'+sit(x.k)+'</td>':'<td class="x"><button type="button" class="ie-del" data-iedel="'+i+'" aria-label="'+esc(tl('Remover'))+'">✕</button></td>')+'</tr>'}).join('')+'</tbody></table></div>'})():'<p class="ie-0">'+esc(tl(IE.m==='cd'?(IE.t==='e'?'Nenhum endereço incluído.':'Nenhum código incluído.'):'Nenhum galão nesse intervalo.'))+'</p>')}
   function ieGo(){var L=ieItens();if(!L.length)return;var d=IE.m==='ru'?ivD(IE.id):null;
     etOpen('l',null,null,null,[],{nome:d?'R'+d.r+d.a+' '+IE.k+p2(Math.min(IE.de,IE.ate))+'–'+IE.k+p2(Math.max(IE.de,IE.ate)):tl(IE.t==='e'?'{0} endereços':'{0} códigos',L.length),its:L})}
 
   if(vinv){
-    vinv.addEventListener('input',function(e){var t=e.target;if(t.id==='ie-c'){IE[IE.t==='e'?'ends':'cods']=t.value;ieSum()}else if(t.id==='ie-de'||t.id==='ie-ate'){var v=parseInt(t.value,10);if(v>0){IE[t.id==='ie-de'?'de':'ate']=v;ieSum()}}});
+    vinv.addEventListener('input',function(e){var t=e.target;if(t.id==='ie-c'){if(/[\s,;]/.test(t.value.trim())&&ieAdd(t.value)){t.value='';ieSum()}}else if(t.id==='ie-de'||t.id==='ie-ate'){var v=parseInt(t.value,10);if(v>0){IE[t.id==='ie-de'?'de':'ate']=v;ieSum()}}});
+    vinv.addEventListener('submit',function(e){if(e.target.id!=='ie-add')return;e.preventDefault();var f=$('ie-c');ieAdd(f.value);f.value='';f.focus();ieSum()});
     vinv.addEventListener('change',function(e){if(e.target.id==='ie-r'){IE.id=e.target.value;IE.de=1;IE.ate=0;ivEtRender()}});
     vinv.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;
+      if(b.dataset.iedel){ieLst().splice(+b.dataset.iedel,1);ieSum();return}
+      if(b.hasAttribute('data-ieclr')){ieLst().length=0;ieSum();var f=$('ie-c');if(f)f.focus();return}
       if(b.dataset.iet){IE.t=b.dataset.iet;ivEtRender();return}
       if(b.dataset.iem){IE.m=b.dataset.iem;ivEtRender();return}
       if(b.dataset.ier){var a0=ivD(IE.id),want='R'+b.dataset.ier+(a0?a0.a:'A1');IE.id=ivD(want)?want:ivIds().filter(function(id){return ivD(id).r===b.dataset.ier})[0];IE.de=1;IE.ate=0;ivEtRender();return}

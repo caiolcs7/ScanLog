@@ -227,7 +227,10 @@ test('espelho: aba Etiquetas do Inventário monta intervalo, vazio e lista de c�
   await page.locator('#ie-ate').fill('1');
   await expect(page.locator('#ie-s .ie-tb tbody tr')).toHaveCount(1);
   await page.locator('[data-iem="cd"]').click();
-  await page.locator('#ie-c').fill('TESTPAR001\nTESTPAR001 XYZ');
+  await page.locator('#ie-c').fill('TESTPAR001');
+  await page.locator('#ie-c').press('Enter');
+  await page.locator('#ie-c').fill('XYZ');
+  await page.locator('#ie-c').press('Enter');
   await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
   await page.locator('#ie-go').click();
   await expect(page.locator('.et-w #et-t')).toHaveText(/2/);
@@ -244,6 +247,6 @@ test('espelho: Etiquetas de endereço saem uma por galão', async ({ page }) => 
   await page.locator('#ie-ate').fill('2');
   await expect(page.locator('#ie-s .ie-tb tbody tr').first()).toContainText('R01A1G01');
   await page.locator('[data-iem="cd"]').click();
-  await page.locator('#ie-c').fill('R14A1C01EP01\nR14A1C01EP02');
+  await page.locator('#ie-c').fill('R14A1C01EP01 R14A1C01EP02');
   await expect(page.locator('#ie-s .ie-hd b')).toHaveText('2');
 });
