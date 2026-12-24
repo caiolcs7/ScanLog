@@ -403,7 +403,9 @@ test('espelho: ruas LD da MACLED no Inventário com endereço completo no lugar 
   await expect(page.locator('#iv-title')).toContainText('LD1 · MACLED');
   const t = page.locator('#iv-grid .ivt').first();
   await expect(t.locator('.gx-n')).toHaveText('LD1A0C01EP02');
-  await expect(t).toContainText('TESTML002');
+  await expect(t).toContainText('TESTML001');
+  await expect(page.locator('#iv-grid .ivt').nth(1).locator('.gx-n')).toHaveText('LD1A0C01EP02');
+  await expect(page.locator('#iv-grid .ivt').nth(1)).toContainText('TESTML002');
   await expect(page.locator('[data-ivr="LD4"]')).toHaveCount(1);
   await t.click();
   await expect(page.locator('body')).toContainText('LD1A0C01EP02');

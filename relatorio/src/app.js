@@ -3417,7 +3417,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   var ivLD=null,ivLDk='';
   function ivLDs(){var p=(state.ml&&state.ml.p)||{},key=state.ml&&state.ml.t||0;if(ivLD&&ivLDk===key)return ivLD;ivLD={};ivLDk=key;
     Object.keys(p).sort().forEach(function(a){var m=/^(LD\d+)(A\d+)/.exec(a);if(!m)return;var id=m[1]+m[2],d=ivLD[id]||(ivLD[id]={e:id,r:m[1],a:m[2],k:{E:{n:0}},g:{},ld:[]});
-      d.ld.push(a);d.k.E.n=d.ld.length;d.g['E'+d.ld.length]={v:false,i:p[a].map(function(x){return {c:x.c,d:x.d||''}})}});return ivLD}
+      /* caio 23/12: um produto por quadrado; o endereço se repete */
+      p[a].forEach(function(x){d.ld.push(a);d.k.E.n=d.ld.length;d.g['E'+d.ld.length]={v:false,i:[{c:x.c,d:x.d||''}]}})});return ivLD}
   function ivLDa(d,n){return d&&d.ld?d.ld[n-1]||'':''}
   function ivRo(a,b){var x=/^LD/.test(a),y=/^LD/.test(b);if(x!==y)return x?1:-1;return (parseInt(String(a).replace(/\D/g,''),10)-parseInt(String(b).replace(/\D/g,''),10))||(a<b?-1:a>b?1:0)}
   function ivD(id){if(/^LD/.test(id))return ivLDs()[id];if(IVZ[id])return ivZD[id]||(ivZD[id]={e:id,r:id.slice(1,3),a:id.slice(3),k:{G:{n:IVZ[id]}},g:{},z:1});return rdocs[id]}
