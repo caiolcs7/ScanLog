@@ -182,15 +182,18 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await expect(page.locator('#iv-rua')).toBeVisible();
   // avulso por Data Matrix
   await page.locator('[data-ivsub="av"]').click();
-  // Avulso é uma calculadora: 12 × 8 + 5 = 101, salva com o código
-  for (const k of ['1', '2', '×', '8', '+', '5'])
-    await page.locator(`#iv-calc [data-ivck="${k}"]`).click();
-  await expect(page.locator('#ivc-r')).toContainText('101');
-  await expect(page.locator('#ivc-ok')).toBeDisabled();
-  await page.locator('#ivc-c').fill('TESTPAR001');
-  await page.locator('#ivc-ok').click();
+  // Avulso abre a pesagem/contagem: código e endereço opcionais
+  await expect(page.locator('#iv-cd')).toBeVisible();
+  await page.locator('#iv-cd').fill('TESTPAR001');
+  await page.locator('#iv-cd').press('Enter');
+  await page.locator('[data-ivmd="q"]').click();
+  await page.locator('#iv-qt').fill('101');
+  await page.locator('#iv-ok').click();
+  await page.locator('#iv-ok').click();
   await expect(page.locator('#iv-avl')).toContainText('TESTPAR001');
-  await expect(page.locator('#ivc-e')).toHaveValue('');
+  await page.locator('[data-ivnew]').click();
+  await expect(page.locator('#iv-cd')).toBeVisible();
+  await page.locator('.iv-w .iv-x').click();
   await page.locator('#sx-q').fill('~1251TESTPAR001~13712');
   await page.locator('#sx-q').press('Enter');
   await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
@@ -434,8 +437,6 @@ test('espelho: Inventário tem Usinagem e Containers; container mostra produtos,
   await expect(page.locator('#iv-lc .iv-cx')).not.toHaveCount(0);
   // palco mostra o render da área, não o rack
   await expect(page.locator('#stage')).toHaveAttribute('data-ia', 'cn');
-  // resumo aponta o próximo container a contar
-  await expect(page.locator('.iv-nx')).toBeVisible();
   await page.locator('.iv-cx[data-ivcx="C30"]').click();
   const it = page.locator('.iv-cxd [data-ivlc="TESTCAB001"]');
   await expect(it).toContainText('180');
@@ -461,6 +462,16 @@ test('espelho: Inventário tem Usinagem e Containers; container mostra produtos,
   await page.locator('[data-ivarea="us"]').click();
   await page.locator('[data-ivlg="U02"]').click();
   await expect(page.locator('#iv-lcp [data-ivlc="TESTUSI001"]')).toBeVisible();
+  // galões da Usinagem: 126 na U02, tocar abre a contagem com o endereço do galão
+  await expect(page.locator('#iv-ugg [data-ivug]')).toHaveCount(126);
+  await page.locator('#iv-ugg [data-ivug="5"]').click();
+  await expect(page.locator('#iv-cd')).toBeVisible();
+  await expect(page.locator('#iv-ea')).toHaveValue('U02G005');
+  await page.locator('.iv-w .iv-x').click();
+  // sair e voltar da Usinagem mantém um só canvas das engrenagens
+  await page.locator('[data-ivarea="cn"]').click();
+  await page.locator('[data-ivarea="us"]').click();
+  await expect(page.locator('#stage .sc-ia canvas')).toHaveCount(1);
   // MACLED só mostra as ruas LD
   await page.locator('[data-ivarea="ml"]').click();
   await expect(page.locator('#iv-chips [data-ivr]').first()).toContainText('LD');
