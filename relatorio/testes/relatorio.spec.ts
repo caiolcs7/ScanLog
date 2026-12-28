@@ -175,8 +175,9 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await expect(page.locator('#sx-res .sr').first()).toBeVisible();
   await expect(page.locator('#iv-rua')).toBeHidden();
   await page.locator('#sx-res .sr').first().click();
-  await expect(page.locator('#iv-t')).toContainText('TESTPAR');
-  await page.locator('.iv-x').click();
+  // caio (28/12): resultado da pesquisa abre a ficha, não a contagem
+  await expect(page.locator('#fi-c')).toContainText('TESTPAR');
+  await page.locator('#fi-x').click();
   await page.locator('#sx-x').click();
   await expect(page.locator('#iv-rua')).toBeVisible();
   // avulso por Data Matrix
