@@ -502,6 +502,8 @@ test('espelho: Barras da Usinagem por material, em ordem de tamanho', async ({ p
   await page.locator('[data-ivbm="ix"]').click();
   await expect(page.locator('.iv-br').nth(0)).toHaveAttribute('data-ivbr', 'TBR004');
   await page.locator('.iv-br').nth(1).click();
+  await expect(page.locator('#fi-c')).toHaveText('TBR003');
+  await page.locator('#fi-ct').click();
   await expect(page.locator('#iv-t')).toHaveText('TBR003');
   await page.locator('.iv-w .iv-x').click();
 });
