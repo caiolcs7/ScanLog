@@ -3851,7 +3851,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Barras da Usinagem (caio 28/12): ao lado da U06, uma aba por material e em ordem de tamanho.
      Vêm do Protheus (e do relatório): descritivo "BARRA CHATA/REDONDA/SEXTAVADA/QUADRADA …" com o material escrito. */
   var IVBM=[['cu','Cobre'],['ix','Inox'],['lt','Latão'],['al','Alumínio'],['ac','Aço']],ivBm='cu';
-  function ivBrMat(d){return /COBRE/.test(d)?'cu':/INOX|\bAI\b/.test(d)?'ix':/\bLT\b|LAT[AÃ]O/.test(d)?'lt':/\bAL\b|ALUM/.test(d)?'al':/\bAC\b|\bA[CÇ]O\b|SAE/.test(d)?'ac':null}
+  function ivBrMat(d){return /COBRE/.test(d)?'cu':/INOX|\bAI\b/.test(d)?'ix':/\bLT\b|LAT[AÃ]O/.test(d)?'lt':/\bAL\b|ALUM/.test(d)?'al':/\bAC\b|\bA[CÇ]O\b|SAE|FERRO|CARBONO|\b10\d\d\b/.test(d)?'ac':null}
   /* tamanho em polegadas: 1.1/8, 11/2 (= 1.1/2 escrito junto), 3/16, 2; milímetros viram polegada */
   function ivBrDim(t){var m;t=String(t||'');
     if((m=/^(\d+)\.(\d+)\/(\d+)$/.exec(t)))return +m[1]+m[2]/m[3];
@@ -3865,11 +3865,15 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     p.forEach(function(x){if(x==null)return;var v=mm&&!/MM$/.test(x)?ivBrDim(x+'MM'):ivBrDim(x);if(v!=null)out.push(v)});
     out.txt=p.filter(function(x){return x!=null}).map(function(x){x=x.replace(/^(\d)(\d)\/(\d+)$/,function(m,a,b,c){return +(a+b)>+c?a+'.'+b+'/'+c:m});return mm?x.replace(/MM$/,'')+(/MM$/.test(x)||p.length<2?' mm':''):x+'"'}).join(' × ');
     return out}
+  var IVBR=null,ivBrL=0;
+  function ivBrLoad(){if(ivBrL)return;ivBrL=1;fetch('barras.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){IVBR=j;invRender()}}).catch(function(){})}
   function ivBarras(){var seen={},L=[];
     function add(c,d){c=String(c||'').trim().toUpperCase();d=String(d||'').trim().toUpperCase();if(!c||seen[c])return;
-      if(!/^BARRA\s+(DE\s+COBRE|CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
+      if(!/^BARRA\s+(DE\s+COBRE|CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b|NYLON|CELERON|PAINEL|ITPACJ|TOMADA/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
       var z=ivBrSz(d),f=/^BARRA\s+(?:DE\s+)?(\w+)/.exec(d);L.push({c:c,d:d,k:k,f:f?f[1]:'',a:z[0]==null?1e9:z[0],b:z[1]||0,sz:z.txt||''})}
     Object.keys(IVP).forEach(function(c){add(c,IVP[c][0])});
+    /* caio 28/12: todas as barras do Protheus, mesmo sem saldo (lista em barras.json) */
+    if(IVBR)Object.keys(IVBR).forEach(function(c){add(c,IVBR[c])});else ivBrLoad();
     if(state.px)Object.keys(state.px).forEach(function(c){add(c,state.px[c]&&state.px[c][0])});
     if(state.ct)Object.keys(state.ct).forEach(function(c){add(c,state.ct[c]&&state.ct[c][0])});
     L.sort(function(x,y){return x.a-y.a||x.b-y.b||(x.f<y.f?-1:x.f>y.f?1:0)||(x.c<y.c?-1:1)});return L}
@@ -3892,7 +3896,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var bm=t.closest('[data-ivbm]');if(bm){ivBm=bm.dataset.ivbm;invRender();return}
     var br=t.closest('[data-ivbr]');if(br){var bc=br.dataset.ivbr,go=function(){var bz=ivZr(ivHist(),'BR|'+bc);ivOpen(bc,'AV',null,null,bz&&bz.ea||'','BR|'+bc)};
       /* caio 28/12: primeiro a ficha (como na pesquisa), com o botão Contar; sem ficha no relatório, vai direto à contagem */
-      sxIdx();if(sxM&&!sxM[bc]&&IVP&&IVP[bc]){var bb=mkBase(bc,IVP[bc][0],state.tr||{}),be={},bk;for(bk in bb)be[bk]=bb[bk];be.p=null;be.pos=[];be.a={};for(bk in bb.a)be.a[bk]=bb.a[bk];be.ad=((state.ad&&state.ad[bc])||[]).slice();be.sv=[IVP[bc][2],IVP[bc][1]];sxM[bc]=be}
+      sxIdx();if(sxM&&!sxM[bc]&&((IVP&&IVP[bc])||(IVBR&&IVBR[bc]))){var bp=(IVP&&IVP[bc])||[IVBR[bc],'',0],bb=mkBase(bc,bp[0],state.tr||{}),be={},bk;for(bk in bb)be[bk]=bb[bk];be.p=null;be.pos=[];be.a={};for(bk in bb.a)be.a[bk]=bb.a[bk];be.ad=((state.ad&&state.ad[bc])||[]).slice();be.sv=[bp[2],bp[1]];sxM[bc]=be}
       if(sxM&&sxM[bc]){fiCnt={c:bc,go:go};openFi(bc)}else go();return}
     var g2=t.closest('[data-ivlg]');if(g2){ivLcS[ivMode]=g2.dataset.ivlg;ivLcQ0='';invRender();return}
     var ug=t.closest('[data-ivug]');if(ug){ivUgOpen(+ug.dataset.ivug);return}
