@@ -3931,7 +3931,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     return out}
   function ivBarras(){var seen={},L=[];
     function add(c,d){c=String(c||'').trim().toUpperCase();d=String(d||'').trim().toUpperCase();if(!c||seen[c])return;
-      if(!/^BARRA\s+(DE\s+COBRE|CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d))return;var k=ivBrMat(d);if(!k)return;seen[c]=1;
+      if(!/^BARRA\s+(DE\s+COBRE|CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
       var z=ivBrSz(d),f=/^BARRA\s+(\w+)/.exec(d);L.push({c:c,d:d,k:k,f:f?f[1]:'',a:z[0]==null?1e9:z[0],b:z[1]||0})}
     Object.keys(IVP).forEach(function(c){add(c,IVP[c][0])});
     if(state.px)Object.keys(state.px).forEach(function(c){add(c,state.px[c]&&state.px[c][0])});
