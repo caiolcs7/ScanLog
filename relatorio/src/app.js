@@ -3858,7 +3858,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if((m=/^(\d+)\/(\d+)$/.exec(t))){var a=+m[1],b=+m[2];if(a>b&&m[1].length===2)return +m[1][0]+(+m[1][1])/b;return a/b}
     if((m=/^(\d+(?:[.,]\d+)?)MM$/.exec(t)))return parseFloat(m[1].replace(',','.'))/25.4;
     if((m=/^(\d+(?:[.,]\d+)?)$/.exec(t)))return parseFloat(m[1].replace(',','.'));return null}
-  function ivBrSz(d){var s=d.replace(/^BARRA\s+(DE\s+)?(CHATA|REDONDA|SEXTAVADA|QUADRADA)?\s*/,'').replace(/\b(COBRE|ESTANHADO|INOX|AI|AL|LT|AC|ACO|AÇO|LATAO|LATÃO|SAE|316L?|304)\b/g,' ').replace(/(\d)\s*X\s*(\d)/g,'$1 X $2').replace(/(\d)X(\d)/g,'$1 X $2'),tk=s.split(/\s+/).filter(Boolean),out=[];
+  function ivBrSz(d){var s=d.replace(/^BARRA(MENTO)?\s+(DE\s+)?(CHATA|REDONDA|SEXTAVADA|QUADRADA)?\s*/,'').replace(/\b(COBRE|ESTANHADO|INOX|AI|AL|LT|AC|ACO|AÇO|LATAO|LATÃO|SAE|316L?|304)\b/g,' ').replace(/(\d)\s*X\s*(\d)/g,'$1 X $2').replace(/(\d)X(\d)/g,'$1 X $2'),tk=s.split(/\s+/).filter(Boolean),out=[];
     var i=0;while(i<tk.length&&ivBrDim(tk[i])==null)i++;
     var p=[tk[i]];if(tk[i+1]==='X'&&ivBrDim(tk[i+2])!=null)p.push(tk[i+2]);
     var mm=p.some(function(x){return /MM$/.test(x||'')});
@@ -3869,7 +3869,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivBrLoad(){if(ivBrL)return;ivBrL=1;fetch('barras.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){IVBR=j;invRender()}}).catch(function(){})}
   function ivBarras(){var seen={},L=[];
     function add(c,d){c=String(c||'').trim().toUpperCase();d=String(d||'').trim().toUpperCase();if(!c||seen[c])return;
-      if(!/^BARRA\s+(DE\s+COBRE|CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b|NYLON|CELERON|PAINEL|ITPACJ|TOMADA/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
+      if(!/^BARRA(MENTO)?\s+(DE\s+)?COBRE\b|^BARRA\s+(CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b|NYLON|CELERON|PAINEL|ITPACJ|TOMADA/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
       var z=ivBrSz(d),f=/^BARRA\s+(?:DE\s+)?(\w+)/.exec(d);L.push({c:c,d:d,k:k,f:f?f[1]:'',a:z[0]==null?1e9:z[0],b:z[1]||0,sz:z.txt||''})}
     Object.keys(IVP).forEach(function(c){add(c,IVP[c][0])});
     /* caio 28/12: todas as barras do Protheus, mesmo sem saldo (lista em barras.json) */
