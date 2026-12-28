@@ -3111,11 +3111,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
   function sxCard(e){
     var pos=e.pos.filter(sxPP),rs={};pos.forEach(function(x){rs['R'+x.r]=1});var rk=Object.keys(rs);
-    return '<article class="sr" role="button" tabindex="0" data-fi="'+esc(e.c)+'" aria-label="'+esc(tl(sxInv()?'Contar':'Ver ficha')+': '+e.c)+'"><div class="sr-top"><span class="sr-c">'+esc(e.c)+'</span><span class="sr-ty">'+esc(tyLabel(e.ty,false,LANG))+'</span><span class="sr-p'+(e.p>0?'':' none')+'">'+fmtG(e.p)+'</span></div>'
+    return '<article class="sr" role="button" tabindex="0" data-fi="'+esc(e.c)+'" aria-label="'+esc(tl('Ver ficha')+': '+e.c)+'"><div class="sr-top"><span class="sr-c">'+esc(e.c)+'</span><span class="sr-ty">'+esc(tyLabel(e.ty,false,LANG))+'</span><span class="sr-p'+(e.p>0?'':' none')+'">'+fmtG(e.p)+'</span></div>'
       +'<p class="sr-d">'+hl(trD(e.d))+'</p>'
       +(attrChips(e)?'<div class="sr-at">'+attrChips(e)+'</div>':'')
       +(fabOf(e)!=null?'<p class="sr-fb'+(fabOf(e)?'':' none')+'">'+FABI+'<span>'+tl('Fabricante')+'</span><b>'+esc(fabOf(e)||tl('Não informado'))+'</b></p>':'')
-      +'<div class="sr-f"><span class="sr-w">'+PINI+(function(){var cl=sxCL(e);if(!pos.length&&!cl.length&&e.x)return e.ad.length?'<b>'+esc(e.ad.slice(0,2).join(', ')+(e.ad.length>2?'…':''))+'</b>':'<span>'+esc(tl('Endereço não informado'))+'</span>';if(!pos.length)return '<b>'+esc(cl.slice(0,2).join(', ')+(cl.length>2?'…':''))+'</b>';return '<b>'+esc(tl(pos.length!==1?'{0} posições':'{0} posição',pos.length))+'</b><span>'+esc(rk.slice(0,4).join(', ')+(rk.length>4?'…':'')+(cl.length?' · '+cl[0]+(cl.length>1?'…':''):''))+'</span>'})()+'</span><span class="sr-more">'+tl(sxInv()?'Contar':'Ver ficha')+CHV+'</span></div>'
+      +'<div class="sr-f"><span class="sr-w">'+PINI+(function(){var cl=sxCL(e);if(!pos.length&&!cl.length&&e.x)return e.ad.length?'<b>'+esc(e.ad.slice(0,2).join(', ')+(e.ad.length>2?'…':''))+'</b>':'<span>'+esc(tl('Endereço não informado'))+'</span>';if(!pos.length)return '<b>'+esc(cl.slice(0,2).join(', ')+(cl.length>2?'…':''))+'</b>';return '<b>'+esc(tl(pos.length!==1?'{0} posições':'{0} posição',pos.length))+'</b><span>'+esc(rk.slice(0,4).join(', ')+(rk.length>4?'…':'')+(cl.length?' · '+cl[0]+(cl.length>1?'…':''):''))+'</span>'})()+'</span><span class="sr-more">'+tl('Ver ficha')+CHV+'</span></div>'
       +'</article>';
   }
   function sxMore(){
@@ -3199,7 +3199,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +'</section>'
       +(ad.length?'<section class="fi-s"><h3>'+tl('Também cadastrado em')+'</h3><ul class="fi-ad">'+ad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+adQ(e.c,v)+'</span><span>'+esc((/^R(\d+)A(\d)/.exec(v)?tl('Rua {0}',/^R(\d+)/.exec(v)[1])+' · '+tl('Andar {0}',/^R\d+A(\d)/.exec(v)[1])+' · ':'')+adrTxt(v))+'</span></li>'}).join('')+'</ul></section>':'')
       +(inf&&(inf[2]||inf[3])?'<dl class="fi-x2">'+(inf[2]?'<div><dt>'+tl('Em pedido de compra')+'</dt><dd>'+nf(inf[2])+'</dd></div>':'')+(inf[3]?'<div><dt>'+tl('Embarcado')+'</dt><dd>'+nf(inf[3])+'</dd></div>':'')+'</dl>':'')
-      +'<p class="fi-n">'+esc(tl('O saldo é o total do código na Consulta de estoque de {0}; o sistema não informa a quantidade de cada endereço.',state.infT?state.infT.split(',')[0]:'—'))+'</p>'
+      +(state.aq&&state.aq[e.c]?'':'<p class="fi-n">'+esc(tl('O saldo é o total do código na Consulta de estoque de {0}; o sistema não informa a quantidade de cada endereço.',state.infT?state.infT.split(',')[0]:'—'))+'</p>')
       +'<button class="btn-ghost fi-cp" type="button" id="fi-cp">'+tl('Copiar código')+'</button>';
     $('fi-b').innerHTML=html;
     m3dMount($('fi-b'),true);
@@ -3224,7 +3224,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   sxIn.addEventListener('keydown',function(e){if(e.key==='Escape'&&sxIn.value){e.stopPropagation();sxIn.value='';sxAway=false;sxRun()}else if(e.key==='Enter'){clearTimeout(sxTm);if(sxInv()&&sxDireto(sxIn.value)){var v=sxIn.value;sxIn.value='';sxAway=false;sxRun();sxIn.blur();ivGo(v);return}sxAway=false;sxRun();sxIn.blur()}});
   $('sx').addEventListener('click',function(e){
     e.stopPropagation();
-    var c=e.target.closest('[data-fi]');if(c){if(sxInv())ivGo(c.dataset.fi);else openFi(c.dataset.fi);return}
+    var c=e.target.closest('[data-fi]');if(c){openFi(c.dataset.fi);return}
     var b=e.target.closest('button');if(!b)return;
     if(b.id==='iv-cam'){ivCam();return}
     if(b.dataset.ivgo){ivGo(b.dataset.ivgo);return}
