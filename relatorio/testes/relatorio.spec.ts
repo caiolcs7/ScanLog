@@ -476,3 +476,32 @@ test('espelho: Inventário tem Usinagem e Containers; container mostra produtos,
   await page.locator('[data-ivarea="ml"]').click();
   await expect(page.locator('#iv-chips [data-ivr]').first()).toContainText('LD');
 });
+
+test('espelho: Barras da Usinagem por material, em ordem de tamanho', async ({ page }) => {
+  const barras = [
+    { codigo: 'TBR002', descricao: 'BARRA CHATA COBRE 1 X 1/8 X 1000MM PARA CIRCUITO DE 161A', unidade: 'MT', saldo_estoque: 3 },
+    { codigo: 'TBR001', descricao: 'BARRA CHATA COBRE 1/2 X 1/4 X 1000MM', unidade: 'MT', saldo_estoque: 5 },
+    { codigo: 'TBR003', descricao: 'BARRA REDONDA INOX 316L 11/2 (MP)', unidade: 'KG', saldo_estoque: 9 },
+    { codigo: 'TBR004', descricao: 'BARRA REDONDA INOX 316L 5/8 (MP)', unidade: 'KG', saldo_estoque: 9 },
+    { codigo: 'TBR005', descricao: 'BARRAMENTO DE FASE TIPO PINO', unidade: 'UN', saldo_estoque: 1 },
+  ];
+  await page.route(/protheus_consulta/, (r) => {
+    const d = JSON.parse(r.request().postData() || '{}');
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d.p_depois || d.p_codigos ? [] : barras) });
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivarea="us"]').click();
+  await page.locator('[data-ivlg="BR"]').click();
+  await expect(page.locator('[data-ivbm]')).toHaveCount(2);
+  await expect(page.locator('.iv-br')).toHaveCount(2);
+  await expect(page.locator('.iv-br').nth(0)).toHaveAttribute('data-ivbr', 'TBR001');
+  await expect(page.locator('.iv-br').nth(1)).toContainText('Barra2');
+  await page.locator('[data-ivbm="ix"]').click();
+  await expect(page.locator('.iv-br').nth(0)).toHaveAttribute('data-ivbr', 'TBR004');
+  await page.locator('.iv-br').nth(1).click();
+  await expect(page.locator('#iv-t')).toHaveText('TBR003');
+  await page.locator('.iv-w .iv-x').click();
+});
