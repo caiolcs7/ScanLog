@@ -181,7 +181,7 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await page.locator('#sx-x').click();
   await expect(page.locator('#iv-rua')).toBeVisible();
   // avulso por Data Matrix
-  await page.locator('[data-ivm="av"]').click();
+  await page.locator('[data-ivsub="av"]').click();
   await page.locator('#sx-q').fill('~1251TESTPAR001~13712');
   await page.locator('#sx-q').press('Enter');
   await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
@@ -262,7 +262,7 @@ test('espelho: aba Etiquetas do Inventário monta intervalo, vazio e lista de c�
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ivsub="et"]').click();
   await expect(page.locator('#iv-scan')).toBeHidden();
   await expect(page.locator('#ie-s .ie-hd b')).not.toHaveText('0');
   await page.locator('#ie-de').fill('1');
@@ -283,7 +283,7 @@ test('espelho: Etiquetas de endereço saem uma por galão', async ({ page }) => 
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ivsub="et"]').click();
   await page.locator('[data-iet="e"]').click();
   await page.locator('#ie-de').fill('1');
   await page.locator('#ie-ate').fill('2');
@@ -324,7 +324,7 @@ test('espelho: lote grande de etiquetas vai para a fila em partes aceitas', asyn
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ivsub="et"]').click();
   await page.locator('[data-ier="12"]').click();
   await page.locator('#ie-de').fill('550');
   await page.locator('#ie-ate').fill('590');
@@ -349,7 +349,7 @@ test('espelho: Etiquetas aceitam galões além do último (saem VAZIO)', async (
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('[data-ivm="et"]').click();
+  await page.locator('[data-ivsub="et"]').click();
   await page.locator('[data-ier="12"]').click();
   await page.locator('#ie-de').fill('583');
   await page.locator('#ie-ate').fill('590');
@@ -400,6 +400,8 @@ test('espelho: ruas LD da MACLED no Inventário com endereço completo no lugar 
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
+  // caio 28/12: as ruas LD ficam na área MACLED
+  await page.locator('[data-ivarea="ml"]').click();
   await page.locator('[data-ivr="LD1"]').click();
   await expect(page.locator('#iv-title')).toContainText('LD1 · MACLED');
   const t = page.locator('#iv-grid .ivt').first();
@@ -419,18 +421,24 @@ test('espelho: Inventário tem Usinagem e Containers; container mostra produtos,
     (window as unknown as { ESPELHO: number }).ESPELHO = 1;
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('[data-ivm="cn"]').click();
-  await expect(page.locator('#iv-lc .iv-cnb')).not.toHaveCount(0);
-  await page.locator('[data-ivlg="C30"]').click();
-  const it = page.locator('#iv-lcp [data-ivlc="TESTCAB001"]');
+  await page.locator('[data-ivarea="cn"]').click();
+  await expect(page.locator('#iv-lc .iv-cx')).not.toHaveCount(0);
+  // palco mostra o render da área, não o rack
+  await expect(page.locator('#stage')).toHaveAttribute('data-ia', 'cn');
+  await page.locator('[data-ivcx="C30"]').click();
+  const it = page.locator('.iv-cxd [data-ivlc="TESTCAB001"]');
   await expect(it).toContainText('180');
   await expect(it).toContainText('metro');
   await it.click();
   await expect(page.locator('#iv-t')).toHaveText('TESTCAB001');
   await expect(page.locator('.iv-un')).toContainText('Metro');
   await expect(page.locator('#iv-ea')).toHaveValue('EXTA2C300P00');
-  await page.locator('.iv-x').click();
-  await page.locator('[data-ivm="us"]').click();
+  await page.locator('.iv-w .iv-x').click();
+  await page.locator('.iv-cxw [data-x]').click();
+  await page.locator('[data-ivarea="us"]').click();
   await page.locator('[data-ivlg="U02"]').click();
   await expect(page.locator('#iv-lcp [data-ivlc="TESTUSI001"]')).toBeVisible();
+  // MACLED só mostra as ruas LD
+  await page.locator('[data-ivarea="ml"]').click();
+  await expect(page.locator('#iv-chips [data-ivr]').first()).toContainText('LD');
 });
