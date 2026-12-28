@@ -411,3 +411,26 @@ test('espelho: ruas LD da MACLED no Inventário com endereço completo no lugar 
   await t.click();
   await expect(page.locator('body')).toContainText('LD1A0C01EP02');
 });
+
+test('espelho: Inventário tem Usinagem e Containers; container mostra produtos, quantidade e unidade', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivm="cn"]').click();
+  await expect(page.locator('#iv-lc .iv-cnb')).not.toHaveCount(0);
+  await page.locator('[data-ivlg="C30"]').click();
+  const it = page.locator('#iv-lcp [data-ivlc="TESTCAB001"]');
+  await expect(it).toContainText('180');
+  await expect(it).toContainText('metro');
+  await it.click();
+  await expect(page.locator('#iv-t')).toHaveText('TESTCAB001');
+  await expect(page.locator('.iv-un')).toContainText('Metro');
+  await expect(page.locator('#iv-ea')).toHaveValue('EXTA2C300P00');
+  await page.locator('.iv-x').click();
+  await page.locator('[data-ivm="us"]').click();
+  await page.locator('[data-ivlg="U02"]').click();
+  await expect(page.locator('#iv-lcp [data-ivlc="TESTUSI001"]')).toBeVisible();
+});
