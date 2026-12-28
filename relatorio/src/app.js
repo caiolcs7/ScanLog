@@ -3165,11 +3165,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Ficha do item: tudo de um código num lugar só, em blocos claros */
   var fi=h('<div class="cf gs fi" hidden><div class="cf-box" role="dialog" aria-modal="true" aria-labelledby="fi-c"><div id="fi-b"></div></div></div>');
   document.body.appendChild(fi);
-  var fiCode=null;
+  var fiCode=null,fiCnt=null;/* fiCnt: ficha aberta pelas Barras do Inventário mostra o botão Contar (caio 28/12) */
   function adrTxt(a){var m=/^R(\d+)A(\d)C(\d+)([DE])P(\d+)$/.exec(a);if(!m)return '';return tl('Coluna {0}',+m[3])+' · '+tl(m[4]==='D'?'Lado direito':'Lado esquerdo')+' · '+tl('Prateleira {0}',m[5])}
   function nf(v){return v==null?'—':Number(v).toLocaleString(LOC,{maximumFractionDigits:3})}
   function openFi(c){sxIdx();if(!sxM[c])return;fiCode=c;fi.hidden=false;fiRender();fi.querySelector('.cf-box').scrollTop=0;$('fi-x').focus()}
-  function closeFi(){fi.hidden=true;fiCode=null}
+  function closeFi(){fi.hidden=true;fiCode=null;fiCnt=null}
   function fiRender(){
     if(!fiCode)return;
     var e=sxM&&sxM[fiCode];if(!e){sxIdx();e=sxM[fiCode]}if(!e){closeFi();return}
@@ -3185,7 +3185,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +(fabOf(e)!=null?'<div class="fi-fb'+(fabOf(e)?'':' none')+'">'+FABI+'<div><span>'+tl('Fabricante')+'</span>'+(fabOf(e)?'<p>'+e.a.fab.map(function(f,i){var m=inf&&inf[6]?inf[6][i]:undefined;return m===undefined?'<b>'+esc(f)+'</b>':'<b class="fi-fm">'+m3dTag(m,26)+'<i class="fi-fn">'+esc(f)+'<small>'+esc(m3dNome(m))+'</small></i></b>'}).join('')+'</p>':'<p>'+tl('Fabricante não informado')+'</p>')+'</div></div>':'')
       +'<div class="fi-k">'
         +'<div class="fi-t"><span class="fi-tl">'+tl('Peso unitário')+'</span><b>'+(e.p>0?fmtG(e.p).replace(/ g$/,'<small>g</small>'):'—')+'</b><span class="fi-ts">'+(e.p>0?fmtKg(e.p):tl('Sem informação'))+'</span></div>'
-        +'<div class="fi-t"><span class="fi-tl">'+tl('Saldo no sistema')+'</span><b>'+(inf&&inf[0]!=null?nf(inf[0]):'—')+'</b><span class="fi-ts">'+(inf?esc(inf[1]||'')+(state.infT?' · '+esc(state.infT.split(',')[0].slice(0,5)):''):tl('Sem informação'))+'</span></div>'
+        +'<div class="fi-t"><span class="fi-tl">'+tl('Saldo no sistema')+'</span><b>'+(inf&&inf[0]!=null?nf(inf[0]):e.sv&&e.sv[0]!=null?nf(e.sv[0]):'—')+'</b><span class="fi-ts">'+(!inf&&e.sv?esc(e.sv[1]||''):inf?esc(inf[1]||'')+(state.infT?' · '+esc(state.infT.split(',')[0].slice(0,5)):''):tl('Sem informação'))+'</span></div>'
         +(inf&&inf[7]?'<div class="fi-t"><span class="fi-tl">'+tl('Preço no Protheus')+'</span><b class="fi-fm">'+m3dTag(inf[7][1],22)+esc({BRL:'R$ ',USD:'US$ ',CNY:'¥ ',EUR:'€ '}[inf[7][1]]||'')+inf[7][0].toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})+'</b><span class="fi-ts">'+esc(m3dNome(inf[7][1]))+' · '+tl('por')+' '+esc(inf[1]||'UN')+'</span></div>':'')
       +'</div>'
       +(at.length?'<section class="fi-s"><h3>'+tl('Características')+'</h3><dl class="fi-at">'+at.map(function(d){return '<div><dt>'+esc(tl(ADL[d]))+'</dt><dd>'+esc(av(e.a[d]))+'</dd></div>'}).join('')+'</dl></section>':'')
@@ -3200,6 +3200,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +(ad.length?'<section class="fi-s"><h3>'+tl('Também cadastrado em')+'</h3><ul class="fi-ad">'+ad.map(function(v){return '<li><span class="fi-ac">'+esc(v)+adQ(e.c,v)+'</span><span>'+esc((/^R(\d+)A(\d)/.exec(v)?tl('Rua {0}',/^R(\d+)/.exec(v)[1])+' · '+tl('Andar {0}',/^R\d+A(\d)/.exec(v)[1])+' · ':'')+adrTxt(v))+'</span></li>'}).join('')+'</ul></section>':'')
       +(inf&&(inf[2]||inf[3])?'<dl class="fi-x2">'+(inf[2]?'<div><dt>'+tl('Em pedido de compra')+'</dt><dd>'+nf(inf[2])+'</dd></div>':'')+(inf[3]?'<div><dt>'+tl('Embarcado')+'</dt><dd>'+nf(inf[3])+'</dd></div>':'')+'</dl>':'')
       +(state.aq&&state.aq[e.c]?'':'<p class="fi-n">'+esc(tl('O saldo é o total do código na Consulta de estoque de {0}; o sistema não informa a quantidade de cada endereço.',state.infT?state.infT.split(',')[0]:'—'))+'</p>')
+      +(fiCnt&&fiCnt.c===e.c?'<button class="btn fi-ct" type="button" id="fi-ct">'+esc(tl('Contar'))+'</button>':'')
       +'<button class="btn-ghost fi-cp" type="button" id="fi-cp">'+tl('Copiar código')+'</button>';
     $('fi-b').innerHTML=html;
     m3dMount($('fi-b'),true);
@@ -3208,6 +3209,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(e.target===fi||e.target.closest('#fi-x')){closeFi();return}
     var mc=e.target.closest('.fi-fm');if(mc){m3dGira(mc.querySelector('.m3d'));return}
     var b=e.target.closest('button');if(!b)return;
+    if(b.id==='fi-ct'&&fiCnt){var go=fiCnt.go;closeFi();go();return}
     if(b.id==='fi-cp'){var c=fiCode;try{navigator.clipboard.writeText(c).then(function(){toast(tl('Código copiado.'))},function(){})}catch(x){}return}
     if(b.dataset.go){var p=b.dataset.go.split('|');if(!rdocs[p[0]])return;closeFi();sel=p[0];sk=p[1];rf='all';keepSel();if(sxIn.value.trim())sxAway=true;sxSync();ruRender();openSheet(sk,+p[2])}
   });
@@ -3427,112 +3429,45 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivRo(a,b){var x=/^LD/.test(a),y=/^LD/.test(b);if(x!==y)return x?1:-1;return (parseInt(String(a).replace(/\D/g,''),10)-parseInt(String(b).replace(/\D/g,''),10))||(a<b?-1:a>b?1:0)}
   function ivD(id){if(/^LD/.test(id))return ivLDs()[id];if(IVZ[id])return ivZD[id]||(ivZD[id]={e:id,r:id.slice(1,3),a:id.slice(3),k:{G:{n:IVZ[id]}},g:{},z:1});return rdocs[id]}
   function ivIds(){if(ivArea==='ml')return Object.keys(ivLDs()).sort(ivRo);var a=ids().slice();Object.keys(IVZ).forEach(function(id){if(a.indexOf(id)<0)a.push(id)});a.sort();return ivArea==='ru'?a:a.concat(Object.keys(ivLDs()).sort(ivRo))}
-  /* ===== Usinagem: cena de estúdio em 3D (caio 28/12, 4ª rodada, pelo prompt dele) =====
-     Engrenagem de aço Z1=30 com 6 furos de alívio, cubo e eixo; engrenagem laranja anodizada Z2=18 com 4 furos e porca sextavada;
-     flange usinado em pé, girando devagar. PBR com mapas gerados na hora, reflexo de estúdio (PMREM), sombra de contato parada.
-     Roda só com a área aberta e visível, DPR até 1,5, nada é criado dentro do laço. O canvas é o mesmo a vida toda:
-     sair e voltar da área não recria a cena (era o "fica tudo branco"). */
-  var ivG={on:false,want:false,raf:0,vis:true,draw:null,cv:null};
-  function ivGearsRun(on){ivG.want=!!on&&!ivG.rm;if(on&&ivG.size)ivG.size();ivGTick()}
-  function ivGTick(){var go=ivG.want&&ivG.vis&&!document.hidden&&ivG.draw;if(go&&!ivG.on){ivG.on=true;var last=performance.now();(function f(now){if(!ivG.on)return;var dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;ivG.draw(dt);ivG.raf=requestAnimationFrame(f)})(last)}else if(!go&&ivG.on){ivG.on=false;cancelAnimationFrame(ivG.raf)}}
+  /* ===== Palco 3D ao vivo: Usinagem (engrenagens) e MACLED (luminárias) — caio 28/12 =====
+     A cena (vendor/stoq-3d.js) é feita uma vez por área e reaproveitada: sair e voltar não recria nem fica branco.
+     Roda só com a área aberta e visível; aba oculta ou fora da tela, para. DPR até 1,5, nada criado dentro do laço. */
+  var ivG={k:null,on:false,want:false,raf:0,sc:{}};
+  function ivGcur(){return ivG.k?ivG.sc[ivG.k]:null}
+  function ivGearsRun(on){var k=on&&(ivArea==='us'||ivArea==='ml')?ivArea:null;ivG.k=k;ivG.want=!!k&&!ivG.rm;var c=ivGcur();if(c&&c.size)c.size();ivGTick()}
+  function ivGTick(){var c=ivGcur(),go=!!(ivG.want&&c&&c.vis&&!document.hidden&&c.draw);
+    if(go&&!ivG.on){ivG.on=true;var last=performance.now();(function f(now){if(!ivG.on)return;var c=ivGcur();if(!c||!c.draw){ivG.on=false;return}var dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;c.draw(dt);ivG.raf=requestAnimationFrame(f)})(last)}
+    else if(!go&&ivG.on){ivG.on=false;cancelAnimationFrame(ivG.raf)}}
   document.addEventListener('visibilitychange',ivGTick);
-  function ivGears(sc){
-    if(ivG.cv){if(ivG.cv.parentNode!==sc)sc.appendChild(ivG.cv);if(ivG.draw)sc.classList.add('ia-live');return}
-    var cv=document.createElement('canvas');cv.className='ia-3d';cv.setAttribute('aria-hidden','true');sc.appendChild(cv);ivG.cv=cv;
+  function ivGears(sc,k){k=k||'us';var o=ivG.sc[k];
+    if(o){if(o.cv.parentNode!==sc)sc.appendChild(o.cv);if(o.draw)sc.classList.add('ia-live');return}
+    o=ivG.sc[k]={vis:true,cv:document.createElement('canvas')};var cv=o.cv;cv.className='ia-3d';cv.setAttribute('aria-hidden','true');sc.appendChild(cv);
     ivG.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-    import(new URL('vendor/three.module.min.js',location.href).href).then(function(T){
+    Promise.all([import(new URL('vendor/three.module.min.js',location.href).href),import(new URL('vendor/stoq-3d.js',location.href).href)]).then(function(x){var T=x[0],Q=x[1];
       var bg=getComputedStyle(document.body).backgroundColor||'#efeeec';
       var R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance'});
-      R.setClearColor(new T.Color(bg),1);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-      var S=new T.Scene(),D=[];function keep(x){D.push(x);return x}
-      /* --- 1. Mapas procedurais 512×512 (micro-usinagem) --- */
-      function cnv(f){var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');f(g);var t=keep(new T.CanvasTexture(c));t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
-      var rnd=(function(s){return function(){s=(s*16807)%2147483647;return s/2147483647}})(7);
-      /* torneado: anéis finos concêntricos (face de peça usinada no torno) */
-      var turned=cnv(function(g){g.fillStyle='#8a8a8a';g.fillRect(0,0,512,512);for(var r=2;r<364;r+=1.3){var v=110+rnd()*60|0;g.strokeStyle='rgba('+v+','+v+','+v+','+(.25+rnd()*.35)+')';g.lineWidth=.8;g.beginPath();g.arc(256,256,r,0,7);g.stroke()}});
-      /* escovado: riscos longos numa direção */
-      var brushed=cnv(function(g){g.fillStyle='#808080';g.fillRect(0,0,512,512);for(var i=0;i<2600;i++){var y=rnd()*512,v=100+rnd()*80|0;g.fillStyle='rgba('+v+','+v+','+v+','+(.15+rnd()*.3)+')';g.fillRect(rnd()*512-200,y,120+rnd()*400,.7+rnd()*.8)}});
-      /* jateado: granulado fino (alumínio anodizado) */
-      var blasted=cnv(function(g){var im=g.createImageData(512,512),d=im.data;for(var i=0;i<d.length;i+=4){var v=112+(rnd()*36|0);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}g.putImageData(im,0,0)});
-      blasted.repeat.set(3,3);
-      /* --- 3. Materiais PBR (nada de cor chapada) --- */
-      var mSteel=keep(new T.MeshPhysicalMaterial({color:0xA8B1BA,metalness:.9,roughness:.32,roughnessMap:turned,bumpMap:turned,bumpScale:.006,clearcoat:.12,clearcoatRoughness:.35}));
-      var mSteelB=keep(new T.MeshPhysicalMaterial({color:0xA8B1BA,metalness:.9,roughness:.34,roughnessMap:brushed,bumpMap:brushed,bumpScale:.006,clearcoat:.12,clearcoatRoughness:.35}));
-      var mOrange=keep(new T.MeshPhysicalMaterial({color:0xE86B24,metalness:.62,roughness:.36,roughnessMap:blasted,bumpMap:blasted,bumpScale:.004,clearcoat:.25,clearcoatRoughness:.4}));
-      var mShaft=keep(new T.MeshPhysicalMaterial({color:0x1C2026,metalness:.78,roughness:.38,roughnessMap:brushed}));
-      var mZinc=keep(new T.MeshPhysicalMaterial({color:0x7F8892,metalness:.85,roughness:.28,roughnessMap:blasted}));
-      /* --- Estúdio: softbox em cima, painel frio do lado, contraluz quente (PMREM 256 px, sem HDRI) --- */
-      var es=new T.Scene();es.background=new T.Color(0x9aa0a6);
-      function box(c,i,x,y,z,w,h){var m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);keep(m.geometry);keep(m.material)}
-      box(0xffffff,6,0,9,1,9,4);box(0xdfe9ff,2.6,-8,3,2,3,7);box(0xffe7d1,2.2,7,2.5,-4,3,6);box(0xffffff,1.4,0,2,9,12,2.2);
-      var esf=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshBasicMaterial({color:0xd9d9d6}));esf.rotation.x=-Math.PI/2;esf.position.y=-2.5;es.add(esf);keep(esf.geometry);keep(esf.material);
-      var pm=new T.PMREMGenerator(R),envRT=pm.fromScene(es,.035,.1,100,{size:256});S.environment=envRT.texture;pm.dispose();
-      var K=new T.DirectionalLight(0xffffff,1.25);K.position.set(3,4.2,3);S.add(K);
-      S.add(new T.HemisphereLight(0xf3f5f8,0x8d8a84,.35));
-      /* --- 2. Geometria: engrenagem de dente evolvente com chanfro fino --- */
-      function gear(z,m,th,holes,hr){var rp=z*m/2,ra=rp+m,rf=rp-1.25*m,rb=rp*Math.cos(20*Math.PI/180),r0=Math.max(rb,rf),sh=new T.Shape(),tw=Math.PI*2/z,n=5;
-        function inv(r){var a=Math.sqrt(Math.max(0,r*r/(rb*rb)-1));return a-Math.atan(a)}
-        var half=Math.PI/(2*z)+inv(rp),first=true;
-        for(var i=0;i<z;i++){var c0=i*tw,P=[[rf,c0-tw/2]];
-          for(var j=0;j<=n;j++){var r=r0+(ra-r0)*j/n;P.push([r,c0-half+inv(r)])}
-          for(j=n;j>=0;j--){r=r0+(ra-r0)*j/n;P.push([r,c0+half-inv(r)])}
-          P.forEach(function(p){var x=Math.cos(p[1])*p[0],y=Math.sin(p[1])*p[0];if(first){sh.moveTo(x,y);first=false}else sh.lineTo(x,y)})}
-        sh.closePath();
-        var b=new T.Path();b.absarc(0,0,rp*.2,0,Math.PI*2,true);sh.holes.push(b);
-        for(var h=0;h<holes;h++){var a=h/holes*Math.PI*2+tw/2,p=new T.Path(),cx=Math.cos(a)*rp*.56,cy=Math.sin(a)*rp*.56;p.absarc(cx,cy,rp*hr,0,Math.PI*2,true);sh.holes.push(p)}
-        var g=keep(new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:m*.09,bevelSize:m*.07,bevelSegments:2,curveSegments:10}));
-        g.translate(0,0,-th/2);g.rotateX(-Math.PI/2);g.computeVertexNormals();return {g:g,rp:rp,ra:ra}}
-      var Z1=30,Z2=18,MOD=.1,A=gear(Z1,MOD,.36,6,.17),B=gear(Z2,MOD,.36,4,.16);
-      var gA=new T.Group(),gB=new T.Group();gA.add(new T.Mesh(A.g,mSteel));gB.add(new T.Mesh(B.g,mOrange));
-      /* cubo (colar) e eixo alto da engrenagem de aço */
-      var hub=new T.Mesh(keep(new T.CylinderGeometry(A.rp*.34,A.rp*.36,.62,48)),mSteelB);hub.position.y=.08;gA.add(hub);
-      var hubC=new T.Mesh(keep(new T.TorusGeometry(A.rp*.345,.018,8,48)),mSteel);hubC.rotation.x=Math.PI/2;hubC.position.y=.39;gA.add(hubC);
-      var shaft=new T.Mesh(keep(new T.CylinderGeometry(A.rp*.2,A.rp*.2,1.5,40)),mShaft);shaft.position.y=.6;gA.add(shaft);
-      var shC=new T.Mesh(keep(new T.CylinderGeometry(A.rp*.17,A.rp*.2,.05,40)),mShaft);shC.position.y=1.375;gA.add(shC);
-      /* porca sextavada zincada com chanfro */
-      var nS=new T.Shape();for(var k=0;k<6;k++){var aa=k/6*Math.PI*2+Math.PI/6,rr=B.rp*.36;if(k)nS.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr);else nS.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}
-      var nH=new T.Path();nH.absarc(0,0,B.rp*.15,0,Math.PI*2,true);nS.holes.push(nH);
-      var nG=keep(new T.ExtrudeGeometry(nS,{depth:.2,bevelEnabled:true,bevelThickness:.025,bevelSize:.022,bevelSegments:2,curveSegments:12}));nG.rotateX(-Math.PI/2);
-      var nut=new T.Mesh(nG,mZinc);nut.position.y=.2;gB.add(nut);
-      var bolt=new T.Mesh(keep(new T.CylinderGeometry(B.rp*.14,B.rp*.14,.5,24)),mZinc);bolt.position.y=.25;gB.add(bolt);
-      /* centros na distância exata dos círculos primitivos */
-      var dist=A.rp+B.rp,PH=-.42;gA.position.set(-1.05,.21,.15);gB.position.set(gA.position.x+dist*Math.cos(PH),gA.position.y,gA.position.z-dist*Math.sin(PH));
-      /* flange usinado em pé, de 3/4 */
-      var fR=.95,fS=new T.Shape();fS.absarc(0,0,fR,0,Math.PI*2,false);var fh=new T.Path();fh.absarc(0,0,.3,0,Math.PI*2,true);fS.holes.push(fh);
-      for(k=0;k<8;k++){var fa=k/8*Math.PI*2+Math.PI/8,fp=new T.Path();fp.absarc(Math.cos(fa)*.72,Math.sin(fa)*.72,.075,0,Math.PI*2,true);fS.holes.push(fp)}
-      var fG=keep(new T.ExtrudeGeometry(fS,{depth:.16,bevelEnabled:true,bevelThickness:.022,bevelSize:.02,bevelSegments:2,curveSegments:16}));fG.translate(0,0,-.08);
-      var fl=new T.Group(),fd=new T.Group();fd.add(new T.Mesh(fG,mSteel));
-      var bS=new T.Shape();bS.absarc(0,0,.5,0,Math.PI*2,false);var bH=new T.Path();bH.absarc(0,0,.3,0,Math.PI*2,true);bS.holes.push(bH);
-      var bG=keep(new T.ExtrudeGeometry(bS,{depth:.2,bevelEnabled:true,bevelThickness:.02,bevelSize:.018,bevelSegments:2,curveSegments:16}));bG.translate(0,0,.08);fd.add(new T.Mesh(bG,mSteel));
-      fl.add(fd);fl.position.set(gB.position.x+1.55,fR+.02,gB.position.z-.55);fl.rotation.y=-.62;
-      S.add(gA,gB,fl);
-      /* sombras de contato paradas (planos com gradiente radial, custo zero por quadro) */
-      var shT=cnv(function(g){var gr=g.createRadialGradient(256,256,0,256,256,256);gr.addColorStop(0,'rgba(0,0,0,.62)');gr.addColorStop(.55,'rgba(0,0,0,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.clearRect(0,0,512,512);g.fillStyle=gr;g.fillRect(0,0,512,512)});shT.colorSpace=T.SRGBColorSpace;
-      var shM=keep(new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false,opacity:.55})),shG=keep(new T.PlaneGeometry(1,1));
-      function shadow(x,z,w,d){var p=new T.Mesh(shG,shM);p.rotation.x=-Math.PI/2;p.position.set(x,.001,z);p.scale.set(w,d,1);S.add(p)}
-      shadow(gA.position.x,gA.position.z,A.ra*2.5,A.ra*2.5);shadow(gB.position.x,gB.position.z,B.ra*2.6,B.ra*2.6);shadow(fl.position.x+.05,fl.position.z+.05,2.1,.7);
-      /* --- Câmera com paralaxe suave pelo ponteiro --- */
-      var C=new T.PerspectiveCamera(26,2,.1,60),look=new T.Vector3(.05,.35,-.1),base=new T.Vector3(),px=0,py=0,tx=0,ty=0;
-      function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));R.setSize(w,h,false);C.aspect=w/h;var f=C.aspect<1.7?1.55:C.aspect<2.2?1.18:1;base.set(.3*f,3.3*f,7.4*f);C.updateProjectionMatrix()}
+      R.setClearColor(new T.Color(bg),1);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=k==='ml'?1:1.05;
+      R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+      var S=new T.Scene(),D=[],U=Q.ivG3(T,R,S,D),M=(k==='ml'?Q.ivSceneMl:Q.ivSceneUs)(T,S,U);
+      var C=new T.PerspectiveCamera(26,2,.1,60),base=[0,0,8],px=0,py=0,tx=0,ty=0;
+      function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));R.setSize(w,h,false);C.aspect=w/h;base=M.base(C.aspect);C.updateProjectionMatrix()}
+      function frame(){px+=(tx-px)*.05;py+=(ty-py)*.05;C.position.set(base[0]+px*.45,base[1]-py*.25,base[2]);C.lookAt(M.look);M.pose();R.render(S,C)}
       size();addEventListener('resize',size);
       addEventListener('pointermove',function(e){if(!ivG.on)return;tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
-      /* --- 4. Engrenamento exato: ω2 = −ω1·Z1/Z2; a fase põe um dente de Z1 no vão de Z2 --- */
-      var W1=.2,W2=-W1*Z1/Z2,WF=.25,aA=PH,aB=PH+Math.PI+Math.PI/Z2,aF=0;
-      function pose(){gA.rotation.y=aA;gB.rotation.y=aB;fd.rotation.z=aF;px+=(tx-px)*.05;py+=(ty-py)*.05;C.position.set(base.x+px*.45,base.y-py*.25,base.z);C.lookAt(look)}
-      ivG.size=function(){size();if(!ivG.on){pose();R.render(S,C)}};
-      ivG.draw=function(dt){aA+=W1*dt;aB+=W2*dt;aF+=WF*dt;pose();R.render(S,C)};
-      ivG.dispose=function(){ivGearsRun(false);D.forEach(function(x){if(x.dispose)x.dispose()});envRT.dispose();R.dispose();ivG.draw=null};
-      pose();R.render(S,C);sc.classList.add('ia-live');
-      if(window.IntersectionObserver)new IntersectionObserver(function(e){ivG.vis=e[e.length-1].isIntersecting;ivGTick()}).observe(cv);
+      o.size=function(){size();if(!ivG.on)frame()};
+      o.draw=function(dt){M.tick(dt);frame()};
+      o.dispose=function(){if(ivG.k===k)ivGearsRun(false);D.forEach(function(x){if(x&&x.dispose)x.dispose()});S.traverse(function(x){if(x.geometry)x.geometry.dispose()});R.dispose();o.draw=null};
+      if(ivG.rm)M.tick(4);frame();if(cv.parentNode)cv.parentNode.classList.add('ia-live');
+      if(window.IntersectionObserver)new IntersectionObserver(function(e){o.vis=e[e.length-1].isIntersecting;ivGTick()}).observe(cv);
       ivGTick();
     }).catch(function(){/* sem WebGL ou sem módulo: fica a imagem parada */});
   }
   /* Palco do topo: rack 3D só nas Ruas; Containers, MACLED e Usinagem mostram o render da área (imagem parada, sem gastar bateria) */
   function ivStage(){var st=$('stage');if(!st)return;var a=null;IVAR.forEach(function(x){if(x.k===ivArea)a=x});
     var sc=st.querySelector('.sc-ia');if(!sc){sc=document.createElement('div');sc.className='sc sc-ia';st.appendChild(sc)}
-    if(tab==='inv'){st.dataset.ia=ivArea;if(a&&(a.k==='ml'||a.k==='us')&&sc.dataset.k!==a.k){sc.dataset.k=a.k;sc.classList.remove('ia-live');sc.innerHTML=a.k==='us'?'<img src="areas/usinagem.webp" alt="" decoding="async" class="ia-st">':'<img src="areas/'+a.img+'.webp" alt="" decoding="async">';sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in')}
-      if(a&&a.k==='us')ivGears(sc);
-      ivGearsRun(ivArea==='us');
+    if(tab==='inv'){st.dataset.ia=ivArea;if(a&&(a.k==='ml'||a.k==='us')&&sc.dataset.k!==a.k){sc.dataset.k=a.k;sc.classList.remove('ia-live');sc.innerHTML=a.k==='us'?'<img src="areas/usinagem.webp" alt="" decoding="async" class="ia-st">':'<img src="areas/'+a.img+'.webp" alt="" decoding="async" class="ia-st">';sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in')}
+      if(a&&(a.k==='us'||a.k==='ml'))ivGears(sc,a.k);
+      ivGearsRun(ivArea==='us'||ivArea==='ml');
       /* Containers: volta o container 3D antigo da aba Containers, girando */
       var cx=st.querySelector('.sc-ct .cx');if(cx)cx.classList.toggle('cx-off',ivArea!=='cn');
       if(rk)rk.active(ivArea==='ru');if(h1)h1.classList.toggle('ttl-lg',ivArea==='cn');var w=h1&&h1.querySelector('.ttl-w');if(w){h1.firstChild.textContent=tt(ivArea==='ru'?'Inventário das':ivArea==='us'?'Inventário da':ivArea==='ml'?'Inventário da':'Inventário dos');w.textContent=ivArea==='ml'?'MACLED':tt(a.n)}}
@@ -3653,7 +3588,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* caio 28/12: o Inventário se divide em quatro áreas, cada uma com marca, cor e render próprios.
      Dentro de cada área: Inventário, Etiquetas e Avulso. ivMode continua sendo a tela de baixo. */
   var IVAR=[
-    {k:'ru',n:'Ruas',s:'Estantes R01 a R16',img:'',
+    {k:'ru',n:'Ruas',s:'R01 a R18',img:'',
       svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 5v38M41 5v38" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 17h34M7 30h34M7 43h34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="10" y="8" width="9" height="7" rx="1.2" fill="currentColor" opacity=".35"/><rect x="21" y="8" width="9" height="7" rx="1.2" fill="var(--ac)"/><rect x="10" y="21" width="12" height="7" rx="1.2" fill="currentColor" opacity=".35"/><rect x="26" y="34" width="12" height="7" rx="1.2" fill="currentColor" opacity=".35"/></svg>'},
     {k:'cn',n:'Containers',s:'Pátio C01 a C80',img:'container',
       svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 17l14-7 24 7v19L29 43 5 36z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M5 17l24 7 14-7M29 24v19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 21.5v12M14.5 22.8v12M19 24.1v12M23.5 25.4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M33 26.5v11M38 24v11" stroke="var(--ac)" stroke-width="2.6" stroke-linecap="round"/></svg>'},
@@ -3928,11 +3863,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var p=[tk[i]];if(tk[i+1]==='X'&&ivBrDim(tk[i+2])!=null)p.push(tk[i+2]);
     var mm=p.some(function(x){return /MM$/.test(x||'')});
     p.forEach(function(x){if(x==null)return;var v=mm&&!/MM$/.test(x)?ivBrDim(x+'MM'):ivBrDim(x);if(v!=null)out.push(v)});
+    out.txt=p.filter(function(x){return x!=null}).map(function(x){x=x.replace(/^(\d)(\d)\/(\d+)$/,function(m,a,b,c){return +(a+b)>+c?a+'.'+b+'/'+c:m});return mm?x.replace(/MM$/,'')+(/MM$/.test(x)||p.length<2?' mm':''):x+'"'}).join(' × ');
     return out}
   function ivBarras(){var seen={},L=[];
     function add(c,d){c=String(c||'').trim().toUpperCase();d=String(d||'').trim().toUpperCase();if(!c||seen[c])return;
       if(!/^BARRA\s+(DE\s+COBRE|CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
-      var z=ivBrSz(d),f=/^BARRA\s+(\w+)/.exec(d);L.push({c:c,d:d,k:k,f:f?f[1]:'',a:z[0]==null?1e9:z[0],b:z[1]||0})}
+      var z=ivBrSz(d),f=/^BARRA\s+(?:DE\s+)?(\w+)/.exec(d);L.push({c:c,d:d,k:k,f:f?f[1]:'',a:z[0]==null?1e9:z[0],b:z[1]||0,sz:z.txt||''})}
     Object.keys(IVP).forEach(function(c){add(c,IVP[c][0])});
     if(state.px)Object.keys(state.px).forEach(function(c){add(c,state.px[c]&&state.px[c][0])});
     if(state.ct)Object.keys(state.ct).forEach(function(c){add(c,state.ct[c]&&state.ct[c][0])});
@@ -3941,19 +3877,23 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(!tabs.length)return '<section class="panel iv-usd"><p class="iv-cxe">'+esc(tl('Nenhuma barra no Protheus ainda. Elas aparecem quando a lista do Protheus carregar.'))+'</p></section>';
     if(!tabs.some(function(m){return m[0]===ivBm}))ivBm=tabs[0][0];
     var L=BRS.filter(function(b){return b.k===ivBm});
-    return '<section class="panel iv-brp"><header class="iv-brh"><h3>'+esc(tl('Barras'))+'</h3><p>'+esc(tl('Em ordem de tamanho, da menor para a maior'))+'</p></header>'
-      +'<div class="iv-brt" role="tablist">'+tabs.map(function(m){return '<button type="button" role="tab" data-ivbm="'+m[0]+'" aria-selected="'+(m[0]===ivBm)+'">'+esc(tl(m[1]))+'<small>'+m[2]+'</small></button>'}).join('')+'</div>'
-      +'<ol class="iv-brl">'+L.map(function(b,j){var r=ivZr(H,'BR|'+b.c),i=ivInfo(b.c);
-        return '<li style="--i:'+Math.min(j,14)+'"><button type="button" class="iv-br" data-ivbr="'+esc(b.c)+'" data-v="'+(r?'ct':'todo')+'"><span class="iv-brn"><small>'+esc(tl('Barra'))+'</small><b>'+(j+1)+'</b></span>'
-          +'<span class="iv-bri"><span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><code>'+esc(b.c)+'</code></span>'
-          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+esc(tl('contado'))+' '+ivF(r.qt)+' '+esc(r.un||'')+'</span>':'<span class="iv-pr-go">'+esc(tl('Contar'))+' ›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
+    var dn=L.filter(function(b){return ivZr(H,'BR|'+b.c)}).length,FN={CHATA:'Chata',REDONDA:'Redonda',SEXTAVADA:'Sextavada',QUADRADA:'Quadrada'};
+    return '<section class="panel iv-brp" data-m="'+ivBm+'"><header class="iv-brh"><h3>'+esc(tl('Barras'))+'</h3><p class="iv-brc"><b>'+dn+'</b>/'+L.length+' '+esc(tl('contadas'))+'</p></header>'
+      +'<div class="iv-brt" role="tablist" aria-label="'+esc(tl('Material'))+'">'+tabs.map(function(m){return '<button type="button" role="tab" data-ivbm="'+m[0]+'" data-m="'+m[0]+'" aria-selected="'+(m[0]===ivBm)+'"><i aria-hidden="true"></i>'+esc(tl(m[1]))+'<small>'+m[2]+'</small></button>'}).join('')+'</div>'
+      +'<ol class="iv-brl">'+L.map(function(b,j){var r=ivZr(H,'BR|'+b.c),i=ivInfo(b.c),fm=FN[b.f]?tl(FN[b.f])+(/FURO/.test(b.d)?' '+tl('furada'):''):tl('Barra');
+        return '<li style="--i:'+Math.min(j,14)+'"><button type="button" class="iv-br" data-ivbr="'+esc(b.c)+'" data-v="'+(r?'ct':'todo')+'"><span class="iv-brn" aria-label="'+esc(tl('Barra')+' '+(j+1))+'"><small>'+esc(tl('Barra'))+'</small><b>'+(j+1)+'</b></span>'
+          +'<span class="iv-bri"><span class="iv-brs"><b>'+esc(b.sz||'—')+'</b><em>'+esc(fm)+'</em></span><span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><code>'+esc(b.c)+'</code></span>'
+          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+ivF(r.qt)+' '+esc(r.un||'')+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
   function ivUgOpen(n){var g=ivLcS.us,key=g+'|G'+n,zr=ivZr(ivHist(),key),c=zr&&!zr.sc&&!zr.vz?zr.cod:'';ivOpen(c,'AV',null,null,zr&&zr.ea||g+'G'+('00'+n).slice(-3),key)}
   document.addEventListener('click',function(e){if(!vinv||vinv.hidden)return;var t=e.target;if(!vinv.contains(t))return;
     var cx=t.closest('[data-ivcx]');if(cx){var g=cx.dataset.ivcx;if(ivWide()&&ivLcS.cn===g){ivLcS.cn=null;invRender()}else ivCxOpen(g);return}
     var f=t.closest('[data-ivcf]');if(f){ivCnF=f.dataset.ivcf;invRender();return}
     var ad=t.closest('[data-ivadd]');if(ad){ivCxAdd(ad.dataset.ivadd);return}
     var bm=t.closest('[data-ivbm]');if(bm){ivBm=bm.dataset.ivbm;invRender();return}
-    var br=t.closest('[data-ivbr]');if(br){var bc=br.dataset.ivbr,bz=ivZr(ivHist(),'BR|'+bc);ivOpen(bc,'AV',null,null,bz&&bz.ea||'','BR|'+bc);return}
+    var br=t.closest('[data-ivbr]');if(br){var bc=br.dataset.ivbr,go=function(){var bz=ivZr(ivHist(),'BR|'+bc);ivOpen(bc,'AV',null,null,bz&&bz.ea||'','BR|'+bc)};
+      /* caio 28/12: primeiro a ficha (como na pesquisa), com o botão Contar; sem ficha no relatório, vai direto à contagem */
+      sxIdx();if(sxM&&!sxM[bc]&&IVP&&IVP[bc]){var bb=mkBase(bc,IVP[bc][0],state.tr||{}),be={},bk;for(bk in bb)be[bk]=bb[bk];be.p=null;be.pos=[];be.a={};for(bk in bb.a)be.a[bk]=bb.a[bk];be.ad=((state.ad&&state.ad[bc])||[]).slice();be.sv=[IVP[bc][2],IVP[bc][1]];sxM[bc]=be}
+      if(sxM&&sxM[bc]){fiCnt={c:bc,go:go};openFi(bc)}else go();return}
     var g2=t.closest('[data-ivlg]');if(g2){ivLcS[ivMode]=g2.dataset.ivlg;ivLcQ0='';invRender();return}
     var ug=t.closest('[data-ivug]');if(ug){ivUgOpen(+ug.dataset.ivug);return}
     var it=t.closest('[data-ivlc]');if(it)ivOpen(it.dataset.ivlc,'AV',null,null,it.dataset.ivlce)});
