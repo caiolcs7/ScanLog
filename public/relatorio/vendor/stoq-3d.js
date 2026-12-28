@@ -121,7 +121,7 @@ export function ivSceneUs(T,S,U){var keep=U.keep,mesh=U.mesh;
     U.blob(gA.position.x,.002,gA.position.z,A.ra*2.4,A.ra*2.4,.35);U.blob(gB.position.x,.002,gB.position.z,B.ra*2.5,B.ra*2.5,.35);
     /* engrenamento: ω2 = −ω1·Z1/Z2; fase com um dente de Z1 no vão de Z2 */
     var W1=.2,W2=-W1*Z1/Z2,WF=.25,aA=PH0,aB=PH0+Math.PI+Math.PI/Z2,aF=0;
-    return {look:new T.Vector3(.2,.3,-.1),base:function(as){var f=as<1.7?1.5:as<2.2?1.15:1;return [.4*f,3.1*f,7*f]},
+    return {look:new T.Vector3(0,.25,-.1),base:function(as){var f=Math.max(1.12,2.85/as);return [0,3.2*f,7*f]},
       pose:function(){gA.rotation.y=aA;gB.rotation.y=aB;fd.rotation.z=aF},
       tick:function(dt){aA+=W1*dt;aB+=W2*dt;aF+=WF*dt}}}
 
