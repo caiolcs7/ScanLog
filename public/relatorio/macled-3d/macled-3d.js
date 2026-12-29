@@ -40,8 +40,8 @@ const LINES = [
   xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 2, bw: 1.1, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4D', xf: 22.0, f: -1, z0: -2.5, nb: 4, bw: 2.15, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
   xl({ id: 'LD4B', zf: -9.4, f: -1, xs: 14.6, nb: 6, bw: 1.25, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  zl({ id: 'LD4DN', xf: 22.0, f: -1, z0: -11.1, nb: 1, bw: 1.6, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 12, bw: 1.08, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
+  zl({ id: 'LD4DN', xf: 22.0, f: -1, z0: -11.1, nb: 2, bw: 1.4, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 12, bw: 1.0, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
 ];
 LINES.forEach((L) => { L.bw = L.bw || BW; L.z1 = L.z0 - L.nb * L.bw; L.c = Math.cos(L.rot); L.s = Math.sin(L.rot); });
 /* local -> mundo */
