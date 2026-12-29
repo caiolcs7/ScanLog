@@ -1702,5 +1702,5 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 .iv-brk{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .iv-brq2{font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ok) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
 /* sugestões do campo Código/descritivo no Avulso */
-.iv-cs{display:grid;gap:6px;margin:-4px 0 12px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
-.iv-cs:empty{display:none}
+.iv-csg{display:grid;gap:6px;margin:-4px 0 12px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.iv-csg:empty{display:none}

@@ -3535,7 +3535,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivNum(s){s=String(s==null?'':s).trim().replace(/\s+/g,'').replace(/[^\d.,-]/g,'');if(!s||!/\d/.test(s))return null;
     var c=s.lastIndexOf(','),p=s.lastIndexOf('.');if(c>=0&&p>=0){s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(c>=0)s=s.replace(/\./g,'').replace(',','.');
     var v=Number(s);return isFinite(v)?v:NaN}
-  function ivF(v,dec){return (+v).toLocaleString(LOC,{minimumFractionDigits:0,maximumFractionDigits:dec==null?3:dec})}
+  function ivF(v,dec){if(v==null||v==='')return '—';return (+v).toLocaleString(LOC,{minimumFractionDigits:0,maximumFractionDigits:dec==null?3:dec})}
   function ivSg(v,dec){return (v>0?'+':v<0?'−':'')+ivF(Math.abs(v),dec)}
   function ivWhen(t){var d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
   /* Mesmo critério do Relatório para o "PESO ..." do descritivo (sem unidade = kg) */
@@ -3908,7 +3908,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +'<ol class="iv-brl">'+L.map(function(b,j){var r=ivZr(H,'BR|'+b.c),i=ivInfo(b.c),fm=FN[b.f]?tl(FN[b.f])+(/FURO/.test(b.d)?' '+tl('furada'):''):tl('Barra');
         return '<li style="--i:'+Math.min(j,14)+'"><button type="button" class="iv-br" data-ivbr="'+esc(b.c)+'" data-v="'+(r?'ct':'todo')+'"><span class="iv-brn" aria-label="'+esc(tl('Barra')+' '+(j+1))+'"><small>'+esc(tl('Barra'))+'</small><b>'+(j+1)+'</b></span>'
           +'<span class="iv-bri"><span class="iv-brs"><b>'+esc(b.sz||'—')+'</b><em>'+esc(fm)+'</em></span><span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><span class="iv-brk"><code>'+esc(b.c)+'</code>'+(function(){var v=IVP[b.c];return v&&+v[2]>0?'<span class="iv-brq2">'+esc(ivF(+v[2])+' '+String(v[1]||'UN').toUpperCase())+'</span>':''})()+'</span></span>'
-          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+ivF(r.qt)+' '+esc(r.un||'')+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
+          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+(r.so?esc(tl('só código')):ivF(r.qt)+' '+esc(r.un||''))+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
   function ivUgOpen(n){var g=ivLcS.us,key=g+'|G'+n,zr=ivZr(ivHist(),key),c=zr&&!zr.sc&&!zr.vz?zr.cod:'';ivOpen(c,'AV',null,null,zr&&zr.ea||g+'G'+('00'+n).slice(-3),key)}
   document.addEventListener('click',function(e){if(!vinv||vinv.hidden)return;var t=e.target;if(!vinv.contains(t))return;
     var cx=t.closest('[data-ivcx]');if(cx){var g=cx.dataset.ivcx;if(ivWide()&&ivLcS.cn===g){ivLcS.cn=null;invRender()}else ivCxOpen(g);return}
@@ -3996,7 +3996,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         res=big+cmp}
       else res='<dl class="iv-cmp"><div><dt>'+esc(tl('Saldo no Protheus'))+'</dt><dd>'+(i.sd==null?'—':ivF(i.sd)+' '+esc(un))+'</dd></div></dl>';
       return res}
-    function okTxt(o,hh){return st.arm&&o.qt!=null?tl('Confirmar {0} {1}',ivF(o.qt),i.un):hh.length?tl('Salvar recontagem'):tl('Salvar contagem')}
+    function okTxt(o,hh){if(o.qt==null&&c&&!o.err)return st.arm?tl('Confirmar só o código'):tl('Salvar só o código');return st.arm&&o.qt!=null?tl('Confirmar {0} {1}',ivF(o.qt),i.un):hh.length?tl('Salvar recontagem'):tl('Salvar contagem')}
     function paint(){
       var ob=w.querySelector('.cf-box'),sy=ob?ob.scrollTop:0;
       var o=calc(),hh=hist(),un=i.un,tara=taraDe(st.ta),out=totalOutros();
@@ -4011,7 +4011,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         :'<label class="iv-f iv-big"><span class="iv-l">'+esc(tl('Quantidade contada ({0})',ivUnN(un).toLowerCase()))+'</span><input id="iv-qt" type="text" inputmode="decimal" value="'+esc(st.qt)+'" placeholder="0"></label>';
       var res=resHtml(o);
       var hs=hh.length?'<details class="iv-h"><summary>'+esc(tl(hh.length>1?'{0} contagens anteriores':'{0} contagem anterior',hh.length))+'</summary><ol>'+hh.map(function(x,j){return '<li><b>'+(j+1)+'ª</b> '+ivF(x.qt)+' '+esc(x.un||un)+' · '+ivWhen(x.t)+(x.m==='p'?' · '+esc(tl(taraDe(x.ta).n))+' '+ivF(x.br)+' kg':'')+'</li>'}).join('')+'</ol></details>':'';
-      var cdF=pk0&&st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Código ou descritivo (opcional)'))+'</span><input id="iv-cd" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" value="'+esc(c)+'" placeholder="'+esc(tl('Digite o código ou o descritivo'))+'"></label><div class="iv-cs" id="iv-cs" role="listbox" aria-label="'+esc(tl('Sugestões'))+'"></div>':'';
+      var cdF=pk0&&st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Código ou descritivo (opcional)'))+'</span><input id="iv-cd" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" value="'+esc(c)+'" placeholder="'+esc(tl('Digite o código ou o descritivo'))+'"></label><div class="iv-csg" id="iv-cs" role="listbox" aria-label="'+esc(tl('Sugestões'))+'"></div>':'';
       var eaF=st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Endereço (opcional)'))+'</span><input id="iv-ea" type="text" autocapitalize="characters" spellcheck="false" value="'+esc(st.ea||'')+'" placeholder="'+esc(tl('ex.: R14A1C01EP01 ou R14A1G05'))+'"></label>':'';
       var who='';
       w.innerHTML='<div class="cf-box iv" role="dialog" aria-modal="true" aria-labelledby="iv-t">'
@@ -4021,12 +4021,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         +'<div class="seg seg2 iv-md" role="group" aria-label="'+esc(tl('Como contar'))+'"><button type="button" data-ivmd="p" aria-pressed="'+(st.m==='p')+'">'+esc(tl('Pesar'))+'</button><button type="button" data-ivmd="q" aria-pressed="'+(st.m==='q')+'">'+esc(tl('Só quantidade'))+'</button></div>'
         +taras+'<div class="iv-in">'+puF+main+'</div>'
         +'<div class="iv-res" aria-live="polite">'+res+'</div>'+hs+who
-        +'<div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn'+(st.arm?' iv-arm':'')+'" type="button" id="iv-ok"'+(o.qt==null||o.err?' disabled':'')+'>'+esc(okTxt(o,hh))+'</button></div></div>';
+        +'<div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn'+(st.arm?' iv-arm':'')+'" type="button" id="iv-ok"'+((o.qt==null&&!c)||o.err?' disabled':'')+'>'+esc(okTxt(o,hh))+'</button></div></div>';
       var nb=w.querySelector('.cf-box');if(nb&&sy)nb.scrollTop=sy;
     }
     /* Enquanto digita: troca só o resultado e o botão (não perde o foco nem fecha o teclado) */
     function inputOnly(){var o=calc(),r=w.querySelector('.iv-res'),b=$('iv-ok'),em=w.querySelector('.iv-pu em');if(r)r.innerHTML=resHtml(o);
-      if(b){b.disabled=o.qt==null||!!o.err;b.textContent=okTxt(o,hist());b.classList.toggle('iv-arm',st.arm)}
+      if(b){b.disabled=(o.qt==null&&!c)||!!o.err;b.textContent=okTxt(o,hist());b.classList.toggle('iv-arm',st.arm)}
       if(em&&st.pm){em.textContent=tl('digitado');em.dataset.x='ed'}}
     w.addEventListener('input',function(e){var t=e.target;if(t.id==='iv-br')st.br=t.value;else if(t.id==='iv-qt')st.qt=t.value;else if(t.id==='iv-pu'){st.pu=t.value;st.pm=true}else if(t.id==='iv-nm'){st.nm=t.value;return}else if(t.id==='iv-ea'){st.ea=t.value;return}else return;st.arm=false;inputOnly()});
     /* código digitado no galão sem código: reabre com descritivo/peso/saldo dele, mantendo endereço */
@@ -4059,12 +4059,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(b.hasAttribute('data-ivds')){st.ds=!st.ds;ivDsT(b,st.ds);return}
       if(b.dataset.ivfa){st.fa=b.dataset.ivfa;st.arm=false;paint();return}
       if(b.dataset.ivc){ivOpen(b.dataset.ivc,endK,r,cs);return}
-      if(b.id==='iv-ok'){var o=calc();if(o.qt==null||o.err)return;
+      if(b.id==='iv-ok'){var o=calc();if((o.qt==null&&!c)||o.err)return;
         if(faL().length>1&&!st.fa){var fe=$('iv-fa');if(fe){fe.classList.add('iv-need');fe.scrollIntoView({block:'center',behavior:'smooth'})}toast(tl('Escolha o endereço completo.'));return}
         if(!st.arm){st.arm=true;inputOnly();clearTimeout(st.at);st.at=setTimeout(function(){if(ivW===w&&st.arm){st.arm=false;inputOnly()}},5000);return}
         var rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),cod:c,end:st.end,lb:lbOf(st.end),r:r||null,m:st.m,ta:st.ta,tk:o.t.kg,br:o.br,pu:i.un==='KG'?null:o.pu,pm:!!st.pm,qt:o.qt,sd:i.sd,un:i.un};if(st.end.indexOf('AD|')===0)rec.fa=st.end.slice(3);else if(st.fa)rec.fa=st.fa;if(pk0)rec.pk=pk0;if(st.ds)rec.ds=1;if(!c){rec.cod='#SEMCODIGO';rec.sc=1;rec.dt=tl('Sem código')}if(st.end==='AV'){var ea=String(st.ea||'').toUpperCase().replace(/\s+/g,'');if(ea){rec.ea=ea;var mr=/^R(\d\d)/.exec(ea);if(mr)rec.r=mr[1]}}
+        if(o.qt==null){rec.so=1;rec.m='q'}/* caio 29/12: salvar só o código, sem quantidade */
         ivAdd(rec);ivClose();invRender();
-        toast(tl('Contagem salva: {0} {1} {2}.',c,ivF(o.qt),i.un));
+        toast(o.qt==null?tl('Código salvo: {0}.',c):tl('Contagem salva: {0} {1} {2}.',c,ivF(o.qt),i.un));
       }
     });
     document.addEventListener('keydown',ivEsc);
