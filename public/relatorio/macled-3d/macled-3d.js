@@ -8,7 +8,7 @@
    Técnicas de jogo: luz do piso assada com sombra das estantes, AO de contato, uma luz com sombra (sol da porta) em mapa
    estático, instâncias para tudo que repete, atlas único de etiquetas, desenho só quando algo muda. */
 import * as T from '../vendor/three.module.min.js';
-import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, BufferGeometryUtils } from '../vendor/three-addons.js';
+import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, SMAAPass, BufferGeometryUtils } from '../vendor/three-addons.js';
 
 const $ = (id) => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,8 +104,8 @@ async function refreshLive() {
 const cv = $('cv');
 const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 R.outputColorSpace = T.SRGBColorSpace;
-R.toneMapping = T.AgXToneMapping;
-R.toneMappingExposure = 1.0;
+R.toneMapping = T.ACESFilmicToneMapping; // ACES Filmic, como nos jogos
+R.toneMappingExposure = 1.15;
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 const ANISO = Math.min(8, R.capabilities.getMaxAnisotropy());
 const S = new T.Scene();
@@ -208,6 +208,9 @@ function makeTextures() {
   X.crate = tex(bc, true, 1, 1);
   const bcn = cvs(256, 256, (g, w, h) => { g.fillStyle = '#909090'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a4a4a'; for (let x = 8; x < w; x += 22) g.fillRect(x, 10, 9, h - 20); });
   X.crateN = tex(nrm(bcn, 2.5), false, 1, 1);
+  /* micro-variações: mapa de rugosidade com sujeira, digitais e desgaste (um só, repetido em tudo que é pintado ou metal) */
+  const gr = cvs(512, 512, (g, w, h) => { g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, w, h); blotch(g, w, h, 60, 'rgba(255,255,255,A)', 8, 70, 0.35); blotch(g, w, h, 40, 'rgba(40,40,40,A)', 4, 40, 0.3); for (let i = 0; i < 260; i++) { g.strokeStyle = 'rgba(' + (rnd() < 0.5 ? '255,255,255' : '30,30,30') + ',' + (0.08 + rnd() * 0.15).toFixed(2) + ')'; g.lineWidth = 0.6 + rnd(); g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 40, y + (rnd() - 0.5) * 8); g.stroke(); } grain(g, w, h, 1, 1, 40); });
+  X.grime = tex(gr, false, 1, 1);
   return X;
 }
 
@@ -217,6 +220,17 @@ function makeEnv() {
   const env = pm.fromScene(new RoomEnvironment(R), 0.04).texture;
   pm.dispose();
   S.environment = env;
+}
+/* sonda de reflexo HDR do próprio galpão (como os reflection probes dos jogos): o cubo é renderizado em ponto
+   flutuante com as luzes, o sol da porta e as sombras, e vira o mapa de ambiente (luz indireta + reflexos) */
+function bakeProbe() {
+  const rt = new T.WebGLCubeRenderTarget(TOUCH ? 128 : 256, { type: T.HalfFloatType, generateMipmaps: false });
+  const cc = new T.CubeCamera(0.1, 90, rt); cc.position.set(HALLX * 0.4, 1.8, HALLZ * 0.42);
+  const hv = G.hl.visible, fog = S.fog; G.hl.visible = false; S.fog = null;
+  R.shadowMap.needsUpdate = true; cc.update(R, S);
+  const pm = new T.PMREMGenerator(R), old = S.environment; S.environment = pm.fromCubemap(rt.texture).texture;
+  old?.dispose(); pm.dispose(); rt.dispose(); G.hl.visible = hv; S.fog = fog; R.shadowMap.needsUpdate = true;
+  Object.values(M).forEach((m) => { if (m && m.isMaterial && m.envMapIntensity != null) m.envMapIntensity *= 1.6; });
 }
 
 /* ===================== construção ===================== */
@@ -236,24 +250,24 @@ function mats() {
   M.wine = std({ color: 0x6d2a27, roughness: 0.8, envMapIntensity: 0.24 });
   M.ceil = std({ color: 0xa9a7a2, map: X.ceil, normalMap: X.ceilN, normalScale: new T.Vector2(0.8, 0.8), roughness: 0.95, envMapIntensity: 0.27 });
   M.conc = std({ map: X.floor, roughness: 0.9, color: 0xd8d5cd, envMapIntensity: 0.30 });
-  M.up = std({ map: X.up, normalMap: X.upN, normalScale: new T.Vector2(0.6, 0.6), roughness: 0.45, metalness: 0.35, envMapIntensity: 0.54 });
-  M.brace = std({ color: 0x1f4c9c, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.48 });
-  M.or = new T.MeshPhysicalMaterial({ color: 0xd9531c, roughness: 0.42, metalness: 0.25, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.54 });
-  M.ye = new T.MeshPhysicalMaterial({ color: 0xf0b90c, roughness: 0.42, metalness: 0.25, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.54 });
+  M.up = std({ map: X.up, roughnessMap: X.grime, normalMap: X.upN, normalScale: new T.Vector2(0.6, 0.6), roughness: 0.45, metalness: 0.35, envMapIntensity: 0.54 });
+  M.brace = std({ color: 0x1f4c9c, roughnessMap: X.grime, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.48 });
+  M.or = new T.MeshPhysicalMaterial({ color: 0xd9531c, roughnessMap: X.grime, roughness: 0.42, metalness: 0.25, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.54 });
+  M.ye = new T.MeshPhysicalMaterial({ color: 0xf0b90c, roughnessMap: X.grime, roughness: 0.42, metalness: 0.25, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.54 });
   M.mdf = std({ map: X.mdf, roughness: 0.85, envMapIntensity: 0.30 });
   M.wood = std({ map: X.wood, roughness: 0.9, envMapIntensity: 0.30 });
   M.kraft = std({ map: X.kraft, normalMap: X.kraftN, normalScale: new T.Vector2(0.25, 0.25), roughness: 0.88, envMapIntensity: 0.33 });
   M.white = std({ map: X.white, roughness: 0.7, envMapIntensity: 0.36 });
   M.crate = std({ map: X.crate, normalMap: X.crateN, normalScale: new T.Vector2(0.6, 0.6), roughness: 0.55, envMapIntensity: 0.42 });
   M.yline = std({ color: 0xe8b40c, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-  M.dark = std({ color: 0x2a2d31, roughness: 0.55, metalness: 0.6 });
-  M.grey = std({ color: 0x9da2a6, roughness: 0.42, metalness: 0.65 });
-  M.steel = std({ color: 0xc9cdd0, roughness: 0.28, metalness: 0.95 });
+  M.dark = std({ color: 0x2a2d31, roughnessMap: X.grime, roughness: 0.55, metalness: 0.6 });
+  M.grey = std({ color: 0x9da2a6, roughnessMap: X.grime, roughness: 0.42, metalness: 0.65 });
+  M.steel = std({ color: 0xc9cdd0, roughnessMap: X.grime, roughness: 0.28, metalness: 0.95 });
   M.red = new T.MeshPhysicalMaterial({ color: 0xb5121b, roughness: 0.35, clearcoat: 0.8 });
   M.lamp = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e2, emissiveIntensity: 3.2 });
-  M.door = std({ color: 0x7f878c, roughness: 0.5, metalness: 0.55 });
+  M.door = std({ color: 0x7f878c, roughnessMap: X.grime, roughness: 0.5, metalness: 0.55 });
   M.hit = new T.MeshBasicMaterial({ visible: false });
-  M.cream = std({ color: 0xddd6c1, roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 });
+  M.cream = std({ color: 0xddd6c1, roughnessMap: X.grime, roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 });
   M.pillar = std({ map: X.pillar, normalMap: X.floorN, normalScale: new T.Vector2(0.4, 0.4), roughness: 0.9, envMapIntensity: 0.32 });
   M.fireSign = std({ map: tex(cvs(128, 128, (g, w, h) => { g.fillStyle = '#c8161d'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(52, 30, 24, 70); g.fillRect(44, 22, 40, 12); g.beginPath(); g.arc(64, 98, 14, 0, 7); g.fill(); g.fillStyle = '#c8161d'; g.fillRect(58, 40, 12, 40); }), true), roughness: 0.5, emissive: 0x220000 });
 }
@@ -737,7 +751,7 @@ function highlight(a) {
 
 /* ===================== câmera: andar e vista de cima ===================== */
 const P = { x: START.x, z: START.z, yaw: START.yaw, pitch: START.pitch, eye: 1.62 }; // yaw 0 = olhando para -z
-const O = { tx: HALLX / 2, tz: HALLZ / 2, r: 37, th: -0.55, ph: 0.95 }; // órbita da vista de cima
+const O = { tx: HALLX / 2, tz: HALLZ / 2 + 1.5, r: 46, th: -0.12, ph: 0.72 }; // órbita da vista de cima
 let mode = 'walk', modeT = 1, auto = null, dirty = true, raf = 0, last = 0;
 const keys = {};
 function collide(x, z) { const r = 0.28; for (const c of COLL) if (x > c[0] - r && x < c[2] + r && z > c[1] - r && z < c[3] + r) return true; return false; }
@@ -748,7 +762,7 @@ function updateCam() {
   walkCam(cA); topCam(cB);
   const t = mode === 'walk' ? 1 - modeT : modeT, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   cam.position.lerpVectors(cA.position, cB.position, e); cam.quaternion.slerpQuaternions(cA.quaternion, cB.quaternion, e);
-  cam.fov = 66 - e * 22; cam.updateProjectionMatrix(); R.toneMappingExposure = 1.0 + e * 0.3;
+  cam.fov = 66 - e * 22; cam.updateProjectionMatrix(); R.toneMappingExposure = 1.15 + e * 0.3;
   const topish = mode === 'top' ? e > 0.02 : e > 0.6;
   G.ceil.visible = lay.ceil && !topish; LV.forEach(() => {}); frontWallVis(!topish);
 }
@@ -844,7 +858,7 @@ function goTo(a, done) {
 }
 function setMode(m) {
   if (m === mode) return;
-  if (m === 'top') { O.tx = HALLX / 2; O.tz = HALLZ / 2 + 1; O.r = 37; }
+  if (m === 'top') { O.tx = HALLX / 2; O.tz = HALLZ / 2 + 1.5; O.r = 46; O.th = -0.12; O.ph = 0.72; }
   mode = m; modeT = 0; auto = null; tour = null; $('cap').hidden = true; $('b-tour').setAttribute('aria-pressed', 'false');
   $('m-walk').setAttribute('aria-pressed', String(m === 'walk')); $('m-top').setAttribute('aria-pressed', String(m === 'top'));
   hint(); wake();
@@ -903,8 +917,10 @@ function makeComposer() {
   gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   composer.addPass(gtao);
-  bloom = new UnrealBloomPass(new T.Vector2(w, h), 0.28, 0.45, 0.97); composer.addPass(bloom);
+  /* bloom seletivo: só o que passa de 1.0 em HDR (luminárias e a luz do dia na porta) */
+  bloom = new UnrealBloomPass(new T.Vector2(w, h), 0.24, 0.4, 1.0); composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  composer.addPass(new SMAAPass(w * pr, h * pr)); // MSAA 4x na geometria + SMAA nas bordas depois do pós
 }
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -1144,6 +1160,7 @@ async function start() {
   rackUprights = G.rack.children.filter((m) => m.isInstancedMesh);
   prog(0.7, 'Colocando os produtos nas prateleiras…'); await frame();
   palletList = []; buildProducts(); buildPallets(); R.shadowMap.needsUpdate = true;
+  bakeProbe();
   buildLevelButtons();
   const nP = Object.keys(DATA.it).length, nA = Object.keys(DATA.ad).length;
   $('sub').textContent = 'Galpão · LD1 a LD4 · ' + nP + ' produtos com saldo em ' + nA + ' endereços';
