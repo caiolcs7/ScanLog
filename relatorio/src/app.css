@@ -1696,3 +1696,5 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 .ttl.ttl-3 .ttl-dos{display:block;padding-left:2.1em}
 .ttl.ttl-3{line-height:.98}
 @media (min-width:860px){.ttl.ttl-3{font-size:74px;margin-top:20px}}
+/* rua da Usinagem selecionada: U laranja (caio 29/12) */
+.iv-up[aria-pressed="true"] .iv-upn i{color:var(--accent,#e8590c)}
