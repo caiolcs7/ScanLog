@@ -1704,3 +1704,8 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 /* sugestões do campo Código/descritivo no Avulso */
 .iv-csg{display:grid;gap:6px;margin:-4px 0 12px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
 .iv-csg:empty{display:none}
+/* Paletes sem galão na grade + Adicionar produto (caio 29/12) */
+.iv-plt .gx-n.iv-pla{font-size:20px;line-height:1.05}
+.iv-plt .iv-cod{font-size:9px}
+.iv-plp{margin-top:12px}
+.iv-plp[hidden]{display:none}
