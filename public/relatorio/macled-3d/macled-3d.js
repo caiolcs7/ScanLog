@@ -2,8 +2,11 @@
    Tudo é gerado em código: porta-paletes, caixas, texturas (concreto, bloco, laje nervurada, MDF, papelão),
    ambiente de luz (HDR gerado + luminárias redondas) e etiquetas. Os produtos vêm de dados.json
    (API do Protheus: saldo e endereço LD) e são atualizados ao abrir pela mesma API.
-   Layout (vídeo do caio, 29/12): começa no LD1 e acaba no LD4. Cada quadrado do porta-palete é uma coluna (C01…),
-   cada andar é uma prateleira (P01 embaixo). LD1 e LD2 com longarina laranja e MDF; LD3 e LD4 com longarina amarela. */
+   Planta (vídeo do caio, 29/12): porão em L, cada LD é um corredor (E = estante da esquerda, D = da direita), começa no LD1
+   (pé da escada) e acaba no LD4 (porta de enrolar até a veneziana do fundo). Cada quadrado é uma coluna (C01…), cada andar
+   uma prateleira (P01 embaixo). LD1 e LD2 com longarina laranja e MDF; LD3 e LD4 com longarina amarela.
+   Técnicas de jogo: luz do piso assada com sombra das estantes, AO de contato, uma luz com sombra (sol da porta) em mapa
+   estático, instâncias para tudo que repete, atlas único de etiquetas, desenho só quando algo muda. */
 import * as T from '../vendor/three.module.min.js';
 import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, BufferGeometryUtils } from '../vendor/three-addons.js';
 
@@ -15,24 +18,41 @@ const KEY = 'sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ';
 function prog(p, s) { $('ld-i').style.width = Math.round(p * 100) + '%'; if (s) $('ld-s').textContent = s; }
 const nf = (v, d) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d == null ? 3 : d });
 
-/* ===================== layout do galpão (metros; x = largura, z = profundidade, entrada em z=0) ===================== */
-const BW = 2.4, NB = 12, Z0 = -4.2, RD = 1.05, CH = 3.45; // largura do quadrado, quadrados por linha, início das estantes, profundidade, pé-direito
-const ZEND = Z0 - NB * BW, HALLZ = ZEND - 2.6, HALLX = 15.2;
-/* linhas de porta-paletes: x0..x1, f = lado da frente (+1 olha para +x), n = prateleiras, cor da longarina, rua/lado do endereço */
+/* ===================== planta do porão (metros; x = largura da esquerda p/ direita, z = fundo, frente em z=0) =====================
+   Leitura do vídeo (29/12): cada LD é um corredor; E = estante da esquerda, D = da direita de quem entra.
+   Escada de entrada na cabeça do LD1; LD2 à direita do LD1 (com parede de bloco entre eles), depois LD3; o LD4 começa
+   na porta de enrolar, vai até o fundo (o mais comprido) e termina na parede com a veneziana. Pilares de concreto nos corredores. */
+const BW = 2.3, RD = 1.0, CH = 3.5, RH = 3.0; // largura do quadrado (coluna), profundidade, pé-direito, altura do porta-palete
+const FZ = -3.0; // cabeceira das estantes (fim do corredor da frente)
+const HALLX = 17.1, BACKL = -26.2, BACKR = -32.6, STEPX = 9.1; // largura; fundo da parte esquerda e da direita (planta em L)
+/* estantes: x0..x1, f = lado da frente (+1 olha para +x), n = prateleiras, nb = colunas, col0 = número da 1ª coluna */
 const LINES = [
-  { id: 'R1', x0: 0.15, x1: 0.15 + RD, f: 1, n: 5, beam: 'or', rua: 'LD1', lado: 'E' },
-  { id: 'R2', x0: 4.0, x1: 4.0 + RD, f: -1, n: 4, beam: 'or', rua: 'LD2', lado: 'D' },
-  { id: 'R3', x0: 4.0 + RD + 0.06, x1: 4.0 + 2 * RD + 0.06, f: 1, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' },
-  { id: 'R4', x0: 8.95, x1: 8.95 + RD, f: -1, n: 5, beam: 'ye', rua: null, lado: null },
-  { id: 'R5', x0: 8.95 + RD + 0.06, x1: 8.95 + 2 * RD + 0.06, f: 1, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' },
-  { id: 'R6', x0: HALLX - 0.15 - RD, x1: HALLX - 0.15, f: -1, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', cols: [6, 7, 8, 9] },
+  { id: 'LD1E', x0: 0.1, x1: 1.1, f: 1, n: 5, beam: 'or', rua: 'LD1', lado: 'E', nb: 9, col0: 1 },
+  { id: 'LD2E', x0: 3.65, x1: 4.65, f: 1, n: 4, beam: 'or', rua: 'LD2', lado: 'E', nb: 9, col0: 1 },
+  { id: 'LD2D', x0: 7.05, x1: 8.05, f: -1, n: 4, beam: 'or', rua: 'LD2', lado: 'D', nb: 9, col0: 1 },
+  { id: 'LD3E', x0: 8.1, x1: 9.1, f: 1, n: 4, beam: 'ye', rua: 'LD3', lado: 'E', nb: 9, col0: 1 },
+  { id: 'LD3D', x0: 11.5, x1: 12.5, f: -1, n: 4, beam: 'ye', rua: 'LD3', lado: 'D', nb: 12, col0: 1 },
+  { id: 'LD4E', x0: 12.55, x1: 13.55, f: 1, n: 5, beam: 'ye', rua: 'LD4', lado: 'E', nb: 12, col0: 1 },
+  { id: 'LD4D', x0: 16.0, x1: 17.0, f: -1, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', nb: 4, col0: 6 },
 ];
+LINES.forEach((L) => { L.z0 = FZ - (L.col0 - 1) * BW; L.z1 = L.z0 - L.nb * BW; });
+/* corredores (um por LD) e corredores transversais: frente (todos), fundo esquerdo (LD1–LD3), fundo direito (LD3–LD4) */
 const CORR = [
-  { x: (LINES[0].x1 + LINES[1].x0) / 2, name: 'Corredor do LD1 e LD2', ruas: 'LD1 · LD2' },
-  { x: (LINES[2].x1 + LINES[3].x0) / 2, name: 'Corredor do LD3', ruas: 'LD3' },
-  { x: (LINES[4].x1 + LINES[5].x0) / 2, name: 'Corredor do LD4', ruas: 'LD4' },
+  { x: 2.3, x0: 1.1, x1: 3.5, zEnd: BACKL, name: 'LD1', sub: 'esquerda colunas 01 a 09 · direita parede' },
+  { x: 5.95, x0: 4.65, x1: 7.05, zEnd: BACKL, name: 'LD2', sub: 'esquerda e direita · colunas 01 a 09' },
+  { x: 10.3, x0: 9.1, x1: 11.5, zEnd: BACKR, name: 'LD3', sub: 'esquerda 01 a 09 · direita 01 a 12' },
+  { x: 14.85, x0: 13.55, x1: 15.95, zEnd: BACKR, name: 'LD4', sub: 'esquerda 01 a 12 · direita 06 a 09' },
 ];
-const RH = 3.0; // altura do porta-palete
+const CROSS = [
+  { z: -1.4, a: [0, 1, 2, 3] },
+  { z: (FZ - 9 * BW + BACKL) / 2, a: [0, 1, 2] },
+  { z: (FZ - 12 * BW + BACKR) / 2, a: [2, 3] },
+];
+const PILLARS = [];
+[4.87, 13.77].forEach((x) => { for (let z = -4.6; z > (x < 9 ? BACKL : BACKR) + 2; z -= 6.9) PILLARS.push([x, z]); });
+for (let z = -4.6; z > BACKL + 2; z -= 6.9) PILLARS.push([3.575, z]);
+PILLARS.push([8.075, FZ + 0.25], [12.525, FZ + 0.25], [STEPX + 0.2, BACKL - 0.2]);
+const START = { x: 2.3, z: -0.7, yaw: 0, pitch: -0.05 };
 function levelY(L, k) { return 0.11 + k * ((RH - 0.11) / L.n); } // topo do deck da prateleira k (0 = P01)
 function levelGap(L) { return (RH - 0.11) / L.n; }
 function lineFor(rua, lado) { return LINES.find((l) => l.rua === rua && l.lado === lado) || LINES.find((l) => l.rua === rua); }
@@ -45,11 +65,11 @@ function slotOf(a) {
   const o = parseAd(a); if (!o) return null;
   const L = lineFor(o.rua, o.lado); if (!L) return null;
   if (o.arm) return { a, o, L, arm: true };
-  let bay = Math.min(NB, Math.max(1, o.col)) - 1;
+  const bay = Math.min(L.nb, Math.max(1, o.col - L.col0 + 1)) - 1;
   const k = Math.min(L.n, Math.max(1, o.p)) - 1;
   return { a, o, L, bay, k };
 }
-function bayZ(b) { return Z0 - (b + 0.5) * BW; }
+function bayZ(L, b) { return L.z0 - (b + 0.5) * BW; }
 function frontX(L) { return L.f > 0 ? L.x1 : L.x0; }
 function corrOf(L) { let best = 0, d = 1e9; CORR.forEach((c, i) => { const dd = Math.abs(c.x - frontX(L)); if (dd < d) { d = dd; best = i; } }); return best; }
 const LADO = { E: 'lado esquerdo', D: 'lado direito', C: 'centro' };
@@ -89,12 +109,13 @@ async function refreshLive() {
 const cv = $('cv');
 const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 R.outputColorSpace = T.SRGBColorSpace;
-R.toneMapping = T.ACESFilmicToneMapping;
-R.toneMappingExposure = 0.92;
+R.toneMapping = T.AgXToneMapping;
+R.toneMappingExposure = 1.0;
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 const ANISO = Math.min(8, R.capabilities.getMaxAnisotropy());
 const S = new T.Scene();
 S.background = new T.Color(0x0f1113);
-S.fog = new T.Fog(0x15171a, 26, 62);
+S.fog = new T.Fog(0x1a1c1f, 24, 58);
 const cam = new T.PerspectiveCamera(66, 1, 0.05, 120);
 let quality = TOUCH ? 'b' : 'a';
 
@@ -145,6 +166,7 @@ function makeTextures() {
     grain(g, w, h, 1, 1, 22);
   });
   X.wall = tex(wc, true, 1, 1);
+  X.pillar = tex(cvs(256, 1024, (g, w, h) => { g.fillStyle = '#cfccc4'; g.fillRect(0, 0, w, h); blotch(g, w, h, 40, 'rgba(120,112,100,A)', 10, 80, 0.14); const gr = g.createLinearGradient(0, h * 0.86, 0, h); gr.addColorStop(0, 'rgba(70,62,52,0)'); gr.addColorStop(1, 'rgba(70,62,52,.55)'); g.fillStyle = gr; g.fillRect(0, h * 0.86, w, h * 0.14); for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(90,86,80,.18)'; g.fillRect(0, rnd() * h, w, 2); } grain(g, w, h, 1, 1, 22); }), true, 1, 1);
   X.wallN = tex(nrm(cvs(256, 256, (g, w, h) => { g.fillStyle = '#909090'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a5a5a'; for (let r = 0; r < 8; r++) { g.fillRect(0, r * 32, w, 2); for (let c = 0; c <= 4; c++) g.fillRect(c * 64 + (r % 2 ? 32 : 0), r * 32, 2, 32); } grain(g, w, h, 1, 1, 50); }), 2.2), false, 1, 1);
   /* laje nervurada: vigotas de concreto e lajotas brancas */
   const cc = cvs(512, 512, (g, w, h) => {
@@ -214,7 +236,7 @@ let X = {};
 
 function mats() {
   const std = (o) => new T.MeshStandardMaterial(o);
-  M.floor = std({ map: X.floor, normalMap: X.floorN, normalScale: new T.Vector2(0.35, 0.35), roughnessMap: X.floorR, roughness: 0.92, metalness: 0, envMapIntensity: 0.33 });
+  M.floor = std({ map: X.floor, normalMap: X.floorN, normalScale: new T.Vector2(0.35, 0.35), roughnessMap: X.floorR, roughness: 0.7, metalness: 0, envMapIntensity: 0.4 });
   M.wall = std({ map: X.wall, normalMap: X.wallN, normalScale: new T.Vector2(0.5, 0.5), roughness: 0.93, envMapIntensity: 0.30 });
   M.wine = std({ color: 0x6d2a27, roughness: 0.8, envMapIntensity: 0.24 });
   M.ceil = std({ color: 0xa9a7a2, map: X.ceil, normalMap: X.ceilN, normalScale: new T.Vector2(0.8, 0.8), roughness: 0.95, envMapIntensity: 0.27 });
@@ -236,6 +258,9 @@ function mats() {
   M.lamp = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e2, emissiveIntensity: 3.2 });
   M.door = std({ color: 0x7f878c, roughness: 0.5, metalness: 0.55 });
   M.hit = new T.MeshBasicMaterial({ visible: false });
+  M.cream = std({ color: 0xddd6c1, roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 });
+  M.pillar = std({ map: X.pillar, normalMap: X.floorN, normalScale: new T.Vector2(0.4, 0.4), roughness: 0.9, envMapIntensity: 0.32 });
+  M.fireSign = std({ map: tex(cvs(128, 128, (g, w, h) => { g.fillStyle = '#c8161d'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(52, 30, 24, 70); g.fillRect(44, 22, 40, 12); g.beginPath(); g.arc(64, 98, 14, 0, 7); g.fill(); g.fillStyle = '#c8161d'; g.fillRect(58, 40, 12, 40); }), true), roughness: 0.5, emissive: 0x220000 });
 }
 
 /* geometria com UV em metros (para texturas repetirem certo) */
@@ -254,83 +279,174 @@ function inst(geo, mat, list, parent, colors) {
   const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(), c = new T.Color();
   list.forEach((t, i) => { o.position.set(t[0], t[1], t[2]); o.rotation.set(0, t[6] || 0, t[7] || 0); o.scale.set(t[3] || 1, t[4] || 1, t[5] || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (colors) m.setColorAt(i, c.set(colors[i])); });
   m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  m.computeBoundingSphere(); m.computeBoundingBox?.();
+  m.computeBoundingSphere(); m.computeBoundingBox?.(); m.receiveShadow = true;
   parent.add(m); return m;
 }
 
+/* caixas que fazem sombra no piso (x0,z0,x1,z1,altura) */
+function occluders() {
+  const o = LINES.map((L) => [L.x0 - 0.02, L.z1, L.x1 + 0.02, L.z0, RH + 0.35]);
+  o.push([3.5, LINES[0].z1, 3.65, FZ, CH]);
+  PILLARS.forEach(([x, z]) => o.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2, CH]));
+  o.push([16.35, -6.3, 17.05, -3.3, 2.1], [16.5, -11.7, 17.05, -10.5, 2.0]);
+  return o;
+}
+function segHits(ax, ay, az, bx, by, bz, o) {
+  /* segmento × caixa (método das placas) */
+  let t0 = 0, t1 = 1;
+  const d = [bx - ax, by - ay, bz - az], p = [ax, ay, az], lo = [o[0], 0, o[1]], hi = [o[2], o[4], o[3]];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-9) { if (p[i] < lo[i] || p[i] > hi[i]) return false; continue; }
+    let u = (lo[i] - p[i]) / d[i], v = (hi[i] - p[i]) / d[i]; if (u > v) { const w = u; u = v; v = w; }
+    if (u > t0) t0 = u; if (v < t1) t1 = v; if (t0 > t1) return false;
+  }
+  return true;
+}
+function inside(x, z) { return x > 0 && x < HALLX && z < 0 && z > (x < STEPX ? BACKL : BACKR); }
+/* mapa de luz do piso, assado na hora: cada luminária ilumina o chão com sombra das estantes e pilares
+   (técnica de jogo: luz indireta/sombra pré-calculada, custo zero por quadro) */
+function bakeFloor(W, D, SC) {
+  const occ = occluders(), lamps = lampSpots(), h = CH - 0.04;
+  return cvs(Math.round(W * SC), Math.round(D * SC), (g, w, hh) => {
+    const im = g.createImageData(w, hh), d = im.data;
+    for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) {
+      const x = (i + 0.5) / SC, z = -(j + 0.5) / SC;
+      let e = 0.1;
+      if (inside(x, z)) {
+        for (const [lx, lz] of lamps) {
+          const dx = lx - x, dz = lz - z, r2 = dx * dx + dz * dz; if (r2 > 64) continue;
+          let vis = 1;
+          for (const o of occ) { if (o[0] > Math.max(x, lx) || o[2] < Math.min(x, lx) || o[1] > Math.max(z, lz) || o[3] < Math.min(z, lz)) continue; if (segHits(x, 0.02, z, lx, h, lz, o)) { vis = 0.08; break; } }
+          const dd = Math.sqrt(r2 + h * h); e += vis * Math.pow(h / dd, 3) * 0.62;
+        }
+        /* luz do dia entrando pela porta de enrolar */
+        const ddx = (x - 15.0) / 2.2, ddz = (z + 0.2) / 7.5; if (z > -9) e += 1.6 * Math.exp(-(ddx * ddx + ddz * ddz) * 1.4);
+      }
+      const v = Math.pow(1 - Math.exp(-e * 1.25), 1 / 2.2) * 255, k = (j * w + i) * 4;
+      d[k] = v; d[k + 1] = v * 0.995; d[k + 2] = v * 0.985; d[k + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    g.filter = 'blur(1.4px)'; g.drawImage(g.canvas, 0, 0); g.filter = 'none';
+  });
+}
+function lShape(inset) {
+  const s = new T.Shape(), i = inset || 0;
+  s.moveTo(i, i); s.lineTo(HALLX - i, i); s.lineTo(HALLX - i, -BACKR - i); s.lineTo(STEPX + i, -BACKR - i); s.lineTo(STEPX + i, -BACKL - i); s.lineTo(i, -BACKL - i); s.closePath();
+  return s;
+}
+function wallTex(w, h) { const g = new T.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 1.55, u.getY(i) * h / 1.55); return g; }
 function buildHall() {
-  /* piso com mapa de luz e oclusão pintados a partir da planta (manchas de luz das luminárias, sombra sob as estantes) */
-  const W = HALLX, D = -HALLZ, fg = new T.PlaneGeometry(W, D, 1, 1);
-  fg.rotateX(-Math.PI / 2); fg.translate(W / 2, 0, HALLZ / 2);
+  /* piso em L com mapa de luz assado e oclusão de contato */
+  const W = HALLX, D = -BACKR, fg = new T.ShapeGeometry(lShape());
+  fg.rotateX(-Math.PI / 2);
   const uv = fg.attributes.uv, uv1 = new Float32Array(uv.count * 2), p = fg.attributes.position;
   for (let i = 0; i < uv.count; i++) { uv.setXY(i, p.getX(i) / 3.2, -p.getZ(i) / 3.2); uv1[i * 2] = p.getX(i) / W; uv1[i * 2 + 1] = 1 + p.getZ(i) / D; }
   fg.setAttribute('uv1', new T.BufferAttribute(uv1, 2));
-  const SC = 40, lm = cvs(Math.round(W * SC), Math.round(D * SC), (g, w, h) => {
-    g.fillStyle = '#2e2e2e'; g.fillRect(0, 0, w, h);
-    lampSpots().forEach(([x, z]) => { const X0 = x * SC, Y0 = -z * SC, r = 4.6 * SC, gr = g.createRadialGradient(X0, Y0, 0, X0, Y0, r); gr.addColorStop(0, 'rgba(255,248,236,.7)'); gr.addColorStop(0.3, 'rgba(255,246,230,.3)'); gr.addColorStop(1, 'rgba(255,246,230,0)'); g.fillStyle = gr; g.fillRect(X0 - r, Y0 - r, 2 * r, 2 * r); });
-  });
-  const ao = cvs(Math.round(W * SC / 2), Math.round(D * SC / 2), (g, w, h) => {
-    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.filter = 'blur(9px)'; g.fillStyle = 'rgba(0,0,0,.62)';
-    LINES.forEach((L) => g.fillRect(L.x0 * SC / 2 - 4, -Z0 * SC / 2 - 4, (L.x1 - L.x0) * SC / 2 + 8, NB * BW * SC / 2 + 8));
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, w, 10); g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h); g.fillRect(0, h - 10, w, 10);
+  const SC = TOUCH ? 7 : 10, lm = bakeFloor(W, D, SC);
+  const ao = cvs(Math.round(W * 20), Math.round(D * 20), (g, w, h) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.filter = 'blur(7px)'; g.fillStyle = 'rgba(0,0,0,.7)';
+    occluders().forEach((o) => g.fillRect(o[0] * 20 - 3, -o[3] * 20 - 3, (o[2] - o[0]) * 20 + 6, (o[3] - o[1]) * 20 + 6));
+    g.filter = 'blur(10px)'; g.fillStyle = 'rgba(0,0,0,.5)';
+    g.fillRect(0, 0, w, 8); g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); g.fillRect(0, -BACKL * 20 - 8, STEPX * 20, 8); g.fillRect(STEPX * 20 - 4, -BACKL * 20, 8, (BACKL - BACKR) * 20); g.fillRect(STEPX * 20, h - 8, w, 8);
   });
   const lmT = tex(lm, true); lmT.channel = 1; lmT.wrapS = lmT.wrapT = T.ClampToEdgeWrapping;
   const aoT = tex(ao, false); aoT.channel = 1; aoT.wrapS = aoT.wrapT = T.ClampToEdgeWrapping;
-  M.floor.lightMap = lmT; M.floor.lightMapIntensity = 0.75; M.floor.aoMap = aoT; M.floor.aoMapIntensity = 1;
+  M.floor.lightMap = lmT; M.floor.lightMapIntensity = 1.05; M.floor.aoMap = aoT; M.floor.aoMapIntensity = 1;
   const floor = addMesh(fg, M.floor, G.base, 0, 0, 0); floor.name = 'floor'; PICK.push(floor);
 
-  /* faixas amarelas de demarcação no piso */
-  const yl = [];
-  CORR.forEach((c) => { [-1, 1].forEach((s) => yl.push([c.x + s * 1.28, 0.004, (Z0 + ZEND) / 2, 0.07, 1, NB * BW])); });
-  yl.push([HALLX / 2, 0.004, Z0 + 0.25, HALLX - 0.6, 1, 0.07]);
-  inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), M.yline, yl, G.base);
-
-  /* paredes (bloco), faixa vinho, laje nervurada, pilares */
+  /* paredes de bloco pintado com faixa vinho (como no vídeo) */
   const wallH = CH;
-  const wl = (x, z, w, ry) => { const g = new T.PlaneGeometry(w, wallH), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 2, u.getY(i) * wallH / 2); const m = new T.Mesh(g, M.wall); m.position.set(x, wallH / 2, z); m.rotation.y = ry; m.receiveShadow = true; G.wall.add(m); const b = new T.Mesh(new T.PlaneGeometry(w, 0.32), M.wine); b.position.set(x, 0.16, z); b.rotation.y = ry; b.position.x += Math.sin(ry) * 0.005; b.position.z += Math.cos(ry) * 0.005; G.wall.add(b); };
-  wl(0, HALLZ / 2, -HALLZ, Math.PI / 2); wl(HALLX, HALLZ / 2, -HALLZ, -Math.PI / 2); wl(HALLX / 2, HALLZ, HALLX, 0);
-  /* parede da frente com porta de enrolar */
-  const dx0 = 6.3, dx1 = 8.8;
-  [[dx0 / 2, dx0], [(HALLX + dx1) / 2, HALLX - dx1]].forEach(([x, w]) => { const g = new T.PlaneGeometry(w, wallH), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 2, u.getY(i) * wallH / 2); const m = new T.Mesh(g, M.wall); m.position.set(x, wallH / 2, 0); m.rotation.y = Math.PI; G.wall.add(m); });
-  const dc = cvs(256, 512, (g, w, h) => { g.fillStyle = '#7d858a'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y + 8, w, 3); } grain(g, w, h, 1, 1, 18); });
-  const door = new T.Mesh(new T.PlaneGeometry(dx1 - dx0, 2.9), new T.MeshStandardMaterial({ map: tex(dc, true, 1, 1), roughness: 0.45, metalness: 0.6, envMapIntensity: 0.54 }));
-  door.position.set((dx0 + dx1) / 2, 1.45, -0.02); door.rotation.y = Math.PI; G.wall.add(door);
-  const top = new T.Mesh(new T.PlaneGeometry(dx1 - dx0, wallH - 2.9), M.wall); top.position.set((dx0 + dx1) / 2, 2.9 + (wallH - 2.9) / 2, 0); top.rotation.y = Math.PI; G.wall.add(top);
-  COLL.push([-1, -0.2, HALLX + 1, 1], [-1, HALLZ - 1, 0.1, 1], [HALLX - 0.1, HALLZ - 1, HALLX + 1, 1], [-1, HALLZ - 1, HALLX + 1, HALLZ + 0.15]);
-  /* teto */
-  const cg = new T.PlaneGeometry(HALLX, -HALLZ); const cu = cg.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setXY(i, cu.getX(i) * HALLX / 2.4, cu.getY(i) * -HALLZ / 0.55);
-  const ce = new T.Mesh(cg, M.ceil); ce.rotation.x = Math.PI / 2; ce.position.set(HALLX / 2, CH, HALLZ / 2); G.ceil.add(ce);
-  /* vigas do teto (transversais) */
-  const vb = []; for (let z = -1.5; z > HALLZ; z -= 7.2) vb.push([HALLX / 2, CH - 0.2, z, HALLX, 0.4, 0.3]);
+  const wl = (x, z, w, ry, par) => {
+    const m = new T.Mesh(wallTex(w, wallH), M.wall); m.position.set(x, wallH / 2, z); m.rotation.y = ry; m.receiveShadow = true; (par || G.wall).add(m);
+    const b = new T.Mesh(new T.PlaneGeometry(w, 0.34), M.wine); b.position.set(x + Math.sin(ry) * 0.006, 0.17, z + Math.cos(ry) * 0.006); b.rotation.y = ry; (par || G.wall).add(b);
+    return m;
+  };
+  wl(0, BACKL / 2, -BACKL, Math.PI / 2);
+  wl(STEPX / 2, BACKL, STEPX, 0);
+  wl(STEPX, (BACKL + BACKR) / 2, BACKL - BACKR, Math.PI / 2);
+  wl((STEPX + HALLX) / 2, BACKR, HALLX - STEPX, 0);
+  wl(HALLX, BACKR / 2, -BACKR, -Math.PI / 2);
+  /* parede da frente: vão da escada (cabeça do LD1) e porta de enrolar (cabeça do LD4) */
+  const sx0 = 1.2, sx1 = 3.4, dx0 = 13.7, dx1 = 16.3;
+  [[sx0 / 2, sx0], [(sx1 + dx0) / 2, dx0 - sx1], [(dx1 + HALLX) / 2, HALLX - dx1]].forEach(([x, w]) => frontWall.push(wl(x, 0, w, Math.PI)));
+  const lint = new T.Mesh(wallTex(dx1 - dx0, wallH - 2.9), M.wall); lint.position.set((dx0 + dx1) / 2, 2.9 + (wallH - 2.9) / 2, 0); lint.rotation.y = Math.PI; G.wall.add(lint); frontWall.push(lint);
+  /* parede entre LD1 e LD2 (lado direito do LD1), com chapas perfuradas e papéis de identificação */
+  const pz0 = FZ, pz1 = LINES[0].z1;
+  addMesh(boxUV(0.15, CH, pz0 - pz1, 1), M.wall, G.wall, 3.575, CH / 2, (pz0 + pz1) / 2);
+  [3.49, 3.66].forEach((x, i) => { const b = new T.Mesh(new T.PlaneGeometry(pz0 - pz1, 0.34), M.wine); b.position.set(x, 0.17, (pz0 + pz1) / 2); b.rotation.y = i ? Math.PI / 2 : -Math.PI / 2; G.wall.add(b); });
+  const peg = cvs(512, 512, (g, w, h) => { g.fillStyle = '#4b5056'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2d31'; for (let y = 10; y < h; y += 20) for (let x = 10; x < w; x += 20) { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); } for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(246,245,240,.95)'; const x = 20 + (i % 4) * 120, y = 24 + Math.floor(i / 4) * 120; g.fillRect(x, y, 90, 64); g.fillStyle = '#333'; g.fillRect(x + 8, y + 10, 60, 6); g.fillRect(x + 8, y + 24, 44, 5); g.fillRect(x + 8, y + 44, 70, 12); } grain(g, w, h, 1, 1, 14); });
+  const pegM = new T.MeshStandardMaterial({ map: tex(peg, true), roughness: 0.55, metalness: 0.5, envMapIntensity: 0.5 });
+  for (let z = FZ - 0.9; z > pz1 + 1.3; z -= 3.3) { const m = new T.Mesh(new T.PlaneGeometry(1.25, 1.25), pegM); m.position.set(3.485, 1.55, z); m.rotation.y = -Math.PI / 2; G.wall.add(m); }
+  COLL.push([3.45, pz1, 3.7, pz0]);
+  /* colisão das paredes externas */
+  COLL.push([-1, -0.12, sx0, 1], [sx1, -0.12, HALLX + 1, 1], [sx0 - 0.2, 0.2, sx1 + 0.2, 8], [-1, BACKL - 1, 0.1, 1], [HALLX - 0.1, BACKR - 1, HALLX + 1, 1],
+    [-1, BACKL - 3, STEPX, BACKL + 0.12], [STEPX - 3, BACKR - 1, STEPX + 0.12, BACKL], [STEPX, BACKR - 1, HALLX + 1, BACKR + 0.12]);
+
+  /* escada de entrada (sobe para fora, paredes de azulejo branco) */
+  const tl = cvs(256, 256, (g, w, h) => { g.fillStyle = '#d8d9d6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a7aaa8'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); } blotch(g, w, h, 8, 'rgba(255,255,255,A)', 10, 50, 0.3); grain(g, w, h, 1, 1, 10); });
+  const tileM = new T.MeshStandardMaterial({ map: tex(tl, true, 1, 1), roughness: 0.25, envMapIntensity: 0.7 });
+  const st = new T.Group(); const nS = 17, rise = 0.2, run = 0.28;
+  const steps = []; for (let i = 0; i < nS; i++) steps.push([(sx0 + sx1) / 2, rise * (i + 0.5) - 0.0, 0.14 + run * (i + 0.5), sx1 - sx0, 1, 1]);
+  inst(boxUV(1, rise, run, 1), M.conc, steps, st);
+  const nos = steps.map((q) => [q[0], q[1] + rise / 2 - 0.01, q[2] - run / 2 + 0.02, sx1 - sx0, 1, 1]); inst(new T.BoxGeometry(1, 0.02, 0.04), M.dark, nos, st);
+  const sl = nS * run + 0.5;
+  [[sx0, Math.PI / 2], [sx1, -Math.PI / 2]].forEach(([x, ry]) => { const g = new T.PlaneGeometry(sl, CH + 3.6), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * sl / 0.6, u.getY(i) * (CH + 3.6) / 0.6); const m = new T.Mesh(g, tileM); m.position.set(x, (CH + 3.6) / 2, sl / 2); m.rotation.y = ry; st.add(m); });
+  const rail = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, Math.hypot(nS * run, nS * rise), 10), M.steel); rail.position.set(sx1 - 0.08, nS * rise / 2 + 0.95, nS * run / 2 + 0.14); rail.rotation.x = Math.atan2(nS * run, nS * rise); st.add(rail);
+  const sky = new T.Mesh(new T.PlaneGeometry(sx1 - sx0, 2.6), new T.MeshBasicMaterial({ color: 0xe9eef2 })); sky.position.set((sx0 + sx1) / 2, nS * rise + 1.3, sl); sky.rotation.y = Math.PI; st.add(sky);
+  const sc = new T.Mesh(new T.PlaneGeometry(sx1 - sx0, sl), M.conc); sc.rotation.x = Math.PI / 2 + Math.atan2(nS * rise - 1, sl); sc.position.set((sx0 + sx1) / 2, CH + nS * rise / 2 + 0.3, sl / 2); st.add(sc);
+  G.base.add(st);
+
+  /* porta de enrolar aberta até 2,2 m, com o pátio claro lá fora e luz do dia entrando */
+  const dc = cvs(256, 512, (g, w, h) => { g.fillStyle = '#7b8388'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 14) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(0, y + 9, w, 4); } blotch(g, w, h, 20, 'rgba(40,40,40,A)', 10, 60, 0.25); grain(g, w, h, 1, 1, 18); });
+  const door = new T.Mesh(new T.PlaneGeometry(dx1 - dx0, 0.7), new T.MeshStandardMaterial({ map: tex(dc, true, 1, 0.18), roughness: 0.45, metalness: 0.6, envMapIntensity: 0.6, side: T.DoubleSide }));
+  door.position.set((dx0 + dx1) / 2, 2.55, 0.06); door.rotation.y = Math.PI; G.wall.add(door);
+  const drum = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, dx1 - dx0 + 0.2, 20), M.door); drum.rotation.z = Math.PI / 2; drum.position.set((dx0 + dx1) / 2, 3.15, -0.3); G.wall.add(drum);
+  const yard = new T.Mesh(new T.PlaneGeometry(6, 8), new T.MeshStandardMaterial({ color: 0xbfc1bd, map: X.floor, roughness: 0.9, emissive: 0x8d8f8a, emissiveIntensity: 0.6 })); yard.rotation.x = -Math.PI / 2; yard.position.set((dx0 + dx1) / 2, -0.01, 4.2); G.base.add(yard);
+  const out = new T.Mesh(new T.PlaneGeometry(9, 6), new T.MeshBasicMaterial({ color: 0xf3f6f8 })); out.position.set((dx0 + dx1) / 2, 2.5, 7.8); out.rotation.y = Math.PI; G.base.add(out);
+  const thr = cvs(512, 32, (g, w, h) => { for (let x = -h; x < w; x += 36) { g.fillStyle = '#e8b40c'; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 18, h); g.lineTo(x + 18 + h, 0); g.lineTo(x + h, 0); g.fill(); g.fillStyle = '#16181b'; g.beginPath(); g.moveTo(x + 18, h); g.lineTo(x + 36, h); g.lineTo(x + 36 + h, 0); g.lineTo(x + 18 + h, 0); g.fill(); } grain(g, w, h, 1, 1, 30); });
+  const tm = new T.Mesh(new T.PlaneGeometry(dx1 - dx0, 0.14), new T.MeshStandardMaterial({ map: tex(thr, true), roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 })); tm.rotation.x = -Math.PI / 2; tm.position.set((dx0 + dx1) / 2, 0.004, -0.12); G.base.add(tm);
+  COLL.push([dx0 - 0.2, -0.12, dx1 + 0.2, 9]);
+  /* raio de sol com poeira (planos aditivos, sem custo de sombra) */
+  const beam = cvs(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,250,240,.0)'); gr.addColorStop(0.15, 'rgba(255,250,240,.55)'); gr.addColorStop(1, 'rgba(255,250,240,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const gx = g.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(0.5, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, w, h); });
+  const bm = new T.MeshBasicMaterial({ map: tex(beam, true), transparent: true, opacity: 0.11, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+  for (let i = 0; i < 3; i++) { const m = new T.Mesh(new T.PlaneGeometry(2.2, 7.5), bm); m.position.set(15.0 + (i - 1) * 0.5, 1.1, -3.4); m.rotation.set(-Math.PI / 2 + 0.28, 0, (i - 1) * 0.5); G.base.add(m); }
+
+  /* laje nervurada em L, vigas transversais e pilares quadrados */
+  const cs = new T.Shape(); cs.moveTo(0, 0); cs.lineTo(HALLX, 0); cs.lineTo(HALLX, BACKR); cs.lineTo(STEPX, BACKR); cs.lineTo(STEPX, BACKL); cs.lineTo(0, BACKL); cs.closePath();
+  const cgeo = new T.ShapeGeometry(cs); cgeo.rotateX(Math.PI / 2);
+  const cu = cgeo.attributes.uv, cp = cgeo.attributes.position; for (let i = 0; i < cu.count; i++) cu.setXY(i, cp.getX(i) / 2.4, -cp.getZ(i) / 0.55);
+  const ce = new T.Mesh(cgeo, M.ceil); ce.position.set(0, CH, 0); G.ceil.add(ce);
+  const vb = []; for (let z = -4.6; z > BACKR + 1; z -= 6.9) { const x0 = z > BACKL ? 0 : STEPX; vb.push([(x0 + HALLX) / 2, CH - 0.17, z, HALLX - x0, 0.34, 0.3]); }
+  vb.push([3.575, CH - 0.17, (FZ + BACKL) / 2, 0.3, 0.34, -BACKL]); vb.push([13.77, CH - 0.17, BACKR / 2, 0.3, 0.34, -BACKR]);
   inst(boxUV(1, 1, 1, 1), M.conc, vb, G.ceil);
-  /* pilares de concreto (nas cabeceiras das estantes, como nas fotos) */
-  const pl = [];
-  [LINES[1].x1 + 0.03, LINES[3].x1 + 0.03].forEach((x) => { pl.push([x, CH / 2, Z0 + 0.55]); pl.push([x, CH / 2, ZEND - 0.75]); });
-  [0.28, HALLX - 0.28].forEach((x) => { for (let z = -1.5; z > HALLZ; z -= 7.2) pl.push([x, CH / 2, z]); });
-  const pg = boxUV(0.42, CH, 0.42, 1.2);
-  pl.forEach((q) => { addMesh(pg, M.conc, G.wall, q[0], q[1], q[2], true); COLL.push([q[0] - 0.36, q[2] - 0.36, q[0] + 0.36, q[2] + 0.36]); });
-  /* extintores nos pilares da frente */
-  [LINES[1].x1 + 0.03, LINES[3].x1 + 0.03].forEach((x) => { const e = new T.Group(); const b = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.5, 20), M.red); b.position.y = 0.25; e.add(b); const h = new T.Mesh(new T.CylinderGeometry(0.03, 0.04, 0.08, 10), M.dark); h.position.y = 0.53; e.add(h); e.position.set(x, 0.95, Z0 + 0.55 + 0.3); G.wall.add(e); });
+  const pg = boxUV(0.4, CH, 0.4, CH); X.pillar.offset.y = 0.5;
+  PILLARS.forEach(([x, z]) => { addMesh(pg, M.pillar, G.wall, x, CH / 2, z, true); COLL.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]); });
+  /* extintores (pilares da frente e perto da porta) e placas de saída */
+  [[8.075, FZ + 0.46, 0], [12.525, FZ + 0.46, 0], [17.05, -6.7, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = new T.Group(); const b = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.52, 20), M.red); b.position.y = 0.26; e.add(b); const h = new T.Mesh(new T.CylinderGeometry(0.03, 0.04, 0.08, 10), M.dark); h.position.y = 0.55; e.add(h); const hose = new T.Mesh(new T.TorusGeometry(0.09, 0.012, 6, 16, Math.PI), M.dark); hose.position.set(0.09, 0.42, 0); hose.rotation.z = -Math.PI / 2; e.add(hose); e.position.set(x, 0.9, z); e.rotation.y = ry; G.wall.add(e);
+    const pl = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), M.fireSign); pl.position.set(x + (ry ? -0.006 : 0), 1.85, z + (ry ? 0 : 0.006)); pl.rotation.y = ry; G.wall.add(pl); });
 }
 
+/* luminárias redondas de sobrepor no teto: no meio de cada corredor (a cada 2 colunas) e nos corredores transversais */
 function lampSpots() {
   const s = [];
-  CORR.forEach((c) => { for (let i = 0; i < 5; i++) s.push([c.x, Z0 - 2.4 - i * 6.2]); });
-  [2.6, 7.6, 12.6].forEach((x) => s.push([x, -2.0]));
+  CORR.forEach((c) => { for (let z = FZ - BW; z > c.zEnd + 2.0; z -= 2 * BW) s.push([c.x, z]); });
+  CORR.forEach((c) => s.push([c.x, -1.4]));
+  s.push([5.95, CROSS[1].z], [10.3, CROSS[1].z], [10.3, CROSS[2].z], [14.85, CROSS[2].z]);
   return s;
 }
 const LIGHTS = [];
+let sun = null;
 function buildLamps() {
-  /* luminária redonda (high bay) — produto MACLED — com corpo aletado e disco de LED */
-  const body = new T.CylinderGeometry(0.2, 0.24, 0.16, 28), disc = new T.CylinderGeometry(0.19, 0.19, 0.012, 28), rod = new T.CylinderGeometry(0.008, 0.008, 0.18, 6);
-  const fins = []; const spots = lampSpots();
-  const bodies = [], discs = [], rods = [];
-  spots.forEach(([x, z]) => { bodies.push([x, CH - 0.3, z]); discs.push([x, CH - 0.385, z]); rods.push([x, CH - 0.11, z]); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; fins.push([x + Math.cos(a) * 0.24, CH - 0.28, z + Math.sin(a) * 0.24, 1, 1, 1, -a]); } });
-  inst(body, M.dark, bodies, G.ceil); inst(disc, M.lamp, discs, G.ceil); inst(rod, M.grey, rods, G.ceil); inst(new T.BoxGeometry(0.012, 0.12, 0.06), M.dark, fins, G.ceil);
-  /* luz real: algumas luzes pontuais (as demais estão no mapa de luz do piso e no HDR) */
-  const pick = spots.filter((_, i) => i % 2 === 0);
-  pick.forEach(([x, z]) => { const l = new T.PointLight(0xfff2de, 4.2, 10, 1.7); l.position.set(x, CH - 0.5, z); S.add(l); LIGHTS.push(l); });
-  S.add(new T.HemisphereLight(0xf2efe8, 0x4a4640, 0.35));
+  const body = new T.CylinderGeometry(0.2, 0.2, 0.05, 32), disc = new T.CylinderGeometry(0.175, 0.175, 0.008, 32);
+  const spots = lampSpots(), bodies = [], discs = [];
+  spots.forEach(([x, z]) => { bodies.push([x, CH - 0.025, z]); discs.push([x, CH - 0.053, z]); });
+  inst(body, M.grey, bodies, G.ceil); inst(disc, M.lamp, discs, G.ceil);
+  /* luzes de verdade (as outras já estão no mapa de luz do piso e no HDR) */
+  spots.forEach(([x, z], i) => { if (i % 2) return; const l = new T.PointLight(0xeef1ff, 3.4, 9, 1.8); l.position.set(x, CH - 0.35, z); S.add(l); LIGHTS.push(l); });
+  /* sol entrando pela porta de enrolar: a única luz com sombra dinâmica (mapa de sombra feito uma vez) */
+  sun = new T.SpotLight(0xfff0d8, 60, 26, 0.62, 0.6, 1.4); sun.position.set(15.0, 2.6, 5.5); sun.target.position.set(14.6, 0, -9); S.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.camera.near = 1; sun.shadow.camera.far = 26;
+  S.add(new T.HemisphereLight(0xe9edf2, 0x4a4640, 0.2));
 }
 
 /* ===================== porta-paletes ===================== */
@@ -340,9 +456,9 @@ function buildRacks() {
   const plates = [];
   LINES.forEach((L) => {
     const xf = frontX(L), xb = L.f > 0 ? L.x0 : L.x1;
-    COLL.push([L.x0 - 0.12, ZEND - 0.1, L.x1 + 0.12, Z0 + 0.1]);
-    for (let b = 0; b <= NB; b++) {
-      const z = Z0 - b * BW;
+    COLL.push([L.x0 - 0.12, L.z1 - 0.1, L.x1 + 0.12, L.z0 + 0.1]);
+    for (let b = 0; b <= L.nb; b++) {
+      const z = L.z0 - b * BW;
       [xf - L.f * 0.045, xb + L.f * 0.045].forEach((x) => ups.push([x, RH / 2, z]));
       /* travamento lateral em zigue-zague */
       const dx = Math.abs(xf - xb) - 0.09, n = 5;
@@ -352,24 +468,24 @@ function buildRacks() {
       }
       braces.push([(L.x0 + L.x1) / 2, 0.15, z, dx, 1, 1, 0, 0]); braces.push([(L.x0 + L.x1) / 2, RH - 0.15, z, dx, 1, 1, 0, 0]);
     }
-    for (let b = 0; b < NB; b++) {
-      const zc = bayZ(b);
+    for (let b = 0; b < L.nb; b++) {
+      const zc = bayZ(L, b);
       for (let k = 0; k <= L.n; k++) {
         const y = k < L.n ? levelY(L, k) - 0.06 : RH - 0.06, lk = Math.min(k, 5);
         beams[L.beam][lk].push([xf - L.f * 0.025, y, zc]); beams[L.beam][lk].push([xb + L.f * 0.025, y, zc]);
         if (L.beam === 'or' || k === L.n) decks[lk].push([(L.x0 + L.x1) / 2, y + 0.064, zc]);
       }
       /* plaquinha da coluna no montante (C01…) */
-      if (L.rua) plates.push({ L, b, x: xf + L.f * 0.005, z: Z0 - b * BW - 0.07 });
+      if (L.rua) plates.push({ L, b, x: xf + L.f * 0.005, z: L.z0 - b * BW - 0.07 });
     }
   });
   upG.g = boxUV(0.09, RH, 0.07, 0.35);
-  inst(upG.g, M.up, ups, G.rack);
+  inst(upG.g, M.up, ups, G.rack).castShadow = true;
   inst(new T.BoxGeometry(1, 0.022, 0.022), M.brace, braces, G.rack);
-  for (let k = 0; k < 6; k++) { inst(beamG, M.or, beams.or[k], LV[k].rack); inst(beamG, M.ye, beams.ye[k], LV[k].rack); inst(deckG, M.mdf, decks[k], LV[k].rack); }
+  for (let k = 0; k < 6; k++) { [inst(beamG, M.or, beams.or[k], LV[k].rack), inst(beamG, M.ye, beams.ye[k], LV[k].rack), inst(deckG, M.mdf, decks[k], LV[k].rack)].forEach((m) => { if (m) m.castShadow = true; }); }
   /* nas estantes amarelas: prateleira de chapa de madeira clara sobre a longarina (como nas fotos) */
   const yd = Array.from({ length: 6 }, () => []);
-  LINES.filter((L) => L.beam === 'ye').forEach((L) => { for (let b = 0; b < NB; b++) for (let k = 0; k < L.n; k++) yd[k].push([(L.x0 + L.x1) / 2, levelY(L, k) + 0.004, bayZ(b)]); });
+  LINES.filter((L) => L.beam === 'ye').forEach((L) => { for (let b = 0; b < L.nb; b++) for (let k = 0; k < L.n; k++) yd[k].push([(L.x0 + L.x1) / 2, levelY(L, k) + 0.004, bayZ(L, b)]); });
   for (let k = 0; k < 6; k++) inst(deckG, M.mdf, yd[k], LV[k].rack);
   return plates;
 }
@@ -428,18 +544,15 @@ function flushLabels() {
 /* placas das ruas penduradas no teto e na cabeceira das estantes */
 function signTex(t, s) { return tex(cvs(1024, 320, (g, w, h) => { g.fillStyle = '#16181b'; g.fillRect(0, 0, w, h); g.fillStyle = '#e0560f'; g.fillRect(0, h - 22, w, 22); g.fillStyle = '#fff'; g.font = '800 150px "Funnel Display","Geist",sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, w / 2, h / 2 - 22); if (s) { g.font = '600 40px "Geist",sans-serif'; g.fillStyle = '#c9c9c4'; g.fillText(s, w / 2, h - 60); } }), true); }
 function buildSigns() {
-  CORR.forEach((c, i) => {
-    const sub = i === 0 ? 'esquerda LD1 · direita LD2' : i === 1 ? 'colunas 01 a 12' : 'esquerda e direita';
-    const m = new T.Mesh(new T.PlaneGeometry(1.9, 0.6), new T.MeshStandardMaterial({ color: 0x8c8c8c, map: signTex(c.ruas, sub), roughness: 0.85, side: T.DoubleSide }));
-    m.position.set(c.x, CH - 0.62, Z0 + 0.35); G.tag.add(m);
-    [[-0.85, 0], [0.85, 0]].forEach(([dx]) => { const r = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.32, 6), M.grey); r.position.set(c.x + dx, CH - 0.16, Z0 + 0.35); G.tag.add(r); });
+  CORR.forEach((c) => {
+    const m = new T.Mesh(new T.PlaneGeometry(1.9, 0.6), new T.MeshStandardMaterial({ color: 0x9a9a9a, map: signTex(c.name, c.sub), roughness: 0.85, side: T.DoubleSide }));
+    m.position.set(c.x, CH - 0.62, FZ + 0.45); G.tag.add(m);
+    [-0.85, 0.85].forEach((dx) => { const r = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.32, 6), M.grey); r.position.set(c.x + dx, CH - 0.16, FZ + 0.45); G.tag.add(r); });
   });
-  /* placa grande na cabeceira de cada estante com endereço */
+  /* placa na cabeceira de cada estante */
   LINES.forEach((L) => {
-    if (!L.rua) return;
-    const t = L.rua + (L.lado === 'E' ? ' · E' : ' · D');
     const m = new T.Mesh(new T.PlaneGeometry(0.9, 0.3), new T.MeshStandardMaterial({ map: signTex(L.rua, L.lado === 'E' ? 'lado esquerdo' : 'lado direito'), roughness: 0.5 }));
-    m.position.set((L.x0 + L.x1) / 2, 2.35, Z0 + 0.03); G.tag.add(m); m.userData.t = t;
+    m.position.set((L.x0 + L.x1) / 2, 2.35, L.z0 + 0.03); G.tag.add(m);
   });
 }
 
@@ -458,7 +571,7 @@ let SLOT = {}; // endereço -> {x,y,z,w,h,d,L,b,k}
 const prodMeshes = [];
 function slotBox(s) {
   const L = s.L, k = s.k, xf = frontX(L), gap = levelGap(L);
-  return { x: xf - L.f * RD / 2, y: levelY(L, k) + (gap - 0.12) / 2, z: bayZ(s.bay), w: BW - 0.14, h: gap - 0.12, d: RD - 0.08, L, b: s.bay, k };
+  return { x: xf - L.f * RD / 2, y: levelY(L, k) + (gap - 0.12) / 2, z: bayZ(L, s.bay), w: BW - 0.14, h: gap - 0.12, d: RD - 0.08, L, b: s.bay, k };
 }
 function placeIn(sb, items, refs, out, rng) {
   /* reparte a largura do quadrado entre os itens do endereço; cada item vira caixas/gavetas */
@@ -500,25 +613,25 @@ function buildProducts() {
     placeIn(sb, items, items.map((x) => ({ a, c: x.c })), byLevel[s.k], rnd);
   }
   /* etiqueta de endereço em todos os quadrados das ruas (na longarina da frente) e plaquinha da coluna */
-  LINES.forEach((L) => { if (!L.rua) return; for (let b = 0; b < NB; b++) {
-    if (L.cols && L.cols.indexOf(b + 1) < 0) continue;
+  LINES.forEach((L) => { for (let b = 0; b < L.nb; b++) {
+    const col = String(L.col0 + b).padStart(2, '0');
     for (let k = 0; k < L.n; k++) {
-      const a = L.rua + 'A0C' + String(b + 1).padStart(2, '0') + L.lado + 'P' + String(k + 1).padStart(2, '0');
+      const a = L.rua + 'A0C' + col + L.lado + 'P' + String(k + 1).padStart(2, '0');
       if (!SLOT[a]) SLOT[a] = slotBox({ L, bay: b, k });
-      const uv = labelAddr(a, 'C' + String(b + 1).padStart(2, '0') + ' · P' + (k + 1)); if (uv) quad(uv, frontX(L) + L.f * 0.003, levelY(L, k) - 0.06, bayZ(b) + BW / 2 - 0.36, 0.38, 0.105, L.f, k);
+      const uv = labelAddr(a, 'C' + col + ' · P' + (k + 1)); if (uv) quad(uv, frontX(L) + L.f * 0.003, levelY(L, k) - 0.06, bayZ(L, b) + BW / 2 - 0.36, 0.38, 0.105, L.f, k);
     }
-    const p = labelPlate('C' + String(b + 1).padStart(2, '0')); if (p) quad(p, frontX(L) + L.f * 0.004, RH - 0.2, Z0 - b * BW - 0.0, 0.2, 0.06, L.f, 5);
+    const p = labelPlate('C' + col); if (p) quad(p, frontX(L) + L.f * 0.004, RH - 0.2, L.z0 - b * BW, 0.2, 0.06, L.f, 5);
   } });
-  { const L = LINES[4], uv = labelAddr('LD4A0ARMEP04', 'Armário · P4'); if (uv) quad(uv, L.x1 - 0.32 + 0.253, 1.45, Z0 + 1.35, 0.38, 0.105, 1, 0); }
+  { const s0 = armSlot(), uv = labelAddr('LD4A0ARMEP04', 'Armário · P4'); if (uv) quad(uv, s0.x - s0.d / 2 - 0.004, 1.45, s0.z, 0.38, 0.105, -1, 0); }
   /* estoque sem endereço no sistema (caixas que existem no galpão mas não têm LD no Protheus) */
   const genLv = Array.from({ length: 6 }, () => ({ kraft: [], white: [], crate: [] }));
   seed = 97;
-  LINES.forEach((L) => { for (let b = 0; b < NB; b++) for (let k = 0; k <= L.n; k++) {
+  LINES.forEach((L) => { for (let b = 0; b < L.nb; b++) for (let k = 0; k <= L.n; k++) {
     if (used.has(L.id + '|' + b + '|' + k)) continue;
-    const fill = k === L.n ? 0.9 : L.rua ? 0.6 : 0.85; if (rnd() > fill) continue;
-    const top = k === L.n, sb = top ? { x: (L.x0 + L.x1) / 2, y: RH + 0.3, z: bayZ(b), w: BW - 0.14, h: 0.42, d: RD - 0.1, L, b, k } : slotBox({ L, bay: b, k });
-    const kinds = ['box', 'flat', 'white', 'crate'], n = 1 + Math.floor(rnd() * 3), items = [];
-    for (let i = 0; i < n; i++) items.push({ c: '', q: Math.pow(10, 1 + rnd() * 3), d: kinds[Math.floor(rnd() * kinds.length)] === 'crate' ? 'BATERIA' : rnd() < 0.5 ? 'PCB' : 'X' });
+    const fill = k === L.n ? 0.85 : 0.8; if (rnd() > fill) continue;
+    const top = k === L.n, sb = top ? { x: (L.x0 + L.x1) / 2, y: RH + 0.3, z: bayZ(L, b), w: BW - 0.14, h: 0.42, d: RD - 0.1, L, b, k } : slotBox({ L, bay: b, k });
+    const kinds = ['box', 'flat', 'white', 'crate'], n = 2 + Math.floor(rnd() * 3), items = [];
+    for (let i = 0; i < n; i++) items.push({ c: '', q: Math.pow(10, 1.6 + rnd() * 3), d: kinds[Math.floor(rnd() * kinds.length)] === 'crate' ? 'BATERIA' : rnd() < 0.5 ? 'PCB' : 'X' });
     if (top) { sb.k = 5; placeTop(sb, genLv[5]); continue; }
     placeIn(sb, items, null, genLv[k], rnd);
   } });
@@ -558,23 +671,49 @@ function buildPallets() {
 }
 
 function armSlot() {
-  /* armário de aço (LD4A0ARM) na cabeceira do corredor do LD4 */
-  const L = LINES[4];
-  return { arm: true, x: L.x1 - 0.32, y: 1.0, z: Z0 + 1.35, w: 0.95, h: 2.0, d: 0.5, L, b: 0, k: 3 };
+  /* armário de gavetas (LD4A0ARM) na parede direita do LD4, como no vídeo */
+  return { arm: true, x: HALLX - 0.33, y: 1.05, z: -11.1, w: 1.15, h: 2.1, d: 0.55, L: LINES[5], b: 0, k: 3 };
 }
 function buildCabinet() {
-  const L = LINES[4], g = new T.Group();
-  const body = new T.Mesh(boxUV(0.5, 2.0, 0.95, 1), M.grey); body.position.y = 1.0; g.add(body);
-  const seam = new T.Mesh(new T.BoxGeometry(0.004, 1.9, 0.006), M.dark); seam.position.set(0.252, 1.0, 0); g.add(seam);
-  [-0.06, 0.06].forEach((z) => { const h = new T.Mesh(new T.BoxGeometry(0.03, 0.18, 0.02), M.steel); h.position.set(0.27, 1.05, z); g.add(h); });
-  for (let i = 0; i < 6; i++) { const v = new T.Mesh(new T.BoxGeometry(0.004, 0.02, 0.3), M.dark); v.position.set(0.252, 1.75 - i * 0.03, -0.25); g.add(v); }
-  g.position.set(L.x1 - 0.32, 0, Z0 + 1.35); G.base.add(g);
-  COLL.push([L.x1 - 0.6, Z0 + 0.8, L.x1 - 0.05, Z0 + 1.9]);
-  /* carrinho de inox e caixas no chão, como nas fotos */
+  const A = armSlot();
+  /* frente creme com fileiras de gavetinhas etiquetadas */
+  const fc = cvs(512, 1024, (g, w, h) => {
+    g.fillStyle = '#ddd6c1'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9b9585'; g.lineWidth = 4; g.strokeRect(10, 10, w / 2 - 14, h - 20); g.strokeRect(w / 2 + 4, 10, w / 2 - 14, h - 20);
+    for (let c = 0; c < 2; c++) for (let r = 0; r < 15; r++) { const x0 = 26 + c * (w / 2 - 6), y = 40 + r * 62; g.fillStyle = 'rgba(80,74,60,.5)'; g.fillRect(x0, y + 34, w / 2 - 50, 3); for (let i = 0; i < 9; i++) { g.fillStyle = '#3d3a33'; g.fillRect(x0 + i * 24, y + 8, 3, 24); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x0 + i * 24 + 5, y + 12, 14, 10); } }
+    g.fillStyle = '#58564f'; g.fillRect(40, h - 150, 120, 70); g.fillStyle = '#8fa89a'; g.fillRect(50, h - 140, 100, 22);
+    blotch(g, w, h, 30, 'rgba(90,80,60,A)', 10, 80, 0.15); grain(g, w, h, 1, 1, 14);
+  });
+  const cab = new T.Group();
+  const body = new T.Mesh(new T.BoxGeometry(A.d, A.h, A.w), [M.cream, M.cream, M.cream, M.cream, M.cream, new T.MeshStandardMaterial({ map: tex(fc, true), roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 })]);
+  body.material[1] = new T.MeshStandardMaterial({ map: tex(fc, true), roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 }); body.material[5] = M.cream;
+  body.position.y = A.h / 2; body.castShadow = true; body.receiveShadow = true; cab.add(body);
+  cab.position.set(A.x, 0, A.z); G.base.add(cab); COLL.push([A.x - A.d / 2 - 0.05, A.z - A.w / 2, HALLX, A.z + A.w / 2]);
+
+  /* estante cinza de cantoneira com engradados (perto da porta) */
+  const gs = new T.Group(), sx = HALLX - 0.38, sz0 = -3.3, sz1 = -6.3;
+  const ang = []; [sz0, (sz0 + sz1) / 2, sz1].forEach((z) => [sx - 0.3, sx + 0.3].forEach((x) => ang.push([x, 1.05, z])));
+  inst(new T.BoxGeometry(0.04, 2.1, 0.04), M.grey, ang, gs);
+  const shv = []; [0.25, 0.85, 1.45, 2.05].forEach((y) => shv.push([sx, y, (sz0 + sz1) / 2, 1, 1, 1])); inst(new T.BoxGeometry(0.62, 0.02, sz0 - sz1), M.grey, shv, gs);
+  const crates = [], cc = []; seed = 41;
+  [0.27, 0.87, 1.47, 2.07].forEach((y) => { for (let z = sz0 - 0.3; z > sz1 + 0.25; z -= 0.46) { if (rnd() < 0.18) continue; crates.push([sx, y + 0.13, z, 0.5, 0.26, 0.4, (rnd() - 0.5) * 0.1]); cc.push(['#4a87c9', '#d9622b', '#3f4652', '#6d2a27', '#ffffff'][Math.floor(rnd() * 5)]); } });
+  inst(UNIT, M.crate, crates, gs, cc).castShadow = true; G.base.add(gs);
+  /* quadros elétricos com eletrodutos */
+  const qe = new T.Group();
+  [[-7.6, 0.5, 0.7, M.dark], [-8.3, 0.45, 0.55, M.grey], [-8.9, 0.4, 0.5, M.dark]].forEach(([z, w, h, m], i) => { const b = new T.Mesh(new T.BoxGeometry(0.18, h, w), m); b.position.set(HALLX - 0.1, 1.5 - i * 0.12, z); b.castShadow = true; qe.add(b); const c = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, CH - 1.5 - h / 2 + 0.12, 8), M.dark); c.position.set(HALLX - 0.08, (CH + 1.5 + h / 2) / 2 - i * 0.06, z); qe.add(c); });
+  G.base.add(qe);
+  /* veneziana creme na parede do fundo (final do LD4) e escada plataforma de aço */
+  const vc = cvs(256, 256, (g, w, h) => { g.fillStyle = '#ddd6c1'; g.fillRect(0, 0, w, h); for (let y = 16; y < h - 10; y += 12) { g.fillStyle = 'rgba(60,55,45,.45)'; g.fillRect(14, y, w - 28, 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(14, y - 3, w - 28, 2); } g.strokeStyle = '#9b9585'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12); grain(g, w, h, 1, 1, 12); });
+  const ven = new T.Mesh(new T.PlaneGeometry(1.5, 1.3), new T.MeshStandardMaterial({ map: tex(vc, true), roughness: 0.6, metalness: 0.3 })); ven.position.set(14.85, 1.75, BACKR + 0.02); G.wall.add(ven);
+  const lad = new T.Group(); const lw = 0.6, th = Math.atan2(0.6, 1.25);
+  [-lw / 2, lw / 2].forEach((x) => { const r = new T.Mesh(new T.BoxGeometry(0.035, Math.hypot(0.6, 1.25), 0.05), M.steel); r.position.set(x, 0.625, -0.3); r.rotation.x = th; lad.add(r); const b = new T.Mesh(new T.BoxGeometry(0.035, 1.25, 0.035), M.steel); b.position.set(x, 0.625, 0.48); lad.add(b); const p = new T.Mesh(new T.BoxGeometry(0.03, 0.9, 0.03), M.steel); p.position.set(x, 1.7, 0.48); lad.add(p); const hr = new T.Mesh(new T.BoxGeometry(0.03, 0.03, 0.5), M.steel); hr.position.set(x, 2.15, 0.24); lad.add(hr); });
+  for (let i = 0; i < 4; i++) { const y = 0.25 * (i + 1), t = new T.Mesh(new T.BoxGeometry(lw, 0.025, 0.16), M.steel); t.position.set(0, y, -0.6 + 0.6 * y / 1.25); lad.add(t); }
+  const plat = new T.Mesh(new T.BoxGeometry(lw, 0.03, 0.5), M.steel); plat.position.set(0, 1.25, 0.24); lad.add(plat);
+  lad.position.set(15.6, 0, -28.2); lad.rotation.y = Math.PI / 2; lad.traverse((m) => { m.castShadow = true; }); G.base.add(lad); COLL.push([14.9, -28.7, 16.1, -27.6]);
+  /* carrinho de inox no corredor da frente */
   const cart = new T.Group();
   [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.35], [-0.25, -0.35]].forEach(([x, z]) => { const l = new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 0.95, 8), M.steel); l.position.set(x, 0.5, z); cart.add(l); });
-  [0.15, 0.55, 0.95].forEach((y) => { const s = new T.Mesh(new T.BoxGeometry(0.55, 0.02, 0.65), M.steel); s.position.set(0, y, -0.05); cart.add(s); });
-  cart.position.set(HALLX - 0.75, 0, -2.6); cart.rotation.y = 0.2; G.base.add(cart); COLL.push([HALLX - 1.15, -3.1, HALLX, -2.1]);
+  [0.15, 0.55, 0.95].forEach((y) => { const s0 = new T.Mesh(new T.BoxGeometry(0.55, 0.02, 0.65), M.steel); s0.position.set(0, y, -0.05); cart.add(s0); });
+  cart.position.set(11.2, 0, -1.0); cart.rotation.y = 0.25; cart.traverse((m) => { m.castShadow = true; }); G.base.add(cart); COLL.push([10.8, -1.5, 11.6, -0.5]);
 }
 
 /* ===================== destaque (seleção) ===================== */
@@ -604,8 +743,8 @@ function highlight(a) {
 }
 
 /* ===================== câmera: andar e vista de cima ===================== */
-const P = { x: CORR[0].x + 1.4, z: -0.9, yaw: 0.22, pitch: -0.04, eye: 1.62 }; // yaw 0 = olhando para -z
-const O = { tx: HALLX / 2, tz: HALLZ / 2, r: 34, th: -0.55, ph: 0.95 }; // órbita da vista de cima
+const P = { x: START.x, z: START.z, yaw: START.yaw, pitch: START.pitch, eye: 1.62 }; // yaw 0 = olhando para -z
+const O = { tx: HALLX / 2, tz: BACKR / 2, r: 34, th: -0.55, ph: 0.95 }; // órbita da vista de cima
 let mode = 'walk', modeT = 1, auto = null, dirty = true, raf = 0, last = 0;
 const keys = {};
 function collide(x, z) { const r = 0.28; for (const c of COLL) if (x > c[0] - r && x < c[2] + r && z > c[1] - r && z < c[3] + r) return true; return false; }
@@ -616,7 +755,7 @@ function updateCam() {
   walkCam(cA); topCam(cB);
   const t = mode === 'walk' ? 1 - modeT : modeT, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   cam.position.lerpVectors(cA.position, cB.position, e); cam.quaternion.slerpQuaternions(cA.quaternion, cB.quaternion, e);
-  cam.fov = 66 - e * 22; cam.updateProjectionMatrix(); R.toneMappingExposure = 0.92 + e * 0.3;
+  cam.fov = 66 - e * 22; cam.updateProjectionMatrix(); R.toneMappingExposure = 1.0 + e * 0.3;
   const topish = mode === 'top' ? e > 0.02 : e > 0.6;
   G.ceil.visible = lay.ceil && !topish; LV.forEach(() => {}); frontWallVis(!topish);
 }
@@ -659,24 +798,29 @@ function stepAuto(dt) {
   const ty = Math.atan2(-dx, -dz) + (a.bias ? a.bias() : 0); let dy = ((ty - P.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; P.yaw += dy * Math.min(1, dt * 3); P.pitch += (-0.04 - P.pitch) * Math.min(1, dt * 2);
   return true;
 }
-function corrIndexAt(x, z) { if (z > Z0 || z < ZEND) return -1; for (let i = 0; i < CORR.length; i++) if (Math.abs(x - CORR[i].x) < 1.45) return i; return -1; }
+/* rotas: grafo pelos corredores (um por LD) e pelos corredores transversais da frente e do fundo */
+function rackEnd(i) { return i < 2 ? LINES[0].z1 : LINES[4].z1; }
+function corrIndexAt(x, z) { if (z > FZ + 0.1) return -1; for (let i = 0; i < CORR.length; i++) { const c = CORR[i]; if (x > c.x0 - 0.05 && x < c.x1 + 0.05 && z > rackEnd(i) - 0.1) return i; } return -1; }
+function crossAt(x, z) { if (z > FZ) return 0; if (z < LINES[4].z1 && x > STEPX) return 2; if (z < LINES[0].z1 && x < STEPX + 2.5) return 1; return -1; }
 function route(tx, tz) {
-  const ci = corrIndexAt(P.x, P.z), ti = corrIndexAt(tx, tz), pts = [];
-  if (ci >= 0 && ci === ti) { pts.push({ x: CORR[ci].x, z: P.z }, { x: tx, z: tz }); return pts; }
-  const front = -2.0, back = ZEND - 1.3;
-  const useBack = ci >= 0 && ti >= 0 && (P.z - back) + (tz - back) < (front - P.z) + (front - tz);
-  const az = useBack ? back : front;
-  if (ci >= 0) pts.push({ x: CORR[ci].x, z: P.z }, { x: CORR[ci].x, z: az });
-  else pts.push({ x: P.x, z: Math.min(-0.8, Math.max(az, P.z)) }, { x: P.x, z: az });
-  if (ti >= 0) pts.push({ x: CORR[ti].x, z: az }, { x: CORR[ti].x, z: tz }, { x: tx, z: tz });
-  else pts.push({ x: tx, z: az }, { x: tx, z: tz });
-  return pts.filter((p, i, a) => i === 0 || Math.hypot(p.x - a[i - 1].x, p.z - a[i - 1].z) > 0.05);
+  const nodes = [{ x: P.x, z: P.z }, { x: tx, z: tz }], J = {};
+  CROSS.forEach((c, j) => c.a.forEach((i) => { J[i + '|' + j] = nodes.length; nodes.push({ x: CORR[i].x, z: c.z, i, j }); }));
+  const E = nodes.map(() => []), link = (a, b) => { const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z); E[a].push([b, d]); E[b].push([a, d]); };
+  const js = Object.values(J);
+  js.forEach((a) => js.forEach((b) => { if (a < b && (nodes[a].i === nodes[b].i || nodes[a].j === nodes[b].j)) link(a, b); }));
+  const att = (n) => { const p = nodes[n], ci = corrIndexAt(p.x, p.z), xj = crossAt(p.x, p.z); js.forEach((k) => { if ((ci >= 0 && nodes[k].i === ci) || (xj >= 0 && nodes[k].j === xj)) link(n, k); }); return [ci, xj]; };
+  const [a0, c0] = att(0), [a1, c1] = att(1);
+  if ((a0 >= 0 && a0 === a1) || (c0 >= 0 && c0 === c1) || Math.hypot(P.x - tx, P.z - tz) < 1.2) link(0, 1);
+  const dist = nodes.map(() => 1e9), prev = nodes.map(() => -1), done = nodes.map(() => false); dist[0] = 0;
+  for (;;) { let u = -1; dist.forEach((d, k) => { if (!done[k] && d < 1e9 && (u < 0 || d < dist[u])) u = k; }); if (u < 0 || u === 1) break; done[u] = true; E[u].forEach(([v, w]) => { if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; } }); }
+  const out = []; for (let k = 1; k > 0; k = prev[k]) { out.unshift({ x: nodes[k].x, z: nodes[k].z }); if (prev[k] < 0) break; }
+  return out.filter((p, i, a) => i === 0 || Math.hypot(p.x - a[i - 1].x, p.z - a[i - 1].z) > 0.05);
 }
 function goTo(a, done) {
   const s = SLOT[a]; if (!s) return;
   setMode('walk');
-  const ci = s.arm ? 2 : corrOf(s.L), cx = CORR[ci].x, tz = s.z, lookY = s.y;
-  const stand = { x: s.arm ? s.x + 1.3 : cx + (frontX(s.L) - cx) * 0.12, z: tz };
+  const ci = s.arm ? 3 : corrOf(s.L), cx = CORR[ci].x, tz = s.z, lookY = s.y;
+  const stand = { x: s.arm ? s.x - 1.5 : cx + (frontX(s.L) - cx) * 0.12, z: tz };
   const pts = route(stand.x, stand.z);
   showPath([{ x: P.x, z: P.z }, ...pts]);
   const look = { x: s.arm ? s.x : frontX(s.L), y: lookY, z: tz };
@@ -686,7 +830,7 @@ function goTo(a, done) {
 }
 function setMode(m) {
   if (m === mode) return;
-  if (m === 'top') { O.tx = HALLX / 2; O.tz = HALLZ / 2 + 1; O.r = 30; }
+  if (m === 'top') { O.tx = HALLX / 2; O.tz = BACKR / 2 + 1; O.r = 33; }
   mode = m; modeT = 0; auto = null; tour = null; $('cap').hidden = true; $('b-tour').setAttribute('aria-pressed', 'false');
   $('m-walk').setAttribute('aria-pressed', String(m === 'walk')); $('m-top').setAttribute('aria-pressed', String(m === 'top'));
   hint(); wake();
@@ -696,24 +840,27 @@ function setMode(m) {
 let tour = null;
 function startTour() {
   setMode('walk'); selectNone();
-  const c0 = CORR[0].x, c1 = CORR[1].x, c2 = CORR[2].x, f = -1.6, bk = ZEND - 1.1;
+  const c = CORR.map((k) => k.x), f = CROSS[0].z, bl = CROSS[1].z, br = CROSS[2].z;
   const steps = [
-    { x: c0, z: f, cap: 'Entrada da MACLED', sub: 'Começa no LD1 e acaba no LD4' },
-    { x: c0, z: Z0 - 0.5, cap: 'LD1 à esquerda · LD2 à direita', sub: 'Longarina laranja com prateleira de MDF', bias: 0.38 },
-    { x: c0, z: ZEND + 0.6, cap: 'LD1 até o final do corredor', sub: 'Cada quadrado é uma coluna · cada andar é uma prateleira', bias: 0.38 },
-    { x: c0, z: bk }, { x: c1, z: bk, cap: 'LD3', sub: 'Do outro lado do LD2' },
-    { x: c1, z: ZEND + 0.6, bias: -0.38 }, { x: c1, z: Z0 - 0.4, cap: 'LD3', sub: 'Longarina amarela', bias: -0.38 },
-    { x: c1, z: f }, { x: c2, z: f, cap: 'Começo do LD4', sub: 'Armário de aço na entrada do corredor' },
-    { x: c2, z: Z0 - 0.5, cap: 'LD4', sub: 'Esquerda colunas 01 a 12 · direita colunas 06 a 09', bias: 0.3 },
-    { x: c2, z: ZEND + 0.4, cap: 'Final do LD4', sub: 'E aí acabam todos os LD', bias: 0.3 },
+    { x: c[0], z: START.z, cap: 'Entrada da MACLED', sub: 'Desce a escada e já está no LD1 · começa no 1 e acaba no 4' },
+    { x: c[0], z: FZ - 0.6, cap: 'LD1', sub: 'Porta-palete laranja à esquerda · parede de bloco à direita', bias: 0.4 },
+    { x: c[0], z: LINES[0].z1 + 1.2, cap: 'LD1 até o final', sub: 'Cada quadrado é uma coluna · cada andar é uma prateleira', bias: 0.4 },
+    { x: c[0], z: bl }, { x: c[1], z: bl, cap: 'LD2', sub: 'À direita do LD1' },
+    { x: c[1], z: LINES[1].z1 + 1.2, bias: -0.35 }, { x: c[1], z: FZ - 0.4, cap: 'LD2', sub: 'Estantes laranja dos dois lados', bias: -0.35 },
+    { x: c[1], z: f }, { x: c[2], z: f, cap: 'LD3', sub: 'Aí vem o LD3 · longarina amarela' },
+    { x: c[2], z: FZ - 0.5, bias: -0.35 }, { x: c[2], z: br, cap: 'Fundo do LD3', sub: 'O lado direito do LD3 vai até a coluna 12' },
+    { x: c[3], z: br, cap: 'LD4', sub: 'O LD4 é o mais comprido' },
+    { x: c[3], z: FZ - 0.2, bias: -0.35 }, { x: c[3], z: -1.0, cap: 'Começo do LD4 é aqui', sub: 'Na porta de enrolar' },
+    { x: c[3], z: FZ - 0.6, cap: 'LD4', sub: 'Esquerda colunas 01 a 12 · direita quadros, armário e colunas 06 a 09', bias: 0.3 },
+    { x: c[3], z: LINES[5].z1 - 0.6, cap: 'Final do LD4', sub: 'E aí acabam todos os LD · lado é igual a LD', bias: 0.2 },
   ];
-  P.x = steps[0].x; P.z = -0.6; P.yaw = 0; P.pitch = -0.04;
+  P.x = START.x; P.z = START.z; P.yaw = 0; P.pitch = -0.04;
   let curBias = 0, si = 0;
   const pts = steps.map((s) => ({ x: s.x, z: s.z }));
   tour = { steps };
   $('b-tour').setAttribute('aria-pressed', 'true');
   auto = {
-    pts, i: 0, speed: 1.55,
+    pts, i: 0, speed: 2.0,
     bias: () => curBias,
     onStep: () => { if (auto && auto.i !== si) { si = auto.i; const s = steps[Math.min(si, steps.length - 1)]; if (s.cap) caption(s.cap, s.sub); curBias = s.bias || 0; } },
     done: () => { tour = null; $('b-tour').setAttribute('aria-pressed', 'false'); setTimeout(() => { $('cap').hidden = true; }, 2500); },
@@ -770,24 +917,25 @@ const MMS = { sx: 0, sz: 0, s: 1, ox: 0, oy: 0 };
 /* mapa com a entrada embaixo: andar para dentro dos corredores = subir no mapa */
 const mx = (x) => MMS.ox + x * MMS.s, mz = (z) => MMS.oy + z * MMS.s;
 function buildMinimap() {
-  const W = mmc.width, H = mmc.height, pad = 18, s = Math.min((W - 2 * pad) / HALLX, (H - 2 * pad - 24) / -HALLZ);
-  Object.assign(MMS, { s, ox: (W - HALLX * s) / 2, oy: H - pad - 16 });
+  const W = mmc.width, H = mmc.height, pad = 16, s = Math.min((W - 2 * pad) / HALLX, (H - 2 * pad - 22) / -BACKR);
+  Object.assign(MMS, { s, ox: (W - HALLX * s) / 2, oy: H - pad - 18 });
   mmBase = cvs(W, H, (g) => {
     g.fillStyle = '#1b1e22'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#2c3035'; g.fillRect(mx(0), mz(HALLZ), HALLX * s, -HALLZ * s);
-    g.fillStyle = '#e0560f'; g.fillRect(mx(6.3), mz(0) - 2, 2.5 * s, 4);
+    g.fillStyle = '#2c3035'; g.beginPath(); [[0, 0], [HALLX, 0], [HALLX, BACKR], [STEPX, BACKR], [STEPX, BACKL], [0, BACKL]].forEach(([x, z], i) => (i ? g.lineTo(mx(x), mz(z)) : g.moveTo(mx(x), mz(z)))); g.closePath(); g.fill();
+    g.fillStyle = '#7d8288'; g.fillRect(mx(3.5), mz(LINES[0].z1), 0.15 * s + 1, (FZ - LINES[0].z1) * s);
+    g.fillStyle = '#5d6268'; PILLARS.forEach(([x, z]) => g.fillRect(mx(x - 0.2), mz(z - 0.2), 0.4 * s + 1, 0.4 * s + 1));
     LINES.forEach((L) => {
-      g.fillStyle = L.rua ? (L.beam === 'or' ? '#c9531f' : '#d9a514') : '#565b61';
-      g.fillRect(mx(L.x0), mz(ZEND), (L.x1 - L.x0) * s, NB * BW * s);
-      if (!L.rua) return;
+      g.fillStyle = L.beam === 'or' ? '#c9531f' : '#d9a514';
+      g.fillRect(mx(L.x0), mz(L.z1), (L.x1 - L.x0) * s, L.nb * BW * s);
       g.fillStyle = 'rgba(255,255,255,.92)';
-      for (let b = 0; b < NB; b++) { let has = false; for (const a in DATA.ad) { const sl = slotOf(a); if (sl && !sl.arm && sl.L === L && sl.bay === b) { has = true; break; } } if (has) g.fillRect(L.f > 0 ? mx(L.x1) - 3 : mx(L.x0), mz(Z0 - (b + 1) * BW) + 2, 3, BW * s - 4); }
+      for (let b = 0; b < L.nb; b++) { let has = false; for (const a in DATA.ad) { const sl = slotOf(a); if (sl && !sl.arm && sl.L === L && sl.bay === b) { has = true; break; } } if (has) g.fillRect(L.f > 0 ? mx(L.x1) - 3 : mx(L.x0), mz(L.z0 - (b + 1) * BW) + 2, 3, BW * s - 4); }
     });
-    g.fillStyle = '#9aa0a6'; g.fillRect(mx(LINES[4].x1 - 0.6), mz(Z0 + 1.9), 0.55 * s, 1.1 * s);
-    g.font = '700 17px "Geist",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const lbl = (t, x) => { g.fillStyle = 'rgba(17,19,22,.85)'; const w = g.measureText(t).width + 10; g.fillRect(x - w / 2, mz(ZEND) - 22, w, 20); g.fillStyle = '#fff'; g.fillText(t, x, mz(ZEND) - 12); };
-    lbl('LD1', mx((LINES[0].x0 + LINES[0].x1) / 2) + 8); lbl('LD2', mx(LINES[1].x0) - 4); lbl('LD3', mx(LINES[2].x1) + 6); lbl('LD4', mx(CORR[2].x));
-    g.fillStyle = '#c4c8cc'; g.font = '700 12px "Geist",sans-serif'; g.fillText('ENTRADA', mx(7.55), H - 10);
+    const A = armSlot(); g.fillStyle = '#ddd6c1'; g.fillRect(mx(A.x - A.d / 2), mz(A.z - A.w / 2), A.d * s, A.w * s);
+    g.fillStyle = '#e0560f'; g.fillRect(mx(13.7), mz(0) - 2, 2.6 * s, 4);
+    g.fillStyle = '#c4c8cc'; g.fillRect(mx(1.2), mz(0) - 2, 2.2 * s, 4);
+    g.font = '700 15px "Geist",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    CORR.forEach((c) => { const t = c.name, w = g.measureText(t).width + 10, y = mz(FZ - 1.6); g.fillStyle = 'rgba(17,19,22,.88)'; g.fillRect(mx(c.x) - w / 2, y - 10, w, 20); g.fillStyle = '#fff'; g.fillText(t, mx(c.x), y); });
+    g.fillStyle = '#c4c8cc'; g.font = '700 11px "Geist",sans-serif'; g.fillText('ESCADA', mx(2.3), H - 9); g.fillText('PORTA', mx(15.0), H - 9);
   });
   drawMM();
 }
@@ -801,10 +949,10 @@ function drawMM() {
 }
 mmc.addEventListener('click', (e) => {
   const r = mmc.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width * mmc.width - MMS.ox) / MMS.s, z = ((e.clientY - r.top) / r.height * mmc.height - MMS.oy) / MMS.s;
-  if (x < 0.3 || x > HALLX - 0.3 || z > -0.4 || z < HALLZ + 0.4) return;
+  if (!inside(x, z)) return;
   /* clicou numa estante: vai até o quadrado mais próximo */
   let tx = x, tz = z; const ci = CORR.reduce((b, c, i) => (Math.abs(c.x - x) < Math.abs(CORR[b].x - x) ? i : b), 0);
-  if (collide(x, z)) { tx = CORR[ci].x; tz = Math.max(ZEND + 0.3, Math.min(-0.8, z)); }
+  if (collide(x, z)) { tx = CORR[ci].x; tz = Math.max(CORR[ci].zEnd + 0.6, Math.min(-0.8, z)); }
   setMode('walk'); const pts = route(tx, tz); showPath([{ x: P.x, z: P.z }, ...pts]); auto = { pts, i: 0, speed: 2.8 }; wake();
 });
 
@@ -893,7 +1041,7 @@ cv.addEventListener('pointermove', (e) => {
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
   if (pts.size === 2 && mode === 'top') { const d = dist2(); if (drag.pinch) O.r = Math.min(60, Math.max(6, O.r * drag.pinch / d)); drag.pinch = d; wake(); return; }
   if (mode === 'walk') { P.yaw += dx * 0.0042; P.pitch = Math.max(-1.2, Math.min(1.2, P.pitch + dy * 0.0036)); if (auto && !tour) auto.look = null; }
-  else if (drag.b === 2 || e.shiftKey || pts.size === 2) { const s = O.r * 0.0018, c = Math.cos(O.th), si = Math.sin(O.th); O.tx = Math.min(HALLX, Math.max(0, O.tx - (dx * c - dy * si) * s)); O.tz = Math.min(0, Math.max(HALLZ, O.tz - (dx * si + dy * c) * s)); }
+  else if (drag.b === 2 || e.shiftKey || pts.size === 2) { const s = O.r * 0.0018, c = Math.cos(O.th), si = Math.sin(O.th); O.tx = Math.min(HALLX, Math.max(0, O.tx - (dx * c - dy * si) * s)); O.tz = Math.min(0, Math.max(BACKR, O.tz - (dx * si + dy * c) * s)); }
   else { O.th -= dx * 0.005; O.ph = Math.max(0.12, Math.min(1.35, O.ph - dy * 0.004)); }
   wake();
 });
@@ -906,7 +1054,7 @@ function endDrag(e) {
   if (h.a) { select(h.a, h.c); return; }
   if (h.floor) {
     selectNone();
-    if (mode === 'top') { setMode('walk'); P.x = Math.min(HALLX - 0.5, Math.max(0.5, h.floor.x)); P.z = Math.min(-0.6, Math.max(HALLZ + 0.6, h.floor.z)); if (collide(P.x, P.z)) { const ci = CORR.reduce((b, c, i) => (Math.abs(c.x - P.x) < Math.abs(CORR[b].x - P.x) ? i : b), 0); P.x = CORR[ci].x; } return; }
+    if (mode === 'top') { setMode('walk'); P.x = Math.min(HALLX - 0.5, Math.max(0.5, h.floor.x)); P.z = Math.min(-0.6, Math.max(BACKR + 0.6, h.floor.z)); if (collide(P.x, P.z)) { const ci = CORR.reduce((b, c, i) => (Math.abs(c.x - P.x) < Math.abs(CORR[b].x - P.x) ? i : b), 0); P.x = CORR[ci].x; } return; }
     const tx = h.floor.x, tz = h.floor.z; if (collide(tx, tz)) return;
     const pts2 = Math.hypot(tx - P.x, tz - P.z) < 6 && !(corrIndexAt(P.x, P.z) !== corrIndexAt(tx, tz) && corrIndexAt(tx, tz) >= 0) ? [{ x: tx, z: tz }] : route(tx, tz);
     auto = { pts: pts2, i: 0, speed: 2.6 }; wake();
@@ -944,7 +1092,7 @@ function jmove(e) { const r = jEl.getBoundingClientRect(), cx = r.left + r.width
 $('m-walk').addEventListener('click', () => setMode('walk'));
 $('m-top').addEventListener('click', () => setMode('top'));
 $('b-tour').addEventListener('click', () => { if (tour) { auto = null; tour = null; $('b-tour').setAttribute('aria-pressed', 'false'); $('cap').hidden = true; } else startTour(); });
-$('b-home').addEventListener('click', () => { selectNone(); setMode('walk'); P.x = CORR[0].x + 1.4; P.z = -0.9; P.yaw = 0.22; P.pitch = -0.04; auto = null; wake(); });
+$('b-home').addEventListener('click', () => { selectNone(); setMode('walk'); Object.assign(P, START); auto = null; wake(); });
 $('b-lay').addEventListener('click', () => { const l = $('lay'), o = l.hidden; l.hidden = !o; if (o && innerWidth < 760) $('info').hidden = true; $('b-lay').setAttribute('aria-expanded', String(o)); });
 document.querySelectorAll('#lay input[type=checkbox]').forEach((c) => c.addEventListener('change', () => { lay[c.dataset.l] = c.checked; applyLayers(); }));
 $('ex').addEventListener('input', (e) => { expl = +e.target.value / 100 * 0.9; if (expl > 0 && mode === 'walk') setMode('top'); applyLayers(); });
@@ -970,9 +1118,8 @@ async function start() {
   prog(0.45, 'Montando estrutura…'); await frame();
   buildHall(); buildLamps(); buildRacks(); buildSigns(); buildCabinet();
   rackUprights = G.rack.children.filter((m) => m.isInstancedMesh);
-  frontWall = G.wall.children.filter((m) => Math.abs(m.position.z) < 0.05);
   prog(0.7, 'Colocando os produtos nas prateleiras…'); await frame();
-  palletList = []; buildProducts(); buildPallets();
+  palletList = []; buildProducts(); buildPallets(); R.shadowMap.needsUpdate = true;
   buildLevelButtons();
   const nP = Object.keys(DATA.it).length, nA = Object.keys(DATA.ad).length;
   $('sub').textContent = 'Galpão · LD1 a LD4 · ' + nP + ' produtos com saldo em ' + nA + ' endereços';
@@ -986,7 +1133,7 @@ async function start() {
   else if (h && DATA.it[h]) { const a = Object.keys(DATA.ad).find((x) => DATA.ad[x].some((r) => r[0] === h)); if (a) setTimeout(() => { select(a, h); goTo(a); }, 400); }
   /* confere saldo e endereços com o Protheus (sem travar a tela) */
   refreshLive().then((changed) => {
-    if (changed) { palletList = []; if (palletMesh) { palletMesh.parent.remove(palletMesh); palletMesh.geometry.dispose(); palletMesh = null; } buildProducts(); buildPallets(); applyLayers(); if (sel) select(sel.a, sel.c); }
+    if (changed) { palletList = []; if (palletMesh) { palletMesh.parent.remove(palletMesh); palletMesh.geometry.dispose(); palletMesh = null; } buildProducts(); buildPallets(); R.shadowMap.needsUpdate = true; applyLayers(); if (sel) select(sel.a, sel.c); }
     const n = Object.keys(DATA.it).filter((c) => DATA.it[c][2] > 0).length;
     $('sub').textContent = 'Galpão · LD1 a LD4 · ' + n + ' produtos com saldo · atualizado com o Protheus agora';
   }).catch(() => {});
