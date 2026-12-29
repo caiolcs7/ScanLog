@@ -542,6 +542,50 @@ test('espelho: Barras da Usinagem por material, em ordem de tamanho', async ({ p
   await page.locator('.iv-w .iv-x').click();
 });
 
+test('espelho: Chapas ao lado das Barras, por material e espessura', async ({ page }) => {
+  const fs = await import('node:fs');
+  const chapas = fs.readFileSync(new URL('../../public/relatorio/chapas.json', import.meta.url), 'utf8');
+  const saldo = [
+    { codigo: 'MPCH0008AI6', descricao: 'CHAPA INOX 316 2B ESPESSURA 0,8MM', unidade: 'KG', saldo_estoque: 93353.64 },
+    { codigo: 'MPCH0030AI6', descricao: 'CHAPA INOX 316 2B ESPESSURA 3,00MM', unidade: 'KG', saldo_estoque: 1266.81 },
+    { codigo: 'MPCH0020ACG', descricao: 'CHAPA AC ESPESSURA 2,0MM GALVANIZADO GSG14', unidade: 'KG', saldo_estoque: 1369.6 },
+    { codigo: 'MPCH0047ACQ', descricao: 'CHAPA AC SAE 1045 ESPESSURA 3/16 (4,75MM)', unidade: 'KG', saldo_estoque: 5 },
+  ];
+  await page.route(/protheus_consulta/, (r) => {
+    const d = JSON.parse(r.request().postData() || '{}');
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d.p_depois || d.p_codigos ? [] : saldo) });
+  });
+  await page.addInitScript((txt) => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+    const f = window.fetch.bind(window);
+    window.fetch = (u: RequestInfo | URL, o?: RequestInit) =>
+      String(u).includes('chapas.json') ? Promise.resolve(new Response(txt)) : f(u, o);
+  }, chapas);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivarea="us"]').click();
+  await page.locator('[data-ivlg="CH"]').click();
+  await expect(page.locator('[data-ivcm="ac"]')).toBeVisible();
+  await expect(page.locator('.iv-ch').first()).toHaveAttribute('data-ivch', 'MPCH0003ACG');
+  await expect(page.locator('[data-ivch="ITSUP0072"]')).toHaveCount(0);
+  const out = process.env.PREVIA_CHAPAS;
+  if (out) {
+    for (const [nome, w, h] of [['celular', 390, 844], ['pc', 1366, 900]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const m of ['ac', 'ix', 'pc']) {
+        await page.locator(`[data-ivcm="${m}"]`).click();
+        await page.evaluate(() => document.querySelector('.iv-ups')!.scrollIntoView());
+        await page.mouse.wheel(0, nome === 'pc' ? 120 : 260);
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${out}/${nome}-${m}.png` });
+      }
+    }
+    await page.locator('[data-ivcm="ac"]').click();
+  }
+  await page.locator('[data-ivcm="ix"]').click();
+  await page.locator('[data-ivch="MPCH0008AI6"]').click();
+  await expect(page.locator('#iv-t')).toHaveText('MPCH0008AI6');
+});
+
 test('espelho: R12 A2 mostra paletes na grade e botão Adicionar produto', async ({
   page,
 }) => {

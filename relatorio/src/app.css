@@ -1731,3 +1731,22 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 .ml-go{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:11px;font-weight:600;font-size:14px;text-decoration:none;color:var(--bg);background:var(--ink);border:1px solid var(--ink);white-space:nowrap}
 .ml-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .ml-go:hover{opacity:.88}
+
+/* Chapas (caio 29/12) */
+[data-m="ny"]{--m1:#f6f1e4;--m2:#ddd3b8;--m3:#b3a682}
+[data-m="pc"]{--m1:#e9f4fb;--m2:#b9d6e8;--m3:#7ea9c4}
+[data-m="ar"]{--m1:#f3f8fb;--m2:#cfe2ec;--m3:#93b5c7}
+[data-m="ps"]{--m1:#fbfbf8;--m2:#e2e2da;--m3:#b5b5aa}
+[data-m="ot"]{--m1:#d9b98d;--m2:#a77a45;--m3:#6f4c25}
+.iv-upc:not([aria-pressed="true"]){background:linear-gradient(180deg,#f3f6f8,#e4eaee);border-color:#d3dde3}
+@media (max-width:759px){.iv-upc{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:10px}}
+.iv-chn{display:grid;place-items:center;width:60px;height:52px;border-radius:12px;background:color-mix(in srgb,var(--m2) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--m3) 22%,var(--line));position:relative}
+.iv-chn svg{width:54px;height:44px;overflow:visible}
+.iv-cht{fill:var(--m1);stroke:var(--m3);stroke-width:.8;stroke-linejoin:round}
+.iv-chs{fill:var(--m2);stroke:var(--m3);stroke-width:.8;stroke-linejoin:round}
+.iv-chf{fill:var(--m3);stroke:var(--m3);stroke-width:.8;stroke-linejoin:round}
+.iv-chg{stroke:#fff;stroke-opacity:.55;stroke-width:1.4;stroke-linecap:round;fill:none}
+.iv-ch[data-v="ct"] .iv-chn::after{content:"✓";position:absolute;right:-5px;top:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:11px;font-weight:800;box-shadow:0 0 0 2px var(--surface)}
+.iv-chp .iv-brs b small{font-size:12px;font-weight:650;color:var(--muted)}
+.iv-chfr{font-size:12px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-variant-numeric:tabular-nums}
+.iv-chw{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}

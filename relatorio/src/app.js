@@ -3878,14 +3878,16 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       return}
     /* Usinagem (caio 28/12): placas U01–U06, cabeçalho da rua (porca laranja com U) e os galões no mesmo visual das Ruas.
        Os galões estão vazios: tocar abre a pesagem com código e endereço para preencher. */
-    var gs=Object.keys(IVUG);Object.keys(X).forEach(function(g){if(gs.indexOf(g)<0)gs.push(g)});gs.sort();gs.push('BR');
+    var gs=Object.keys(IVUG);Object.keys(X).forEach(function(g){if(gs.indexOf(g)<0)gs.push(g)});gs.sort();gs.push('BR');gs.push('CH');
     var sel0=ivLcS.us&&gs.indexOf(ivLcS.us)>=0?ivLcS.us:(ivLcS.us=gs[0]);
-    var BRS=ivBarras();
-    function gst0(g){if(g==='BR'){var t=0;BRS.forEach(function(b){if(ivZr(H,'BR|'+b.c))t++});return {N:BRS.length,dn:t}}var N=IVUG[g]||0,dn=0;for(var n=1;n<=N;n++)if(ivZr(H,g+'|G'+n))dn++;return {N:N,dn:dn}}
+    var BRS=ivBarras(),CHS=ivChapas();
+    function gst0(g){if(g==='CH'){var t2=0;CHS.forEach(function(b){if(ivZr(H,'CH|'+b.c))t2++});return {N:CHS.length,dn:t2}}if(g==='BR'){var t=0;BRS.forEach(function(b){if(ivZr(H,'BR|'+b.c))t++});return {N:BRS.length,dn:t}}var N=IVUG[g]||0,dn=0;for(var n=1;n<=N;n++)if(ivZr(H,g+'|G'+n))dn++;return {N:N,dn:dn}}
     var UPS='<section class="iv-ups" role="group" aria-label="'+esc(tl('Rua'))+'">'+gs.map(function(g){var s=gst0(g);
+      if(g==='CH')return '<button type="button" class="iv-up iv-upb iv-upc" data-ivlg="CH" data-v="'+(!s.N?'vz':s.dn>=s.N?'ct':'todo')+'" aria-pressed="'+(g===sel0)+'"><span class="iv-upn">'+esc(tl('Chapas'))+'</span><small>'+esc(tl('{0} chapas',s.N))+'</small><i class="iv-cxp" aria-hidden="true"><i style="width:'+(s.N?s.dn/s.N*100:0)+'%"></i></i></button>';
       if(g==='BR')return '<button type="button" class="iv-up iv-upb" data-ivlg="BR" data-v="'+(!s.N?'vz':s.dn>=s.N?'ct':'todo')+'" aria-pressed="'+(g===sel0)+'"><span class="iv-upn">'+esc(tl('Barras'))+'</span><small>'+esc(tl('{0} barras',s.N))+'</small><i class="iv-cxp" aria-hidden="true"><i style="width:'+(s.N?s.dn/s.N*100:0)+'%"></i></i></button>';
       return '<button type="button" class="iv-up" data-ivlg="'+g+'" data-v="'+(!s.N?'vz':s.dn>=s.N?'ct':'todo')+'" aria-pressed="'+(g===sel0)+'"><span class="iv-upn"><i>U</i>'+g.slice(1)+'</span><small>'+esc(tl('{0} galões',s.N))+'</small><i class="iv-cxp" aria-hidden="true"><i style="width:'+(s.N?s.dn/s.N*100:0)+'%"></i></i></button>'}).join('')+'</section>';
     if(sel0==='BR'){el.innerHTML=UPS+ivBrHtml(H,BRS);return}
+    if(sel0==='CH'){el.innerHTML=UPS+ivChHtml(H,CHS);return}
     var S0=gst0(sel0),N=S0.N,tiles='';
     for(var n=1;n<=N;n++){var zr=ivZr(H,sel0+'|G'+n),V=!zr?'todo':zr.ds?'ds':zr.sc?'sc':'ct',body;
       if(!zr)body='<span class="gx-t">'+esc(tl('Vazio'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>';
@@ -3950,11 +3952,56 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         return '<li style="--i:'+Math.min(j,14)+'"><button type="button" class="iv-br" data-ivbr="'+esc(b.c)+'" data-v="'+(r?'ct':'todo')+'"><span class="iv-brn" aria-label="'+esc(tl('Barra')+' '+(j+1))+'"><small>'+esc(tl('Barra'))+'</small><b>'+(j+1)+'</b></span>'
           +'<span class="iv-bri"><span class="iv-brs"><b>'+esc(b.sz||'—')+'</b><em>'+esc(fm)+'</em></span><span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><span class="iv-brk"><code>'+esc(b.c)+'</code>'+(function(){var v=IVP[b.c];return v&&+v[2]>0?'<span class="iv-brq2">'+esc(ivF(+v[2])+' '+String(v[1]||'UN').toUpperCase())+'</span>':''})()+'</span></span>'
           +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+(r.so?esc(tl('só código')):ivF(r.qt)+' '+esc(r.un||''))+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
+  /* Chapas (caio 29/12): ao lado das Barras, todas as chapas do Protheus (chapas.json + com saldo), por material e em ordem de espessura.
+     Peças feitas de chapa (apoio, trava, reforço…) não entram. */
+  var IVCM=[['ac','Aço'],['ix','Inox'],['al','Alumínio'],['lt','Latão'],['cu','Cobre'],['ny','Nylon'],['pc','Policarbonato'],['ar','Acrílico'],['ps','Poliestireno'],['ot','Outros']],ivCm='ac';
+  function ivChMat(d){return /\bAI\b|INOX/.test(d)?'ix':/COBRE/.test(d)?'cu':/\bLT\b|LAT[AÃ]O/.test(d)?'lt':/\bAL\b|ALUM/.test(d)?'al':/NYLON/.test(d)?'ny':/POLIC/.test(d)?'pc':/ACRIL/.test(d)?'ar':/POLIEST/.test(d)?'ps':/CELERON|POLIPROP/.test(d)?'ot':/\bACG?\b|\bA[CÇ]O\b|CARBONO|GALV/.test(d)?'ac':null}
+  function ivChNum(t){var m;t=String(t||'').replace(',','.');if((m=/^(\d+)\/(\d+)$/.exec(t)))return +m[1]/+m[2]*25.4;return parseFloat(t)}
+  function ivChSz(d){var m,e=null,w='';
+    var dm=/#?(\d+(?:[.,]\d+)?)\s*(?:MM)?\s*X\s*(\d+(?:[.,]\d+)?)\s*(?:MM)?\s*X\s*(\d+(?:[.,]\d+)?(?:\/\d+)?)/.exec(d);
+    if(dm){var v=[dm[1],dm[2],dm[3]].map(ivChNum),i=v.indexOf(Math.min.apply(null,v));e=v[i];w=v.filter(function(x,j){return j!==i}).map(function(x){return String(+x.toFixed(1)).replace('.',',')}).join(' × ')}
+    if((m=/\((\d+(?:[.,]\d+)?)\s*MM\)/.exec(d)))e=ivChNum(m[1]);
+    else if(e==null&&(m=/ESPESSURA\s+(?:DE\s+)?(\d+(?:[.,]\d+)?(?:\/\d+)?)/.exec(d)))e=ivChNum(m[1]);
+    else if(e==null&&(m=/(\d+(?:[.,]\d+)?)\s*MM/.exec(d)))e=ivChNum(m[1]);
+    if(!w&&(m=/(\d{3,4})\s*(?:MM)?\s*X\s*(\d{3,4})/.exec(d)))w=m[1]+' × '+m[2];
+    if(/BOBINA/.test(d)&&(m=/BOBINA\s+(\d+)MM[, ]+(\d+(?:\.\d+)?)MM/.exec(d))){w=tl('largura')+' '+m[1];e=+m[2]}
+    else if(/BOBINA/.test(d)&&(m=/BOBINA\s+(\d{4})H14\s+(\d+(?:[.,]\d+)?)MM/.exec(d))){w=tl('largura')+' '+m[1];e=ivChNum(m[2])}
+    var fr=/(?:^|[\s(])(\d+\/\d+)(?=[\s)]|MM|$)/.exec(d);
+    return {e:e,w:w,fr:fr?fr[1]:''}}
+  function ivChFin(d){var F=[['GALVALUME','Galvalume'],['GALV','Galvanizada'],['A FRIO|FINA FRIO','Fina a frio'],['QUENTE','Fina a quente'],['ANODIZ','Anodizada'],['STUCCO|MART','Martelada'],['XADREZ','Xadrez'],['BOBINA','Bobina'],['PRET','Preta'],['ALVEOLAR','Alveolar'],['COMPACTO','Compacta'],['CRISTAL','Cristal'],['LEITOSO','Leitosa'],['FOSCO','Fosca'],['MOLA','Mola'],['316','316'],['304','304'],['1045','SAE 1045'],['A36','ASTM A36'],['D6','AISI D6'],['1\\.200|H14','1200 H14'],['LIGA 260','Liga 260']];for(var i=0;i<F.length;i++)if(new RegExp(F[i][0]).test(d))return F[i][1];return ''}
+  var IVCH=null,ivChL=0;
+  function ivChLoad(){if(ivChL)return;ivChL=1;fetch('chapas.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){IVCH=j;ivSx=null;invRender()}}).catch(function(){})}
+  function ivChapas(){var seen={},L=[];
+    function add(c,d){c=String(c||'').trim().toUpperCase();d=String(d||'').trim().toUpperCase();if(!c||seen[c]||!/^CHAPA\b/.test(d))return;
+      if(/ESBARR|CAIXA|ESTRUT|TRAVA|REFOR|AC[OI]IO|APOIO|USO INTERNO|DIVIS|BOT[AÃ]O|FIXA|EQUIPOT|CAL.O|PROTE[CÇ]AO\s|FURO|BASE|VEDA|CONTATO/.test(d))return;var k=ivChMat(d);if(!k)return;seen[c]=1;
+      var z=ivChSz(d);L.push({c:c,d:d,k:k,e:z.e==null?1e9:z.e,w:z.w,fr:z.fr,fn:ivChFin(d)})}
+    Object.keys(IVP).forEach(function(c){add(c,IVP[c][0])});
+    if(IVCH)Object.keys(IVCH).forEach(function(c){add(c,IVCH[c])});else ivChLoad();
+    if(state.px)Object.keys(state.px).forEach(function(c){add(c,state.px[c]&&state.px[c][0])});
+    L.sort(function(x,y){return x.e-y.e||(x.w<y.w?-1:x.w>y.w?1:0)||(x.c<y.c?-1:1)});return L}
+  function ivChMm(e){return e>=1e9?'—':String(+e.toFixed(2)).replace('.',',')}
+  /* chapa desenhada em perspectiva: a borda engrossa conforme a espessura */
+  function ivChSvg(e){var t=e>=1e9?3:Math.max(2,Math.min(16,2+Math.log2(1+e)*3.2)),r=function(x){return +x.toFixed(1)};
+    return '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M6 20L34 8L58 17L30 29Z" class="iv-cht"/><path d="M6 20L30 29L30 '+r(29+t)+'L6 '+r(20+t)+'Z" class="iv-chs"/><path d="M30 29L58 17L58 '+r(17+t)+'L30 '+r(29+t)+'Z" class="iv-chf"/><path d="M12 19L34 10" class="iv-chg"/></svg>'}
+  function ivChHtml(H,CHS){var tabs=IVCM.map(function(m){var n=CHS.filter(function(b){return b.k===m[0]}).length;return [m[0],m[1],n]}).filter(function(m){return m[2]});
+    if(!tabs.length)return '<section class="panel iv-usd"><p class="iv-cxe">'+esc(tl('Nenhuma chapa no Protheus ainda. Elas aparecem quando a lista do Protheus carregar.'))+'</p></section>';
+    if(!tabs.some(function(m){return m[0]===ivCm}))ivCm=tabs[0][0];
+    var L=CHS.filter(function(b){return b.k===ivCm}),dn=L.filter(function(b){return ivZr(H,'CH|'+b.c)}).length,cs=L.filter(function(b){var v=IVP[b.c];return v&&+v[2]>0}).length;
+    return '<section class="panel iv-brp iv-chp" data-m="'+ivCm+'"><header class="iv-brh"><h3>'+esc(tl('Chapas'))+'</h3><p class="iv-brc"><b>'+dn+'</b>/'+L.length+' '+esc(tl('contadas'))+(cs?' · <b>'+cs+'</b> '+esc(tl('com saldo')):'')+'</p></header>'
+      +'<div class="iv-brt" role="tablist" aria-label="'+esc(tl('Material'))+'">'+tabs.map(function(m){return '<button type="button" role="tab" data-ivcm="'+m[0]+'" data-m="'+m[0]+'" aria-selected="'+(m[0]===ivCm)+'"><i aria-hidden="true"></i>'+esc(tl(m[1]))+'<small>'+m[2]+'</small></button>'}).join('')+'</div>'
+      +'<ol class="iv-brl">'+L.map(function(b,j){var r=ivZr(H,'CH|'+b.c),i=ivInfo(b.c),v=IVP[b.c];
+        return '<li style="--i:'+Math.min(j,14)+'"><button type="button" class="iv-br iv-ch" data-ivch="'+esc(b.c)+'" data-v="'+(r?'ct':'todo')+'"><span class="iv-chn">'+ivChSvg(b.e)+'</span>'
+          +'<span class="iv-bri"><span class="iv-brs"><b>'+ivChMm(b.e)+'<small> mm</small></b>'+(b.fr?'<span class="iv-chfr">'+esc(b.fr)+'"</span>':'')+(b.fn?'<em>'+esc(tl(b.fn))+'</em>':'')+'</span>'
+          +(b.w?'<span class="iv-chw">'+esc(b.w)+' mm</span>':'')
+          +'<span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><span class="iv-brk"><code>'+esc(b.c)+'</code>'+(v&&+v[2]>0?'<span class="iv-brq2">'+esc(ivF(+v[2])+' '+String(v[1]||'KG').toUpperCase())+'</span>':'')+'</span></span>'
+          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+(r.so?esc(tl('só código')):ivF(r.qt)+' '+esc(r.un||''))+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
   function ivUgOpen(n){var g=ivLcS.us,key=g+'|G'+n,zr=ivZr(ivHist(),key),c=zr&&!zr.sc&&!zr.vz?zr.cod:'';ivOpen(c,'AV',null,null,zr&&zr.ea||g+'G'+('00'+n).slice(-3),key)}
   document.addEventListener('click',function(e){if(!vinv||vinv.hidden)return;var t=e.target;if(!vinv.contains(t))return;
     var cx=t.closest('[data-ivcx]');if(cx){var g=cx.dataset.ivcx;if(ivWide()&&ivLcS.cn===g){ivLcS.cn=null;invRender()}else ivCxOpen(g);return}
     var f=t.closest('[data-ivcf]');if(f){ivCnF=f.dataset.ivcf;invRender();return}
     var ad=t.closest('[data-ivadd]');if(ad){ivCxAdd(ad.dataset.ivadd);return}
+    var cm=t.closest('[data-ivcm]');if(cm){ivCm=cm.dataset.ivcm;invRender();return}
+    var ch=t.closest('[data-ivch]');if(ch){var cc=ch.dataset.ivch,cz=ivZr(ivHist(),'CH|'+cc);ivOpen(cc,'AV',null,null,cz&&cz.ea||'','CH|'+cc);return}
     var bm=t.closest('[data-ivbm]');if(bm){ivBm=bm.dataset.ivbm;invRender();return}
     var br=t.closest('[data-ivbr]');if(br){var bc=br.dataset.ivbr,go=function(){var bz=ivZr(ivHist(),'BR|'+bc);ivOpen(bc,'AV',null,null,bz&&bz.ea||'','BR|'+bc)};
       /* caio 28/12: primeiro a ficha (como na pesquisa), com o botão Contar; sem ficha no relatório, vai direto à contagem */
