@@ -2906,19 +2906,21 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       });
     }).catch(function(e){toast(e&&e.user||'Não foi possível gerar a planilha.')}).then(function(){b.disabled=false});
   }
-  /* Planilha para o inventário do Protheus (.xls): B7_COD, B7_QUANT (saldo do Protheus no endereço),
-     B7_LOCAL (armazém A1), B7_LOCALIZ (endereço completo da rua+andar), B7_XXOBS */
+  /* Planilha para o inventário do Protheus (.xls): B7_COD, B7_QUANT (quantidade contada no Inventário),
+     B7_LOCAL (armazém A1), B7_LOCALIZ (endereço completo), B7_XXOBS. Só o que foi contado nesta rua+andar. */
   function ruaInvXls(){
     var d=rdocs[sel];if(!d){toast('Escolha uma rua.');return}
     var b=$('ru-inv');b.disabled=true;
     loadX().then(function(X){
       var dt=new Date(),ob='AJUSTE DA SALDO - INVENT '+dt.getFullYear()+'_'+p2(dt.getMonth()+1),
-        rows=[['B7_COD','B7_QUANT','B7_LOCAL','B7_LOCALIZ','B7_XXOBS']],vis={},pre='R'+d.r+d.a;
-      kinds(d).forEach(function(k){nums(d,k).forEach(function(n){var g=gal(d,k,n);if(!g||!g.i)return;
-        g.i.forEach(function(x){var c=x.c;if(!c||c===SC||vis[c])return;vis[c]=1;
-          var a=((state.ad&&state.ad[c])||[]).filter(function(e){return e.indexOf(pre)===0});
-          if(!a.length)a=[gcode(d,k,n)];
-          a.forEach(function(e){var q=state.aq&&state.aq[c]&&state.aq[c][e];rows.push([c,q!=null&&isFinite(+q)?+q:0,'A1',e,ob])})})})});
+        rows=[['B7_COD','B7_QUANT','B7_LOCAL','B7_LOCALIZ','B7_XXOBS']],pre='R'+d.r+d.a,sm={},ord=[];
+      ivLinhasRua(d.r).linhas.forEach(function(l){if(!l.c||l.qt==null||!isFinite(+l.qt))return;
+        var gm=/^R(\d\d) (A[12]) ([GBC])0*(\d+[A-Z]?)$/.exec(String(l.e||'')),
+          e=gm?'R'+gm[1]+gm[2]+'0000000'+gm[3]+('000'+gm[4]).slice(-Math.max(3,gm[4].length)):String(l.fa||'').split(',')[0].trim().toUpperCase();
+        if(e?e.indexOf(pre)!==0:String(l.e||'').indexOf(' '+d.a+' ')<0)return;
+        var k=l.c+'|'+e;if(!(k in sm)){sm[k]=0;ord.push(k)}sm[k]+=+l.qt});
+      if(!ord.length)throw {user:tl('Nada contado no Inventário nesta rua ainda.')};
+      ord.forEach(function(k){var p=k.split('|');rows.push([p[0],sm[k],'A1',p[1],ob])});
       var ws=X.utils.aoa_to_sheet(rows),wb=X.utils.book_new();ws['!cols']=[{wch:18},{wch:10},{wch:8},{wch:16},{wch:36}];
       X.utils.book_append_sheet(wb,ws,'Inventario');
       var buf=X.write(wb,{bookType:'biff8',type:'array'});
@@ -4416,7 +4418,12 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(df!=null){o.df=df;o.pc=i.sd?df/i.sd:null}}
     return o}
   function ivExpRua(){
-    var d=ivD(ivSel);if(!d)return;var H=ivHist(),r=d.r,linhas=[],cont=0,dv=0,cache={};
+    var d=ivD(ivSel);if(!d)return;var R=ivLinhasRua(d.r),r=d.r,linhas=R.linhas,cont=R.cont,dv=R.dv;
+    var dt=new Date(),hoje=p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'/'+dt.getFullYear();
+    ivXlsx('Inventario R'+r+' '+hoje.replace(/\//g,'-'),tl('Inventário · Rua {0}',r),tl('{0} linhas · {1} contadas · {2} com diferença · gerado em {3}',linhas.length,cont,dv,hoje),linhas).catch(function(e){toast((e&&e.user)||'Não consegui gerar a planilha.')});
+  }
+  function ivLinhasRua(r){
+    var H=ivHist(),linhas=[],cont=0,dv=0,cache={};
     function code(c){return cache[c]||(cache[c]=ivCode(c,H))}
     ivIds().filter(function(id){return ivD(id).r===r}).forEach(function(id){var x=ivD(id);
       if(x.z){nums(x,'G').forEach(function(n){var z=ivZr(H,x.e+'|G'+n),e='R'+x.r+' '+x.a+' G'+p2(n);
@@ -4430,8 +4437,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     /* Avulsos lidos nesta rua (endereço digitado começa com R{rua}) */
     var la={},na={};ivAtivos().forEach(function(x){if(x.end==='AV'&&x.ea&&x.ea.indexOf('R'+r)===0){var g=ivAvG(x);la[g]=x;na[g]=(na[g]||0)+1}});
     Object.keys(la).sort().forEach(function(g){var x=la[g];cont++;linhas.push(ivLinha(x.cod,tl('Avulso'),x,na[g],H,null))});
-    var dt=new Date(),hoje=p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'/'+dt.getFullYear();
-    ivXlsx('Inventario R'+r+' '+hoje.replace(/\//g,'-'),tl('Inventário · Rua {0}',r),tl('{0} linhas · {1} contadas · {2} com diferença · gerado em {3}',linhas.length,cont,dv,hoje),linhas).catch(function(e){toast((e&&e.user)||'Não consegui gerar a planilha.')});
+    return {linhas:linhas,cont:cont,dv:dv};
   }
   function ivExpAv(){
     var H=ivHist(),last={},n={};ivAtivos().forEach(function(x){if(x.end==='AV'){var g=ivAvG(x);last[g]=x;n[g]=(n[g]||0)+1}});
