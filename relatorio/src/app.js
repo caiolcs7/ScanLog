@@ -1799,6 +1799,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* caio (11/12): sem a aba Bombonas na R08 (os dados ficam guardados) */
   function kindsV(d){var ks=kinds(d),v=ks.filter(function(k){return !(d.r==='08'&&k==='B')});return v.length?v:ks}
   function gcode(d,k,n){return 'R'+d.r+k+p2(n)}
+  /* caio 29/12: R09 a R16 A2, endereço do galão no padrão do Protheus: R09A20000000G001 */
+  function gEnd(r,a,n){r=String(r);var s=String(n),m=/^(\d+)(.*)$/.exec(s),g=m?('00'+m[1]).slice(-Math.max(3,m[1].length))+m[2]:s;
+    if(a==='A2'&&/^(09|1[0-6])$/.test(r))return 'R'+r+'A20000000G'+g;return 'R'+r+a+'G'+p2(n)}
   function gal(d,k,n){return (d.g&&d.g[k+n])||null}
   /* Posição com só itens "SEM CODIGO" tem situação própria; "pc" guarda códigos da planilha de levantamento ainda não conferidos */
   function gst(d,k,n){var g=gal(d,k,n);if(g&&g.i&&g.i.length)return g.i.some(function(x){return x.c!==SC})?'ok':'sc';return g&&g.v?'no':'todo'}
@@ -3579,7 +3582,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var tem={};out.forEach(function(e){tem[e.k.slice(0,5)]=1});
     ((state.ad&&state.ad[c])||[]).forEach(function(a){var m=/^R(\d\d)(A[12])/.exec(a);if(m&&(r==null||m[1]===r)&&!IVZ['R'+m[1]+m[2]]&&!tem['R'+m[1]+m[2]])out.push({k:'AD|'+a,lb:a})});return out}
   /* Endereço completo (prateleira, ex. R14A1C01EP01) do código: k = chave da posição, AD|..., AV ou null (todos) */
-  function ivAdr(c,k){if(k&&k.indexOf('AD|')===0)return [k.slice(3)];var lm=k&&/^(LD\d+A\d+)\|E(\d+)$/.exec(k);if(lm){var la=ivLDa(ivD(lm[1]),+lm[2]);return la?[la]:[]}var a=(state.ad&&state.ad[c])||[];if(!k||k==='AV')return a.slice();
+  function ivAdr(c,k){if(k&&k.indexOf('AD|')===0)return [k.slice(3)];var lm=k&&/^(LD\d+A\d+)\|E(\d+)$/.exec(k);if(lm){var la=ivLDa(ivD(lm[1]),+lm[2]);return la?[la]:[]}
+    /* caio 29/12: galão da R09 a R16 A2 conta no endereço do próprio galão (R09A20000000G001) */
+    var gm=k&&/^R(09|1[0-6])A2\|G(\d+[A-Z]?)$/.exec(k);if(gm)return [gEnd(gm[1],'A2',gm[2])];var a=(state.ad&&state.ad[c])||[];if(!k||k==='AV')return a.slice();
     var L=ivInfo(c).L;for(var j=0;j<L.length;j++)if(L[j].k===k)return addrs(c,{r:L[j].r,a:L[j].a});return []}
   /* Histórico por código@endereço (avulso = @AV), em ordem de hora */
   function ivHist(){var H={},P={};ivAtivos().forEach(function(x){(H[x.cod+'@'+x.end]||(H[x.cod+'@'+x.end]=[])).push(x);if(x.pk)(P[x.pk]||(P[x.pk]={}))[x.cod]=x});Object.defineProperty(H,'_pk',{value:P});return H}
@@ -3742,7 +3747,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivTile(d,k,n,p,vi){
     var gc=d.ld?ivLDa(d,n):gcode(d,k,n),body,badge='';
     /* caio 21/12: código padrão do galão, pequeno, embaixo do número (R14A1G001) */
-    var cod=k==='G'?'<small class="iv-cod">R'+d.r+d.a+'G'+String(n).replace(/^\d+/,function(x){return ('00'+x).slice(-Math.max(3,x.length))})+'</small>':'';
+    var cod=k==='G'?'<small class="iv-cod">'+(d.a==='A2'&&/^(09|1[0-6])$/.test(String(d.r))?gEnd(d.r,d.a,n):'R'+d.r+d.a+'G'+String(n).replace(/^\d+/,function(x){return ('00'+x).slice(-Math.max(3,x.length))}))+'</small>':'';
     if(p.sg)return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-s="ok" data-v="ct" aria-label="'+gc+', '+esc(tl('sem galão'))+'"><span class="gx-h"><span class="iv-nw"><b class="gx-n">'+k+p2(n)+'</b>'+cod+'</span><span class="iv-st" aria-hidden="true">✓</span></span><span class="gx-b"><span class="gx-t">'+esc(tl('Sem galão'))+'</span></span></button>';
     if(p.z){var zr=p.zr;
       if(!zr)body='<span class="gx-t">'+esc(tl('Sem código'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>';
@@ -4277,7 +4282,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     var st={},tq=null;
     function key(){return d.e+'|G'+st.n}
     function load(n){st={n:n,t:'',c:null,q:'',e:''};var r=ivZr(ivHist(),d.e+'|G'+n);if(r&&!r.vz){st.c=r.sc?null:r.cod;st.t=r.sc?r.dt||'':'';st.q=r.qt!=null?String(r.qt):'';st.e=r.fa||'';st.ds=!!r.ds}if(!st.e)st.e='R'+d.r+d.a+'G'+p2(n);st.old=r}
-    function pos(){return 'R'+d.r+d.a+'G'+p2(st.n)}
+    function pos(){return gEnd(d.r,d.a,st.n)}
     function endE(){return String(st.e||'').toUpperCase().replace(/\s+/g,'')}
     function fit(){var v=window.visualViewport;if(!v)return;w.style.top=v.offsetTop+'px';w.style.height=v.height+'px';w.style.bottom='auto'}
     function sugHtml(){if(st.c){var i=ivInfo(st.c);return '<div class="ivf-sel"><div><b>'+esc(st.c)+'</b><small>'+esc(core(i.d)||tl('Sem descritivo'))+'</small></div><button type="button" class="btn-ghost-s" data-ivf-tr>'+esc(tl('Trocar'))+'</button></div>'}
@@ -4395,11 +4400,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     function code(c){return cache[c]||(cache[c]=ivCode(c,H))}
     ivIds().filter(function(id){return ivD(id).r===r}).forEach(function(id){var x=ivD(id);
       if(x.z){nums(x,'G').forEach(function(n){var z=ivZr(H,x.e+'|G'+n),e='R'+x.r+' '+x.a+' G'+p2(n);
-        if(!z){linhas.push({e:e,fa:'R'+x.r+x.a+'G'+p2(n),c:'',d:'',k:'todo',sl:IVSL.todo});return}cont++;
-        var i=z.sc||z.vz?null:ivInfo(z.cod),o={e:e,fa:z.fa||('R'+x.r+x.a+'G'+p2(n)),c:z.sc||z.vz?'':z.cod,d:z.vz?tl('Vazio'):z.sc?tl('A identificar: {0}',z.dt):core(i.d||''),un:z.un,qt:z.qt,sd:i?i.sd:null,t:z.t,k:'ct',sl:IVSL.ct,ds:!!z.ds};
+        if(!z){linhas.push({e:e,fa:gEnd(x.r,x.a,n),c:'',d:'',k:'todo',sl:IVSL.todo});return}cont++;
+        var i=z.sc||z.vz?null:ivInfo(z.cod),o={e:e,fa:z.fa||gEnd(x.r,x.a,n),c:z.sc||z.vz?'':z.cod,d:z.vz?tl('Vazio'):z.sc?tl('A identificar: {0}',z.dt):core(i.d||''),un:z.un,qt:z.qt,sd:i?i.sd:null,t:z.t,k:'ct',sl:IVSL.ct,ds:!!z.ds};
         if(i&&i.sd!=null){o.df=z.qt-i.sd;o.pc=i.sd?o.df/i.sd:null}linhas.push(o)});return}kinds(x).forEach(function(k){nums(x,k).forEach(function(n){
       ivCodes(x,k,n).forEach(function(c){var h=H[c+'@'+x.e+'|'+k+n],l=h&&h[h.length-1],cd=l?code(c):null;if(l){cont++;if(cd.s==='dv'||cd.s==='cf')dv++}
-        var o=ivLinha(c,'R'+x.r+' '+x.a+' '+k+p2(n),l,h&&h.length,H,cd);o.fa=l&&l.fa?l.fa:addrs(c,x).join(', ');linhas.push(o)})})})});
+        var o=ivLinha(c,'R'+x.r+' '+x.a+' '+k+p2(n),l,h&&h.length,H,cd);o.fa=l&&l.fa?l.fa:k==='G'&&x.a==='A2'&&/^(09|1[0-6])$/.test(String(x.r))?gEnd(x.r,x.a,n):addrs(c,x).join(', ');linhas.push(o)})})})});
     /* Prateleiras desta rua contadas (endereço do Painel) */
     Object.keys(H).forEach(function(key){var p=key.split('@'),e=p[1]||'';if(e.indexOf('AD|R'+r)!==0)return;var h=H[key],l=h[h.length-1];cont++;linhas.push(ivLinha(p[0],e.slice(3),l,h.length,H,code(p[0])))});
     /* Avulsos lidos nesta rua (endereço digitado começa com R{rua}) */

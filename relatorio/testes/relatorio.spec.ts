@@ -532,6 +532,11 @@ test('espelho: R12 A2 mostra paletes na grade e botão Adicionar produto', async
   await page.locator('[data-ivarea="ru"]').click();
   await page.locator('#iv-chips [data-ivr="12"]').click();
   await page.locator('#iv-and [data-iva="R12A2"]').click();
+  // R09 a R16 A2: endereço do galão no padrão R12A20000000G001
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).toContainText('R12A20000000G001');
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  await expect(page.locator('.iv-w')).toContainText('R12A20000000G001');
+  await page.locator('.iv-w .iv-x').click();
   // paletes entram na grade dos galões, com o endereço no lugar do número
   const it = page.locator('#iv-grid [data-ivlc="TESTPAL001"]');
   await expect(it).toContainText('R12A2C02EP03');
