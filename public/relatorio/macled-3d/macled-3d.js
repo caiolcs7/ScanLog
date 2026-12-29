@@ -402,7 +402,7 @@ function buildHall() {
   door.position.set((dx0 + dx1) / 2, 2.55, 0.06); door.rotation.y = Math.PI; G.wall.add(door);
   const drum = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, dx1 - dx0 + 0.2, 20), M.door); drum.rotation.z = Math.PI / 2; drum.position.set((dx0 + dx1) / 2, 3.15, -0.3); G.wall.add(drum);
   const yard = new T.Mesh(new T.PlaneGeometry(6, 8), new T.MeshStandardMaterial({ color: 0xbfc1bd, map: X.floor, roughness: 0.9, emissive: 0x8d8f8a, emissiveIntensity: 0.6 })); yard.rotation.x = -Math.PI / 2; yard.position.set((dx0 + dx1) / 2, -0.01, 4.2); G.base.add(yard);
-  const out = new T.Mesh(new T.PlaneGeometry(9, 6), new T.MeshBasicMaterial({ color: 0xf3f6f8 })); out.position.set((dx0 + dx1) / 2, 2.5, 7.8); out.rotation.y = Math.PI; G.base.add(out);
+  const out = new T.Mesh(new T.BoxGeometry(7, 6, 8.2), new T.MeshBasicMaterial({ color: 0xe9edf0, side: T.BackSide })); out.position.set((dx0 + dx1) / 2, 2.9, 4.2); G.base.add(out);
   const thr = cvs(512, 32, (g, w, h) => { for (let x = -h; x < w; x += 36) { g.fillStyle = '#e8b40c'; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 18, h); g.lineTo(x + 18 + h, 0); g.lineTo(x + h, 0); g.fill(); g.fillStyle = '#16181b'; g.beginPath(); g.moveTo(x + 18, h); g.lineTo(x + 36, h); g.lineTo(x + 36 + h, 0); g.lineTo(x + 18 + h, 0); g.fill(); } grain(g, w, h, 1, 1, 30); });
   const tm = new T.Mesh(new T.PlaneGeometry(dx1 - dx0, 0.14), new T.MeshStandardMaterial({ map: tex(thr, true), roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 })); tm.rotation.x = -Math.PI / 2; tm.position.set((dx0 + dx1) / 2, 0.004, -0.12); G.base.add(tm);
   COLL.push([dx0 - 0.2, -0.12, dx1 + 0.2, 9]);
@@ -708,7 +708,7 @@ function buildCabinet() {
   [-lw / 2, lw / 2].forEach((x) => { const r = new T.Mesh(new T.BoxGeometry(0.035, Math.hypot(0.6, 1.25), 0.05), M.steel); r.position.set(x, 0.625, -0.3); r.rotation.x = th; lad.add(r); const b = new T.Mesh(new T.BoxGeometry(0.035, 1.25, 0.035), M.steel); b.position.set(x, 0.625, 0.48); lad.add(b); const p = new T.Mesh(new T.BoxGeometry(0.03, 0.9, 0.03), M.steel); p.position.set(x, 1.7, 0.48); lad.add(p); const hr = new T.Mesh(new T.BoxGeometry(0.03, 0.03, 0.5), M.steel); hr.position.set(x, 2.15, 0.24); lad.add(hr); });
   for (let i = 0; i < 4; i++) { const y = 0.25 * (i + 1), t = new T.Mesh(new T.BoxGeometry(lw, 0.025, 0.16), M.steel); t.position.set(0, y, -0.6 + 0.6 * y / 1.25); lad.add(t); }
   const plat = new T.Mesh(new T.BoxGeometry(lw, 0.03, 0.5), M.steel); plat.position.set(0, 1.25, 0.24); lad.add(plat);
-  lad.position.set(15.6, 0, -28.2); lad.rotation.y = Math.PI / 2; lad.traverse((m) => { m.castShadow = true; }); G.base.add(lad); COLL.push([14.9, -28.7, 16.1, -27.6]);
+  lad.position.set(16.3, 0, -27.0); lad.rotation.y = Math.PI / 2; lad.traverse((m) => { m.castShadow = true; }); G.base.add(lad); COLL.push([15.65, -27.4, 16.85, -26.6]);
   /* carrinho de inox no corredor da frente */
   const cart = new T.Group();
   [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.35], [-0.25, -0.35]].forEach(([x, z]) => { const l = new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 0.95, 8), M.steel); l.position.set(x, 0.5, z); cart.add(l); });
@@ -852,7 +852,7 @@ function startTour() {
     { x: c[3], z: br, cap: 'LD4', sub: 'O LD4 é o mais comprido' },
     { x: c[3], z: FZ - 0.2, bias: -0.35 }, { x: c[3], z: -1.0, cap: 'Começo do LD4 é aqui', sub: 'Na porta de enrolar' },
     { x: c[3], z: FZ - 0.6, cap: 'LD4', sub: 'Esquerda colunas 01 a 12 · direita quadros, armário e colunas 06 a 09', bias: 0.3 },
-    { x: c[3], z: LINES[5].z1 - 0.6, cap: 'Final do LD4', sub: 'E aí acabam todos os LD · lado é igual a LD', bias: 0.2 },
+    { x: c[3], z: LINES[5].z1 + 1.2, cap: 'Final do LD4', sub: 'E aí acabam todos os LD · lado é igual a LD', bias: 0.2 },
   ];
   P.x = START.x; P.z = START.z; P.yaw = 0; P.pitch = -0.04;
   let curBias = 0, si = 0;
