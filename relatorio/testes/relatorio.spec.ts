@@ -508,7 +508,7 @@ test('espelho: Barras da Usinagem por material, em ordem de tamanho', async ({ p
   await page.locator('.iv-w .iv-x').click();
 });
 
-test('espelho: R12 A2 mostra paletes do P03 pra cima e adiciona produto no palete', async ({
+test('espelho: R12 A2 mostra paletes na grade e Adicionar produto por galão', async ({
   page,
 }) => {
   // página abre como arquivo: fetch de paletes.json não passa pelo route, então troca o fetch
@@ -532,11 +532,13 @@ test('espelho: R12 A2 mostra paletes do P03 pra cima e adiciona produto no palet
   await page.locator('[data-ivarea="ru"]').click();
   await page.locator('#iv-chips [data-ivr="12"]').click();
   await page.locator('#iv-and [data-iva="R12A2"]').click();
-  const pl = page.locator('#iv-pl');
-  await expect(pl).toContainText('Paletes');
-  const it = pl.locator('[data-ivlc="TESTPAL001"]');
-  await expect(it).toContainText('7.000');
+  // paletes entram na grade dos galões, com o endereço no lugar do número
+  const it = page.locator('#iv-grid [data-ivlc="TESTPAL001"]');
   await expect(it).toContainText('R12A2C02EP03');
-  await pl.locator('[data-ivpladd="R12A2C02EP03"]').click();
-  await expect(page.locator('#iv-ea')).toHaveValue('R12A2C02EP03');
+  await expect(it).toContainText('7.000');
+  // um botão só: escolhe galão que falta ou endereço completo
+  await page.locator('#iv-pl [data-ivpa="o"]').click();
+  await page.locator('#iv-pl input').fill('7');
+  await page.locator('#iv-pl [type="submit"]').click();
+  await expect(page.locator('#iv-ea')).toHaveValue('R12A2G007');
 });
