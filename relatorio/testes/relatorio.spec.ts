@@ -623,3 +623,31 @@ test('espelho: R12 A2 mostra paletes na grade e botão Adicionar produto', async
   await page.locator('#iv-pl [data-ivpa]').click();
   await expect(page.locator('#iv-ea')).toHaveValue('R12A2');
 });
+
+test('espelho: pesquisa do Inventário mostra contados em verde, endereço e botões de imprimir (caio 29/12)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  await page.locator('[data-ivmd="q"]').click();
+  await page.locator('#iv-qt').fill('7');
+  await page.locator('#iv-ok').click();
+  await page.locator('#iv-ok').click();
+  const q = page.locator('#sx-q');
+  await q.fill('TESTPAR001');
+  const card = page.locator('.sr').first();
+  await expect(card).toHaveClass(/sr-ok/);
+  await expect(card.locator('.sr-ct')).toContainText('7');
+  await expect(page.locator('[data-sxpr="1"]')).toBeEnabled();
+  await expect(page.locator('[data-sxpr="0"]')).toBeDisabled();
+  await card.click();
+  await expect(page.locator('#fi-b')).toContainText('Contado no inventário');
+  await expect(page.locator('#fi-b .fi-ct2')).toContainText('G001');
+  await page.keyboard.press('Escape');
+  await q.fill('R01A1');
+  await expect(page.locator('.sr').filter({ hasText: 'TESTPAR001' })).toHaveCount(1);
+  await page.screenshot({ path: 'dist-relatorio/sx-inv.png' });
+});

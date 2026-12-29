@@ -958,7 +958,7 @@ html.esp .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .iv-tb small{display:block;font-size:12px;color:var(--muted);margin-top:2px;max-width:340px}
 .iv-cl{border:0;background:none;padding:0;font-family:var(--f-code);font-weight:600;font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .iv-df{font-weight:650}
-.iv-df[data-v="ok"]{color:#15803d}
+.iv-df[data-v="ok"]{color:var(--ok)}
 .iv-df[data-v="dv"]{color:#b91c1c}
 /* Janela da contagem */
 .iv-w .cf-box.iv{max-width:600px;max-height:min(92vh,900px);overflow:auto;overscroll-behavior:contain;gap:14px}
@@ -1016,7 +1016,7 @@ html.esp .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .iv-cmp dt{font-size:13.5px;color:var(--muted)}
 .iv-cmp dd{margin:0;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
 .iv-cmp dd small{font-size:12.5px;font-weight:600}
-.iv-dfr[data-v="ok"]{background:#e8f5ec}.iv-dfr[data-v="ok"] dd{color:#15803d}
+.iv-dfr[data-v="ok"]{background:#e8f5ec}.iv-dfr[data-v="ok"] dd{color:var(--ok)}
 .iv-dfr[data-v="dv"]{background:#fdecec}.iv-dfr[data-v="dv"] dd{color:#b91c1c}
 .iv-dfr[data-v="pa"] dd{color:var(--ink-2)}
 .iv-err,.iv-warn,.iv-note{margin:0;font-size:13.5px;line-height:1.4}
@@ -1312,7 +1312,7 @@ html.esp .tut-w{display:none}
 .et-bt svg .pr-led{opacity:.25;transition:opacity .2s}
 .et-bt:is(:hover,:active,:focus-visible):not(:disabled) svg .pr-in{transform:translateY(1.2px)}
 .et-bt:is(:hover,:active,:focus-visible):not(:disabled) svg .pr-out{transform:translateY(1.6px)}
-.et-bt:is(:hover,:active,:focus-visible):not(:disabled) svg .pr-led{opacity:1;color:#16a34a}
+.et-bt:is(:hover,:active,:focus-visible):not(:disabled) svg .pr-led{opacity:1;color:var(--ok)}
 @media (prefers-reduced-motion:reduce){.et-bt svg *,.et-bar .et-bt,.iv-dsb{transition:none}}
 :is(html.esp,html.ivn) .gl.gx.ivt[data-v="ds"]{--gx:#6d28d9;--gx-ink:#fff;--gx-line:#5b21b6}
 /* Aviso do voltar do celular (Inventário) */
@@ -1750,3 +1750,24 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 .iv-chp .iv-brs b small{font-size:12px;font-weight:650;color:var(--muted)}
 .iv-chfr{font-size:12px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-variant-numeric:tabular-nums}
 .iv-chw{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+/* caio 29/12: pesquisa do Inventário — contado em verde, impressão contados / não contados */
+.sr.sr-ok{background:color-mix(in srgb,var(--ok) 10%,var(--surface));border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.sr-ct{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0;font-size:13px;color:var(--ok)}
+.sr-ct b{font-size:15px}
+.sr-ct span{color:var(--muted);font-size:12px}
+.fi-ct2 h3{color:var(--ok)}
+.sx-ivp{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 8px}
+.sx-ivp button{flex:1 1 220px;max-width:320px}
+#sx-print{display:none}
+@media print{
+  body.sxpr>*:not(#sx-print){display:none!important}
+  body.sxpr #sx-print{display:block;color:#000;font:11px/1.35 system-ui,sans-serif}
+  #sx-print h1{font-size:16px;margin:0 0 2px}
+  #sx-print p{margin:0 0 8px;color:#444}
+  #sx-print table{width:100%;border-collapse:collapse}
+  #sx-print th,#sx-print td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}
+  #sx-print th{background:#eee}
+  #sx-print td.n{text-align:right;white-space:nowrap}
+  #sx-print td.w{width:70px}
+  #sx-print tr{break-inside:avoid}
+}
