@@ -967,6 +967,13 @@ html.esp .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .iv-hx{min-width:0}
 .iv-k{margin:0;font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .iv-rc{color:var(--accent-ink)}
+.iv-hs{margin-top:-11px}
+.iv-hs .iv-d{margin-top:0}
+.iv-hb{display:flex;align-items:center;gap:8px;flex:none}
+.iv-tc{height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--card,#fff);color:var(--ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.iv-tc:hover{border-color:var(--ink)}
+.iv-tc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.iv-de{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--accent-ink)}
 .iv-c{margin:2px 0 0;font-family:var(--f-code);font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
 .iv-d{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.35}
 .iv-x{flex:none;width:36px;height:36px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);font-size:15px;color:var(--muted)}
