@@ -3744,10 +3744,14 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     el.hidden=!!d.ld;if(d.ld)return;var pre='R'+d.r+d.a;
     /* abre a calculadora (código, endereço já com a rua, quantidade) */
     el.innerHTML='<button type="button" class="iv-add" data-ivpa="'+esc(pre)+'"><span aria-hidden="true">+</span>'+esc(tl('Adicionar produto'))+'</button>'}
-  function ivTile(d,k,n,p,vi){
+  function ivGL(d){return !d.ld&&d.a==='A2'&&/^(09|1[0-6])$/.test(String(d.r))}
+  function ivTile(d,k,n,p,vi){var h=ivTile0(d,k,n,p,vi);if(k!=='G'||!ivGL(d))return h;
+    return h.replace('<span class="gx-b">','<span class="gx-b"><small class="iv-ge">'+esc(gEnd(d.r,d.a,n))+'</small>')}
+  function ivTile0(d,k,n,p,vi){
     var gc=d.ld?ivLDa(d,n):gcode(d,k,n),body,badge='';
     /* caio 21/12: código padrão do galão, pequeno, embaixo do número (R14A1G001) */
-    var cod=k==='G'?'<small class="iv-cod">'+(d.a==='A2'&&/^(09|1[0-6])$/.test(String(d.r))?gEnd(d.r,d.a,n):'R'+d.r+d.a+'G'+String(n).replace(/^\d+/,function(x){return ('00'+x).slice(-Math.max(3,x.length))}))+'</small>':'';
+    /* R09–R16 A2: o endereço longo (R09A20000000G001) não cabe no quadrado; vai como 1ª linha do texto (ivTile) */
+    var cod=k==='G'&&!ivGL(d)?'<small class="iv-cod">R'+d.r+d.a+'G'+String(n).replace(/^\d+/,function(x){return ('00'+x).slice(-Math.max(3,x.length))})+'</small>':'';
     if(p.sg)return '<button class="ct gl gx ivt" type="button" style="--i:'+Math.min(vi,24)+'" data-s="ok" data-v="ct" aria-label="'+gc+', '+esc(tl('sem galão'))+'"><span class="gx-h"><span class="iv-nw"><b class="gx-n">'+k+p2(n)+'</b>'+cod+'</span><span class="iv-st" aria-hidden="true">✓</span></span><span class="gx-b"><span class="gx-t">'+esc(tl('Sem galão'))+'</span></span></button>';
     if(p.z){var zr=p.zr;
       if(!zr)body='<span class="gx-t">'+esc(tl('Sem código'))+'</span><span class="gx-t iv-vzh">'+esc(tl('Toque para contar'))+'</span>';
