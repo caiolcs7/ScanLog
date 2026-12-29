@@ -35,13 +35,13 @@ const LINES = [
   zl({ id: 'LD4W', xf: 1.1, f: 1, z0: -2.0, nb: 5, bw: 2.14, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD1E', xf: 5.2, f: 1, z0: -2.0, nb: 5, n: 5, beam: 'or', rua: 'LD1', lado: 'E' }),
   zl({ id: 'LD2D', xf: 8.8, f: -1, z0: -5.2, nb: 4, bw: 2.17, n: 4, beam: 'or', rua: 'LD2', lado: 'D' }),
-  xl({ id: 'LD4NL', zf: -13.9, f: 1, xs: 1.2, nb: 4, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  xl({ id: 'LD3D', zf: -3.3, f: -1, xs: 7.7, nb: 6, bw: 1.6, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
-  xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 2, bw: 1.1, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD4NL', zf: -13.9, f: 1, xs: 1.2, nb: 3, bw: 2.4, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD3D', zf: -3.3, f: -1, xs: 7.7, nb: 4, bw: 2.4, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
+  xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 1, bw: 2.2, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4D', xf: 22.0, f: -1, z0: -2.5, nb: 4, bw: 2.15, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
-  xl({ id: 'LD4B', zf: -7.6, f: -1, xs: 14.6, nb: 6, bw: 1.25, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  zl({ id: 'LD4DN', xf: 22.0, f: -1, z0: -11.1, nb: 2, bw: 1.4, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 12, bw: 1.0, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
+  xl({ id: 'LD4B', zf: -7.6, f: -1, xs: 14.6, nb: 3, bw: 2.5, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  zl({ id: 'LD4DN', xf: 22.0, f: -1, z0: -11.1, nb: 1, bw: 2.8, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 5, bw: 2.4, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
 ];
 LINES.forEach((L) => { L.bw = L.bw || BW; L.z1 = L.z0 - L.nb * L.bw; L.c = Math.cos(L.rot); L.s = Math.sin(L.rot); });
 /* local -> mundo */
