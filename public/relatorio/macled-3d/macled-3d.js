@@ -32,11 +32,11 @@ function zl(o) { return Object.assign({ rot: 0, tx: 0, tz: 0, x0: o.f > 0 ? o.xf
 /* estante ao longo de x (colunas indo para a direita), frente em zf, f = +1 olha para a frente (+z) */
 function xl(o) { return Object.assign({ rot: -Math.PI / 2, tx: o.xs, tz: 0, z0: 0, x0: o.f > 0 ? o.zf - RD : o.zf, x1: o.f > 0 ? o.zf : o.zf + RD, col0: 1 }, o); }
 const LINES = [
-  zl({ id: 'LD4W', xf: 1.1, f: 1, z0: -0.9, nb: 7, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  zl({ id: 'LD1E', xf: 5.2, f: 1, z0: -0.9, nb: 7, n: 5, beam: 'or', rua: 'LD1', lado: 'E' }),
+  zl({ id: 'LD4W', xf: 1.1, f: 1, z0: -2.0, nb: 7, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  zl({ id: 'LD1E', xf: 5.2, f: 1, z0: -2.0, nb: 7, n: 5, beam: 'or', rua: 'LD1', lado: 'E' }),
   zl({ id: 'LD2D', xf: 8.8, f: -1, z0: -6.2, nb: 6, n: 4, beam: 'or', rua: 'LD2', lado: 'D' }),
   xl({ id: 'LD4NL', zf: -18.4, f: 1, xs: 1.2, nb: 3, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  xl({ id: 'LD3D', zf: -1.0, f: -1, xs: 7.0, nb: 6, bw: 1.6, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
+  xl({ id: 'LD3D', zf: -1.0, f: -1, xs: 7.7, nb: 6, bw: 1.6, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
   xl({ id: 'LD4S', zf: -1.0, f: -1, xs: 21.6, nb: 5, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4D', xf: 32.8, f: -1, z0: -1.2, nb: 4, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
   xl({ id: 'LD4B', zf: -9.9, f: 1, xs: 17.8, nb: 7, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
@@ -48,7 +48,7 @@ LINES.forEach((L) => { L.bw = L.bw || BW; L.z1 = L.z0 - L.nb * L.bw; L.c = Math.
 function wx(L, x, z) { return [L.tx + x * L.c + z * L.s, L.tz - x * L.s + z * L.c]; }
 function tr(L, t) { const [x, z] = wx(L, t[0], t[2]); const o = t.slice(); o[0] = x; o[2] = z; o[6] = (t[6] || 0) + L.rot; return o; }
 function lineBox(L, m) { m = m || 0; const a = wx(L, L.x0 - m, L.z0 + m), b = wx(L, L.x1 + m, L.z1 - m); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
-const PILLARS = [[5.45, -7.3], [5.45, -14.6], [13.4, -7.3], [13.4, -14.6], [21.2, -14.6], [27.6, -14.6]];
+const PILLARS = [[13.4, -7.3], [13.4, -14.6], [21.2, -14.6], [27.6, -14.6]];
 const START = { x: 6.15, z: -0.7, yaw: 0, pitch: -0.05 };
 function levelY(L, k) { return 0.11 + k * ((RH - 0.11) / L.n); } // topo do deck da prateleira k (0 = P01)
 function levelGap(L) { return (RH - 0.11) / L.n; }
@@ -396,12 +396,12 @@ function buildHall() {
   const cgeo = new T.PlaneGeometry(W, D); cgeo.rotateX(Math.PI / 2); cgeo.translate(W / 2, 0, -D / 2);
   const cu = cgeo.attributes.uv, cp = cgeo.attributes.position; for (let i = 0; i < cu.count; i++) cu.setXY(i, cp.getX(i) / 2.4, -cp.getZ(i) / 0.55);
   const ce = new T.Mesh(cgeo, M.ceil); ce.position.set(0, CH, 0); G.ceil.add(ce);
-  const vb = [[W / 2, CH - 0.17, -7.3, W, 0.34, 0.3], [W / 2, CH - 0.17, -14.6, W, 0.34, 0.3],     [5.45, CH - 0.17, HALLZ / 2, 0.3, 0.34, D], [13.4, CH - 0.17, HALLZ / 2, 0.3, 0.34, D]];
+  const vb = [[W / 2, CH - 0.17, -7.3, W, 0.34, 0.3], [W / 2, CH - 0.17, -14.6, W, 0.34, 0.3],     [13.4, CH - 0.17, HALLZ / 2, 0.3, 0.34, D]];
   inst(boxUV(1, 1, 1, 1), M.conc, vb, G.ceil);
   const pg = boxUV(0.4, CH, 0.4, CH); X.pillar.offset.y = 0.5;
   PILLARS.forEach(([x, z]) => { addMesh(pg, M.pillar, G.wall, x, CH / 2, z, true); COLL.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]); });
   /* extintores (nos pilares e perto da porta) com placa */
-  [[13.4, -7.06, 0], [5.45, -14.36, 0], [W - 0.11, -14.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = new T.Group(); const b = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.52, 20), M.red); b.position.y = 0.26; e.add(b); const h = new T.Mesh(new T.CylinderGeometry(0.03, 0.04, 0.08, 10), M.dark); h.position.y = 0.55; e.add(h); const hose = new T.Mesh(new T.TorusGeometry(0.09, 0.012, 6, 16, Math.PI), M.dark); hose.position.set(0.09, 0.42, 0); hose.rotation.z = -Math.PI / 2; e.add(hose); e.position.set(x, 0.9, z); e.rotation.y = ry; G.wall.add(e);
+  [[13.4, -7.06, 0], [13.4, -14.36, 0], [W - 0.11, -14.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = new T.Group(); const b = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.52, 20), M.red); b.position.y = 0.26; e.add(b); const h = new T.Mesh(new T.CylinderGeometry(0.03, 0.04, 0.08, 10), M.dark); h.position.y = 0.55; e.add(h); const hose = new T.Mesh(new T.TorusGeometry(0.09, 0.012, 6, 16, Math.PI), M.dark); hose.position.set(0.09, 0.42, 0); hose.rotation.z = -Math.PI / 2; e.add(hose); e.position.set(x, 0.9, z); e.rotation.y = ry; G.wall.add(e);
     const pl = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), M.fireSign); pl.position.set(x + (ry ? -0.006 : 0), 1.85, z + (ry ? 0 : 0.006)); pl.rotation.y = ry; G.wall.add(pl); });
 }
 
@@ -536,6 +536,7 @@ const SIGNS = [
   { t: 'LD4', s: 'colunas 01 a 12', x: 15.8, z: -16.4, ry: Math.PI / 2 }, { t: 'LD4', s: 'até o final', x: 2.35, z: -13.6, ry: Math.PI },
 ];
 function buildSigns() {
+  SIGNS.length = 0; // caio 29/12: sem placas penduradas no teto
   SIGNS.forEach((c) => {
     const sm = new T.MeshStandardMaterial({ color: 0x9a9a9a, map: signTex(c.t, c.s), roughness: 0.85 });
     [0, Math.PI].forEach((r) => { const m = new T.Mesh(new T.PlaneGeometry(1.9, 0.6), sm); m.position.set(c.x, CH - 0.62, c.z); m.rotation.y = c.ry + r; G.tag.add(m); }); // frente e verso legíveis
