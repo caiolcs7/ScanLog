@@ -40,6 +40,7 @@ const LINES = [
   xl({ id: 'LD4S', zf: -1.0, f: -1, xs: 21.6, nb: 5, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4D', xf: 32.8, f: -1, z0: -1.2, nb: 4, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
   xl({ id: 'LD4B', zf: -9.9, f: 1, xs: 17.8, nb: 7, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  zl({ id: 'LD4DN', xf: 32.8, f: -1, z0: -11.4, nb: 3, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   xl({ id: 'LD4E', zf: -18.4, f: 1, xs: 9.8, nb: 12, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
 ];
 LINES.forEach((L) => { L.bw = L.bw || BW; L.z1 = L.z0 - L.nb * L.bw; L.c = Math.cos(L.rot); L.s = Math.sin(L.rot); });
@@ -299,7 +300,7 @@ function occluders() {
   FIXT.forEach((f) => o.push(f));
   return o;
 }
-const FIXT = [[19.3, -0.7, 21.4, -0.05, 2.1], [33.2, -16.6, 33.75, -15.4, 2.1]]; // estante cinza ao lado da porta, armário
+const FIXT = [[19.3, -0.7, 21.4, -0.05, 2.1], [33.2, -10.95, 33.75, -9.75, 2.1]]; // estante cinza ao lado da porta, armário
 function segHits(ax, ay, az, bx, by, bz, o) {
   /* segmento × caixa (método das placas) */
   let t0 = 0, t1 = 1;
@@ -665,7 +666,7 @@ function buildPallets() {
 
 function armSlot() {
   /* armário de gavetas (LD4A0ARM) na parede da direita, depois do quadrado do LD4 */
-  return { arm: true, x: HALLX - 0.33, y: 1.05, z: -16.0, w: 1.15, h: 2.1, d: 0.55, ry: 0, L: LINES[6], b: 0, k: 3 };
+  return { arm: true, x: HALLX - 0.33, y: 1.05, z: -10.35, w: 1.15, h: 2.1, d: 0.55, ry: 0, L: LINES[6], b: 0, k: 3 };
 }
 function buildCabinet() {
   const A = armSlot();
@@ -692,7 +693,7 @@ function buildCabinet() {
   inst(UNIT, M.crate, crates, gs, cc).castShadow = true; gs.rotation.y = -Math.PI / 2; gs.position.set(20.35, 0, -0.38); G.base.add(gs); COLL.push([19.25, -0.75, 21.45, 0]);
   /* quadros elétricos com eletrodutos */
   const qe = new T.Group();
-  [[-12.3, 0.5, 0.7, M.dark], [-13.0, 0.45, 0.55, M.grey], [-13.6, 0.4, 0.5, M.dark]].forEach(([z, w, h, m], i) => { const b = new T.Mesh(new T.BoxGeometry(0.18, h, w), m); b.position.set(HALLX - 0.1, 1.5 - i * 0.12, z); b.castShadow = true; qe.add(b); const c = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, CH - 1.5 - h / 2 + 0.12, 8), M.dark); c.position.set(HALLX - 0.08, (CH + 1.5 + h / 2) / 2 - i * 0.06, z); qe.add(c); });
+  [[-15.6, 0.5, 0.7, M.dark], [-16.3, 0.45, 0.55, M.grey], [-16.9, 0.4, 0.5, M.dark]].forEach(([z, w, h, m], i) => { const b = new T.Mesh(new T.BoxGeometry(0.18, h, w), m); b.position.set(0.1, 1.5 - i * 0.12, z); b.castShadow = true; qe.add(b); const c = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, CH - 1.5 - h / 2 + 0.12, 8), M.dark); c.position.set(0.08, (CH + 1.5 + h / 2) / 2 - i * 0.06, z); qe.add(c); });
   G.base.add(qe);
   /* veneziana creme na parede do fundo (final do LD4) e escada plataforma de aço */
   const vc = cvs(256, 256, (g, w, h) => { g.fillStyle = '#ddd6c1'; g.fillRect(0, 0, w, h); for (let y = 16; y < h - 10; y += 12) { g.fillStyle = 'rgba(60,55,45,.45)'; g.fillRect(14, y, w - 28, 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(14, y - 3, w - 28, 2); } g.strokeStyle = '#9b9585'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12); grain(g, w, h, 1, 1, 12); });
@@ -868,7 +869,7 @@ function startTour() {
     { x: 30.4, z: -7.6, bias: -0.4 },
     { x: 19.6, z: -8.2, bias: 0.4 },
     { x: 15.2, z: -13.8, cap: 'LD4 · colunas 01 a 12', sub: 'Na parede do fundo' },
-    { x: 31.2, z: -16.2, bias: 0.45 },
+    { x: 31.0, z: -16.0, bias: 0.45 },
     { x: 3.4, z: -16.6, cap: 'LD4 continua', sub: 'No fundo e na parede da esquerda · o LD4 é o mais comprido' },
     { x: 2.35, z: -2.6, cap: 'Final do LD4', sub: 'E aí acabam todos os LD · lado é igual a LD', bias: -0.35 },
   ];
