@@ -507,3 +507,36 @@ test('espelho: Barras da Usinagem por material, em ordem de tamanho', async ({ p
   await expect(page.locator('#iv-t')).toHaveText('TBR003');
   await page.locator('.iv-w .iv-x').click();
 });
+
+test('espelho: R12 A2 mostra paletes do P03 pra cima e adiciona produto no palete', async ({
+  page,
+}) => {
+  // página abre como arquivo: fetch de paletes.json não passa pelo route, então troca o fetch
+  await page.addInitScript(() => {
+    const f = window.fetch.bind(window);
+    window.fetch = (u: RequestInfo | URL, o?: RequestInit) =>
+      String(u).includes('paletes.json')
+        ? Promise.resolve(
+            new Response(
+              JSON.stringify({
+                R12A2C02EP03: [['TESTPAL001', 7000, 'TRAVA DA TOMADA TESTE', 'UN']],
+              }),
+            ),
+          )
+        : f(u, o);
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-ivarea="ru"]').click();
+  await page.locator('#iv-chips [data-ivr="12"]').click();
+  await page.locator('#iv-and [data-iva="R12A2"]').click();
+  const pl = page.locator('#iv-pl');
+  await expect(pl).toContainText('Paletes');
+  const it = pl.locator('[data-ivlc="TESTPAL001"]');
+  await expect(it).toContainText('7.000');
+  await expect(it).toContainText('R12A2C02EP03');
+  await pl.locator('[data-ivpladd="R12A2C02EP03"]').click();
+  await expect(page.locator('#iv-ea')).toHaveValue('R12A2C02EP03');
+});

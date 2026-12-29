@@ -1704,3 +1704,11 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 /* sugestões do campo Código/descritivo no Avulso */
 .iv-csg{display:grid;gap:6px;margin:-4px 0 12px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
 .iv-csg:empty{display:none}
+/* Paletes R09–R15 A2, P03 pra cima (caio 29/12) */
+.iv-plp{margin-top:16px;display:grid;gap:14px}
+.iv-plp[hidden]{display:none}
+.iv-plg{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line-2)}
+.iv-plh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;font-size:14px}
+.iv-plh code{font-size:12px;color:var(--ink-2)}
+.iv-plg .iv-add{margin-top:0;min-height:42px}
+.iv-pladd2{margin-top:4px}
