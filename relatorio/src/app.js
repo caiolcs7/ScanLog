@@ -3492,7 +3492,11 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   /* Palco do topo: rack 3D só nas Ruas; Containers, MACLED e Usinagem mostram o render da área (imagem parada, sem gastar bateria) */
   function ivStage(){var st=$('stage');if(!st)return;var a=null;IVAR.forEach(function(x){if(x.k===ivArea)a=x});
     var sc=st.querySelector('.sc-ia');if(!sc){sc=document.createElement('div');sc.className='sc sc-ia';st.appendChild(sc)}
-    if(tab==='inv'){st.dataset.ia=ivArea;if(a&&(a.k==='ml'||a.k==='us')&&sc.dataset.k!==a.k){sc.dataset.k=a.k;sc.classList.remove('ia-live');sc.innerHTML=a.k==='us'?'<img src="areas/usinagem.webp" alt="" decoding="async" class="ia-st">':'<img src="areas/'+a.img+'.webp" alt="" decoding="async" class="ia-st">'+(a.k==='ml'?ml3dLink('ia-go'):'');sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in')}
+    if(tab==='inv'){st.dataset.ia=ivArea;
+      /* caio 29/12: botão do 3D fica na linha de Andar/Endereços, com o nome "MACLED 3D" */
+      (function(){var k=document.getElementById('iv-kind'),rs=k&&k.parentNode;if(!rs)return;var g=rs.querySelector('.ml-go');
+        if(ivArea==='ml'){if(!g){rs.insertAdjacentHTML('beforeend','<a class="ml-go" href="macled-3d/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>MACLED 3D</a>');rs.classList.add('has-go')}}
+        else if(g){g.remove();rs.classList.remove('has-go')}})();if(a&&(a.k==='ml'||a.k==='us')&&sc.dataset.k!==a.k){sc.dataset.k=a.k;sc.classList.remove('ia-live');sc.innerHTML=a.k==='us'?'<img src="areas/usinagem.webp" alt="" decoding="async" class="ia-st">':'<img src="areas/'+a.img+'.webp" alt="" decoding="async" class="ia-st">';sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in')}
       if(a&&(a.k==='us'||a.k==='ml'))ivGears(sc,a.k);
       ivGearsRun(ivArea==='us'||ivArea==='ml');
       /* Containers: volta o container 3D antigo da aba Containers, girando */

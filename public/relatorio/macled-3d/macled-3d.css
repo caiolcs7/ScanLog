@@ -10,14 +10,29 @@ button{cursor:pointer}
 .glass,.top .back,.srch,.tools .seg,.tools .tb,.lay,.info,.mm,.cap,.hint,.res{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line)}
 
 /* carregando */
-#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#121417;transition:opacity .5s ease}
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#16171a;color:var(--ink);transition:opacity .45s ease}
 #load.out{opacity:0;pointer-events:none}
-.ld-in{width:min(320px,80vw)}
-.ld-k{margin:0;font:600 11px/1 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--acc2)}
-.ld-t{margin:.5em 0 1em;font:800 30px/1.05 var(--fd);letter-spacing:-.01em}
-.ld-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
-.ld-bar i{display:block;height:100%;width:4%;background:var(--acc);transition:width .25s ease}
-.ld-s{margin:.8em 0 0;color:var(--mut);font-size:12.5px}
+/* tela de abertura: a planta da MACLED se desenha conforme o 3D é montado (prateleira por prateleira) */
+.ld-in{width:min(620px,88vw)}
+.ld-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ld-n{font:800 clamp(28px,5vw,40px)/1 var(--fd);letter-spacing:-.015em}
+.ld-m{font:500 12px/1 var(--fm);color:var(--mut);letter-spacing:.02em}
+.ld-plan{display:block;width:100%;height:auto;margin:22px 0 18px;overflow:visible}
+.ld-plan .w{fill:none;stroke:rgba(242,241,236,.55);stroke-width:1.4}
+.ld-plan .mu{fill:rgba(242,241,236,.07);stroke:rgba(242,241,236,.3);stroke-width:1}
+.ld-plan .g{stroke:var(--acc2);stroke-width:3}
+.ld-plan .pi{fill:rgba(242,241,236,.35)}
+.ld-plan .r{fill:transparent;stroke:rgba(242,241,236,.22);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s ease,fill .35s ease .3s,stroke .35s ease .3s}
+.ld-plan .r.on{stroke-dashoffset:0}
+.ld-plan .r.on.or{fill:#c9531f;stroke:#c9531f}
+.ld-plan .r.on.ye{fill:#d9a514;stroke:#d9a514}
+.ld-f{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:10px}
+.ld-s{color:var(--mut);font-size:13px}
+.ld-p{font:600 13px/1 var(--fm);font-variant-numeric:tabular-nums;color:var(--ink)}
+.ld-bar{height:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.ld-bar i{display:block;height:100%;width:2%;background:var(--acc);transition:width .3s ease}
+.ld-brand{position:absolute;left:24px;bottom:20px;margin:0;font:500 11px/1 var(--fm);color:rgba(242,241,236,.35);letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){.ld-plan .r,.ld-bar i{transition:none}}
 
 /* topo */
 .top{position:fixed;z-index:13;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:flex-start;gap:12px;pointer-events:none}

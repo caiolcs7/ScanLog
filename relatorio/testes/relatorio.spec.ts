@@ -446,7 +446,8 @@ test('espelho: ruas LD da MACLED no Inventário com endereço completo no lugar 
   await page.reload({ waitUntil: 'domcontentloaded' });
   // caio 28/12: as ruas LD ficam na área MACLED
   await page.locator('[data-ivarea="ml"]').click();
-  await expect(page.locator('.sc-ia a.ia-go')).toHaveAttribute('href', 'macled-3d/');
+  await expect(page.locator('.ru-sw a.ml-go')).toHaveAttribute('href', 'macled-3d/');
+  await expect(page.locator('.sc-ia a.ia-go')).toHaveCount(0);
   await page.locator('[data-ivr="LD1"]').click();
   await expect(page.locator('#iv-title')).toContainText('LD1 · MACLED');
   const t = page.locator('#iv-grid .ivt').first();

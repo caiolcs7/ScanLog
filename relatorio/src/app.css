@@ -1724,3 +1724,10 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 .iv-plp[hidden]{display:none}
 /* R09–R16 A2: endereço do galão como 1ª linha do texto (caio 29/12) */
 .gx-b .iv-ge{display:block;font-family:var(--f-mono,ui-monospace,monospace);font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* caio 29/12: "MACLED 3D" na linha de Andar/Endereços (mesma altura e cantos dos seletores) */
+.ru-sw.has-go{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+@media (min-width:860px){.ru-sw.has-go{grid-template-columns:minmax(0,280px) minmax(0,320px) auto}}
+@media (max-width:520px){.ru-sw.has-go{grid-template-columns:repeat(2,minmax(0,1fr))}.ru-sw.has-go .ml-go{grid-column:1/-1}}
+.ml-go{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:11px;font-weight:600;font-size:14px;text-decoration:none;color:var(--bg);background:var(--ink);border:1px solid var(--ink);white-space:nowrap}
+.ml-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.ml-go:hover{opacity:.88}

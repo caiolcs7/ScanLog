@@ -15,7 +15,11 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const API = 'https://pygedyytlcplfweibenv.supabase.co/rest/v1/rpc/protheus_consulta';
 const KEY = 'sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ';
-function prog(p, s) { $('ld-i').style.width = Math.round(p * 100) + '%'; if (s) $('ld-s').textContent = s; }
+let ldR = [];
+function prog(p, s) {
+  $('ld-i').style.width = Math.round(p * 100) + '%'; $('ld-p').textContent = Math.round(p * 100) + '%'; if (s) $('ld-s').textContent = s;
+  const n = Math.round(Math.min(1, p / 0.9) * ldR.length); ldR.forEach((r, i) => r.classList.toggle('on', i < n));
+}
 const nf = (v, d) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d == null ? 3 : d });
 
 /* ===================== planta do porão (metros; x = da esquerda p/ direita de quem entra, z = para o fundo, frente em z=0) =====================
@@ -119,7 +123,10 @@ const S = new T.Scene();
 S.background = new T.Color(0x0f1113);
 S.fog = new T.Fog(0x1a1c1f, 24, 58);
 const cam = new T.PerspectiveCamera(66, 1, 0.05, 120);
-let quality = WEAK ? 'b' : 'a';
+/* alta só em placa de vídeo dedicada; o resto abre no leve (dá para trocar no menu) */
+const STRONG = !TOUCH && /NVIDIA|GeForce|Quadro|RTX|GTX|Radeon RX|Radeon Pro|Apple M\d/i.test(GPU);
+let quality = STRONG && !WEAK ? 'a' : 'b';
+if (!STRONG) R.shadowMap.type = T.PCFShadowMap;
 
 /* ===================== texturas geradas ===================== */
 let seed = 11;
@@ -1000,19 +1007,18 @@ function resize() {
   wake();
 }
 /* orçamento de quadro: mede só enquanto mexe; se ficar lento baixa a resolução e depois o AO, nunca trava */
-let ft = 0, fn = 0;
+let ft = 0, fn = 0, lastRs = 0;
 function budget(ms) {
   if (ms > 200) return; ft += ms; fn++; if (fn < 20) return;
   const avg = ft / fn; ft = 0; fn = 0;
-  if (avg > 40 && dyn > 0.6) { dyn = Math.max(0.6, dyn - 0.15); resize(); }
+  const nowT = performance.now(); if (nowT - lastRs < 2000) return;
+  if (avg > 40 && dyn > 0.6) { dyn = Math.max(0.6, dyn - 0.15); lastRs = nowT; resize(); }
   else if (avg > 40 && quality === 'a' && gtao && gtao.enabled) { gtao.enabled = false; }
-  else if (avg > 55 && quality === 'a') { setQuality('b'); }
-  else if (avg < 18 && dyn < 1) { dyn = Math.min(1, dyn + 0.1); resize(); }
+  else if (avg < 14 && dyn < 1) { dyn = Math.min(1, dyn + 0.1); lastRs = nowT; resize(); }
 }
 function render() { if (quality === 'a' && composer) composer.render(); else R.render(S, cam); }
 function setQuality(q) {
   quality = q; $('qa').setAttribute('aria-pressed', String(q === 'a')); $('qb').setAttribute('aria-pressed', String(q === 'b'));
-  LIGHTS.forEach((l, i) => (l.visible = q === 'a' || i % 2 === 0));
   resize();
 }
 
@@ -1229,7 +1235,20 @@ function hint() {
 }
 
 /* ===================== início ===================== */
+/* planta da tela de abertura, feita com as mesmas medidas do 3D */
+function ldPlan() {
+  const sv = $('ld-plan'); if (!sv) return; const NS = 'http://www.w3.org/2000/svg', W = HALLX, D = -HALLZ, k = 20;
+  sv.setAttribute('viewBox', '-6 -6 ' + (W * k + 12) + ' ' + (D * k + 12));
+  const X = (x) => x * k, Z = (z) => (z - HALLZ) * k;
+  const el = (t, a, c) => { const e = document.createElementNS(NS, t); for (const n in a) e.setAttribute(n, a[n]); if (c) e.setAttribute('class', c); sv.appendChild(e); return e; };
+  el('rect', { x: X(7.6), y: Z(-2.3), width: X(W - 7.6), height: Z(0) - Z(-2.3) }, 'mu');
+  el('rect', { x: 0, y: 0, width: X(W), height: Z(0) }, 'w');
+  el('line', { x1: X(DOOR.x0), y1: Z(0), x2: X(DOOR.x1), y2: Z(0) }, 'g');
+  PILLARS.forEach(([x, z]) => el('rect', { x: X(x) - 3, y: Z(z) - 3, width: 6, height: 6 }, 'pi'));
+  ldR = LINES.map((L) => { const b = lineBox(L, 0); return el('rect', { x: X(b[0]), y: Z(b[1]), width: X(b[2]) - X(b[0]), height: Z(b[3]) - Z(b[1]), pathLength: 1 }, 'r ' + L.beam); });
+}
 async function start() {
+  ldPlan();
   prog(0.05, 'Carregando os produtos…');
   await Promise.all([loadData(), document.fonts.load('800 40px "Funnel Display"'), document.fonts.load('700 20px "Geist Mono"'), document.fonts.load('600 20px "Geist"')].map((p) => p.catch(() => {})));
   prog(0.2, 'Gerando texturas…'); await frame();
@@ -1240,12 +1259,14 @@ async function start() {
   prog(0.7, 'Colocando os produtos nas prateleiras…'); await frame();
   palletList = []; buildProducts(); buildPallets(); R.shadowMap.needsUpdate = true;
   bakeProbe();
+  /* as luminárias acesas já ficaram gravadas no HDR e no mapa de luz do piso: tira as luzes de tempo real (shader bem mais leve) */
+  LIGHTS.forEach((l) => S.remove(l)); LIGHTS.length = 0;
   buildLevelButtons();
   const nP = Object.keys(DATA.it).length, nA = Object.keys(DATA.ad).length;
   $('sub').textContent = 'Galpão · LD1 a LD4 · ' + nP + ' produtos com saldo em ' + nA + ' endereços';
   prog(0.9, 'Acendendo as luzes…'); await frame();
   setQuality(quality); applyLayers(); hint();
-  R.compile(S, cam);
+  prog(0.95, 'Preparando os gráficos…'); await (R.compileAsync ? R.compileAsync(S, cam) : Promise.resolve(R.compile(S, cam))).catch(() => {});
   prog(1); await frame();
   $('load').classList.add('out'); setTimeout(() => $('load').remove(), 700);
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
