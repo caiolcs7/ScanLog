@@ -3491,7 +3491,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       ivGearsRun(ivArea==='us'||ivArea==='ml');
       /* Containers: volta o container 3D antigo da aba Containers, girando */
       var cx=st.querySelector('.sc-ct .cx');if(cx)cx.classList.toggle('cx-off',ivArea!=='cn');
-      if(rk)rk.active(ivArea==='ru');if(h1)h1.classList.toggle('ttl-lg',ivArea==='cn');var w=h1&&h1.querySelector('.ttl-w');if(w){h1.firstChild.textContent=tt(ivArea==='ru'?'Inventário das':ivArea==='us'?'Inventário da':ivArea==='ml'?'Inventário da':'Inventário dos');w.textContent=ivArea==='ml'?'MACLED':tt(a.n)}}
+      if(rk)rk.active(ivArea==='ru');if(h1)h1.classList.toggle('ttl-lg',ivArea==='cn');var cn3=ivArea==='cn'&&LANG==='pt';if(h1)h1.classList.toggle('ttl-3',cn3);var w=h1&&h1.querySelector('.ttl-w');if(w){if(cn3)h1.firstChild.innerHTML=esc(tt('Inventário'))+'<span class="ttl-dos">'+esc(tt('dos'))+'</span>';else h1.firstChild.textContent=tt(ivArea==='ru'?'Inventário das':ivArea==='us'?'Inventário da':ivArea==='ml'?'Inventário da':'Inventário dos');w.textContent=ivArea==='ml'?'MACLED':tt(a.n)}}
     else{delete st.dataset.ia;if(h1)h1.classList.remove('ttl-lg')}}
   function ivKs(d){return d.ld?['E']:d.z?['G']:kindsV(d)}
   if(!KN.E)KN.E=[tl('endereço'),tl('endereços')];
