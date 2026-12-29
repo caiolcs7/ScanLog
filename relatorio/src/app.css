@@ -1698,3 +1698,9 @@ html.lo.scr .cx *{animation-play-state:paused!important}
 @media (min-width:860px){.ttl.ttl-3{font-size:74px;margin-top:20px}}
 /* rua da Usinagem selecionada: U laranja (caio 29/12) */
 .iv-up[aria-pressed="true"] .iv-upn i{color:var(--accent,#e8590c)}
+/* Barras: saldo do Protheus ao lado do código (caio 29/12) */
+.iv-brk{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iv-brq2{font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ok) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+/* sugestões do campo Código/descritivo no Avulso */
+.iv-csg{display:grid;gap:6px;margin:-4px 0 12px;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.iv-csg:empty{display:none}

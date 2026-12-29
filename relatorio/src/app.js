@@ -3535,7 +3535,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivNum(s){s=String(s==null?'':s).trim().replace(/\s+/g,'').replace(/[^\d.,-]/g,'');if(!s||!/\d/.test(s))return null;
     var c=s.lastIndexOf(','),p=s.lastIndexOf('.');if(c>=0&&p>=0){s=c>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(c>=0)s=s.replace(/\./g,'').replace(',','.');
     var v=Number(s);return isFinite(v)?v:NaN}
-  function ivF(v,dec){return (+v).toLocaleString(LOC,{minimumFractionDigits:0,maximumFractionDigits:dec==null?3:dec})}
+  function ivF(v,dec){if(v==null||v==='')return '—';return (+v).toLocaleString(LOC,{minimumFractionDigits:0,maximumFractionDigits:dec==null?3:dec})}
   function ivSg(v,dec){return (v>0?'+':v<0?'−':'')+ivF(Math.abs(v),dec)}
   function ivWhen(t){var d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
   /* Mesmo critério do Relatório para o "PESO ..." do descritivo (sem unidade = kg) */
@@ -3570,7 +3570,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     (function pg(dep){ivRpc(dep?{p_modo:'estoque',p_depois:dep}:{p_modo:'estoque'}).then(function(a){ivPut(a);
       if(a&&a.length>=1000&&++n<40)return pg(a[a.length-1].codigo);ivIx=null;ivSx=null;invRender()}).catch(function(){ivIx=null;ivSx=null})})(null)}
   function ivInfo(c){var x=ivIndex()[c],px=state.px&&state.px[c],ct=state.ct&&state.ct[c],inf=state.inf&&state.inf[c],pv=IVP[c];
-    var d=(pv&&pv[0])||(x&&x.d)||(px&&px[0])||(ct&&ct[0])||ivFix(c)||'',p=ivPesoG(d)||(x&&x.p)||(px&&px[1]>0?px[1]:0)||(ct&&ct[2]>0?ct[2]:0)||null;
+    var d=(pv&&pv[0])||(x&&x.d)||(px&&px[0])||(ct&&ct[0])||(IVBR&&IVBR[c])||ivFix(c)||'',p=ivPesoG(d)||(x&&x.p)||(px&&px[1]>0?px[1]:0)||(ct&&ct[2]>0?ct[2]:0)||null;
     return {c:c,d:d,p:p,un:inf&&inf[1]?String(inf[1]).toUpperCase():pv&&pv[1]?String(pv[1]).toUpperCase():'UN',sd:inf&&isFinite(+inf[0])?+inf[0]:pv&&pv[2]!=null&&isFinite(+pv[2])?+pv[2]:null,L:x?x.L:[],ok:!!(x||px||ct||inf||pv)}}
   /* Endereços do código: posições das ruas (galão/caixa) + prateleiras do Painel (R16A2C06EP01). r = só desta rua */
   function ivEnds(c,r){var out=ivInfo(c).L.filter(function(l){return r==null||l.r===r}).map(function(l){return {k:l.k,lb:l.lb}});
@@ -3887,7 +3887,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     out.txt=p.filter(function(x){return x!=null}).map(function(x){x=x.replace(/^(\d)(\d)\/(\d+)$/,function(m,a,b,c){return +(a+b)>+c?a+'.'+b+'/'+c:m});return mm?x.replace(/MM$/,'')+(/MM$/.test(x)||p.length<2?' mm':''):x+'"'}).join(' × ');
     return out}
   var IVBR=null,ivBrL=0;
-  function ivBrLoad(){if(ivBrL)return;ivBrL=1;fetch('barras.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){IVBR=j;invRender()}}).catch(function(){})}
+  function ivBrLoad(){if(ivBrL)return;ivBrL=1;fetch('barras.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){IVBR=j;ivSx=null;invRender()}}).catch(function(){})}
   function ivBarras(){var seen={},L=[];
     function add(c,d){c=String(c||'').trim().toUpperCase();d=String(d||'').trim().toUpperCase();if(!c||seen[c])return;
       if(!/^BARRA(MENTO)?\s+(DE\s+)?COBRE\b|^BARRA\s+(CHATA|REDONDA|SEXTAVADA|QUADRADA)\b/.test(d)||/\bLEDS?\b|NYLON|CELERON|PAINEL|ITPACJ|TOMADA/.test(d))return;/* barra LED não entra (caio 28/12) */var k=ivBrMat(d);if(!k)return;seen[c]=1;
@@ -3907,8 +3907,8 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       +'<div class="iv-brt" role="tablist" aria-label="'+esc(tl('Material'))+'">'+tabs.map(function(m){return '<button type="button" role="tab" data-ivbm="'+m[0]+'" data-m="'+m[0]+'" aria-selected="'+(m[0]===ivBm)+'"><i aria-hidden="true"></i>'+esc(tl(m[1]))+'<small>'+m[2]+'</small></button>'}).join('')+'</div>'
       +'<ol class="iv-brl">'+L.map(function(b,j){var r=ivZr(H,'BR|'+b.c),i=ivInfo(b.c),fm=FN[b.f]?tl(FN[b.f])+(/FURO/.test(b.d)?' '+tl('furada'):''):tl('Barra');
         return '<li style="--i:'+Math.min(j,14)+'"><button type="button" class="iv-br" data-ivbr="'+esc(b.c)+'" data-v="'+(r?'ct':'todo')+'"><span class="iv-brn" aria-label="'+esc(tl('Barra')+' '+(j+1))+'"><small>'+esc(tl('Barra'))+'</small><b>'+(j+1)+'</b></span>'
-          +'<span class="iv-bri"><span class="iv-brs"><b>'+esc(b.sz||'—')+'</b><em>'+esc(fm)+'</em></span><span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><code>'+esc(b.c)+'</code></span>'
-          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+ivF(r.qt)+' '+esc(r.un||'')+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
+          +'<span class="iv-bri"><span class="iv-brs"><b>'+esc(b.sz||'—')+'</b><em>'+esc(fm)+'</em></span><span class="iv-brd">'+esc(core(i.d)||b.d)+'</span><span class="iv-brk"><code>'+esc(b.c)+'</code>'+(function(){var v=IVP[b.c];return v&&+v[2]>0?'<span class="iv-brq2">'+esc(ivF(+v[2])+' '+String(v[1]||'UN').toUpperCase())+'</span>':''})()+'</span></span>'
+          +'<span class="iv-brq">'+(r?'<span class="iv-pr-ok">✓ '+(r.so?esc(tl('só código')):ivF(r.qt)+' '+esc(r.un||''))+'</span>':'<span class="iv-brgo" aria-hidden="true">›</span>')+'</span></button></li>'}).join('')+'</ol></section>'}
   function ivUgOpen(n){var g=ivLcS.us,key=g+'|G'+n,zr=ivZr(ivHist(),key),c=zr&&!zr.sc&&!zr.vz?zr.cod:'';ivOpen(c,'AV',null,null,zr&&zr.ea||g+'G'+('00'+n).slice(-3),key)}
   document.addEventListener('click',function(e){if(!vinv||vinv.hidden)return;var t=e.target;if(!vinv.contains(t))return;
     var cx=t.closest('[data-ivcx]');if(cx){var g=cx.dataset.ivcx;if(ivWide()&&ivLcS.cn===g){ivLcS.cn=null;invRender()}else ivCxOpen(g);return}
@@ -3996,7 +3996,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         res=big+cmp}
       else res='<dl class="iv-cmp"><div><dt>'+esc(tl('Saldo no Protheus'))+'</dt><dd>'+(i.sd==null?'—':ivF(i.sd)+' '+esc(un))+'</dd></div></dl>';
       return res}
-    function okTxt(o,hh){return st.arm&&o.qt!=null?tl('Confirmar {0} {1}',ivF(o.qt),i.un):hh.length?tl('Salvar recontagem'):tl('Salvar contagem')}
+    function okTxt(o,hh){if(o.qt==null&&c&&!o.err)return st.arm?tl('Confirmar só o código'):tl('Salvar só o código');return st.arm&&o.qt!=null?tl('Confirmar {0} {1}',ivF(o.qt),i.un):hh.length?tl('Salvar recontagem'):tl('Salvar contagem')}
     function paint(){
       var ob=w.querySelector('.cf-box'),sy=ob?ob.scrollTop:0;
       var o=calc(),hh=hist(),un=i.un,tara=taraDe(st.ta),out=totalOutros();
@@ -4011,7 +4011,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         :'<label class="iv-f iv-big"><span class="iv-l">'+esc(tl('Quantidade contada ({0})',ivUnN(un).toLowerCase()))+'</span><input id="iv-qt" type="text" inputmode="decimal" value="'+esc(st.qt)+'" placeholder="0"></label>';
       var res=resHtml(o);
       var hs=hh.length?'<details class="iv-h"><summary>'+esc(tl(hh.length>1?'{0} contagens anteriores':'{0} contagem anterior',hh.length))+'</summary><ol>'+hh.map(function(x,j){return '<li><b>'+(j+1)+'ª</b> '+ivF(x.qt)+' '+esc(x.un||un)+' · '+ivWhen(x.t)+(x.m==='p'?' · '+esc(tl(taraDe(x.ta).n))+' '+ivF(x.br)+' kg':'')+'</li>'}).join('')+'</ol></details>':'';
-      var cdF=pk0&&st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Código (opcional)'))+'</span><input id="iv-cd" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" value="'+esc(c)+'" placeholder="'+esc(tl('Digite ou leia o código'))+'"></label>':'';
+      var cdF=pk0&&st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Código ou descritivo (opcional)'))+'</span><input id="iv-cd" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" value="'+esc(c)+'" placeholder="'+esc(tl('Digite o código ou o descritivo'))+'"></label><div class="iv-csg" id="iv-cs" role="listbox" aria-label="'+esc(tl('Sugestões'))+'"></div>':'';
       var eaF=st.end==='AV'?'<label class="iv-f"><span class="iv-l">'+esc(tl('Endereço (opcional)'))+'</span><input id="iv-ea" type="text" autocapitalize="characters" spellcheck="false" value="'+esc(st.ea||'')+'" placeholder="'+esc(tl('ex.: R14A1C01EP01 ou R14A1G05'))+'"></label>':'';
       var who='';
       w.innerHTML='<div class="cf-box iv" role="dialog" aria-modal="true" aria-labelledby="iv-t">'
@@ -4021,18 +4021,27 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         +'<div class="seg seg2 iv-md" role="group" aria-label="'+esc(tl('Como contar'))+'"><button type="button" data-ivmd="p" aria-pressed="'+(st.m==='p')+'">'+esc(tl('Pesar'))+'</button><button type="button" data-ivmd="q" aria-pressed="'+(st.m==='q')+'">'+esc(tl('Só quantidade'))+'</button></div>'
         +taras+'<div class="iv-in">'+puF+main+'</div>'
         +'<div class="iv-res" aria-live="polite">'+res+'</div>'+hs+who
-        +'<div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn'+(st.arm?' iv-arm':'')+'" type="button" id="iv-ok"'+(o.qt==null||o.err?' disabled':'')+'>'+esc(okTxt(o,hh))+'</button></div></div>';
+        +'<div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn'+(st.arm?' iv-arm':'')+'" type="button" id="iv-ok"'+((o.qt==null&&!c)||o.err?' disabled':'')+'>'+esc(okTxt(o,hh))+'</button></div></div>';
       var nb=w.querySelector('.cf-box');if(nb&&sy)nb.scrollTop=sy;
     }
     /* Enquanto digita: troca só o resultado e o botão (não perde o foco nem fecha o teclado) */
     function inputOnly(){var o=calc(),r=w.querySelector('.iv-res'),b=$('iv-ok'),em=w.querySelector('.iv-pu em');if(r)r.innerHTML=resHtml(o);
-      if(b){b.disabled=o.qt==null||!!o.err;b.textContent=okTxt(o,hist());b.classList.toggle('iv-arm',st.arm)}
+      if(b){b.disabled=(o.qt==null&&!c)||!!o.err;b.textContent=okTxt(o,hist());b.classList.toggle('iv-arm',st.arm)}
       if(em&&st.pm){em.textContent=tl('digitado');em.dataset.x='ed'}}
     w.addEventListener('input',function(e){var t=e.target;if(t.id==='iv-br')st.br=t.value;else if(t.id==='iv-qt')st.qt=t.value;else if(t.id==='iv-pu'){st.pu=t.value;st.pm=true}else if(t.id==='iv-nm'){st.nm=t.value;return}else if(t.id==='iv-ea'){st.ea=t.value;return}else return;st.arm=false;inputOnly()});
     /* código digitado no galão sem código: reabre com descritivo/peso/saldo dele, mantendo endereço */
     function trocaCod(v){var x=ivParse(v);v=x&&x.c?x.c:'';if(v===c||st.tc)return;st.tc=1;var ea=st.ea;ivOpen(v,'AV',r,null,ea,pk0,st.ta)}
-    w.addEventListener('change',function(e){if(e.target.id==='iv-cd')trocaCod(e.target.value)});
-    w.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='iv-cd'){e.preventDefault();trocaCod(e.target.value);return}
+    /* caio 29/12: o campo Código também aceita descritivo; mostra os códigos parecidos (mesma busca das ruas 12–14 A1) */
+    var csT=0;function csIs(v){var x=ivParse(v),k=x&&x.c?x.c:'';return k&&!/\s/.test(String(v).trim())&&(ivInfo(k).ok||/\d/.test(k))}
+    function csRender(){var el=$('iv-cs'),inp=$('iv-cd');if(!el||!inp)return;var q=inp.value.trim();if(q.length<2||q===c){el.innerHTML='';return}
+      var R=ivBusca(q,30);if(!R.length){var cq=ivNorm(q);if(/^[A-Z0-9.\-]{5,}$/.test(cq)&&/\d/.test(cq)&&!ivMiss[cq]){ivMiss[cq]=1;el.innerHTML='<p class="ivf-hint">'+esc(tl('Procurando no Protheus…'))+'</p>';ivRpc({p_codigos:[cq]}).then(function(a){if(a&&a.length){ivPut(a);ivSx=null}csRender()}).catch(csRender);return}
+        el.innerHTML='<p class="ivf-hint">'+esc(tl('Nenhum código parecido. Pode salvar sem código.'))+'</p>';return}
+      el.innerHTML=R.map(function(x){return '<button type="button" class="ivf-op" role="option" data-ivcs="'+esc(x.c)+'"><b>'+esc(x.c)+'</b><small>'+esc(core(x.d)||'')+'</small>'+(x.sd!=null?'<em>'+esc(tl('Protheus: {0} {1}',ivF(x.sd),x.un))+'</em>':'')+'</button>'}).join('')}
+    w.addEventListener('input',function(e){if(e.target.id==='iv-cd'){clearTimeout(csT);csT=setTimeout(csRender,140)}});
+    w.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('[data-ivcs]');if(o){e.stopPropagation();trocaCod(o.dataset.ivcs)}},true);
+    w.addEventListener('change',function(e){if(e.target.id==='iv-cd'&&csIs(e.target.value))trocaCod(e.target.value)});
+    w.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='iv-cd'){e.preventDefault();var v=e.target.value,o=w.querySelector('[data-ivcs]');if(csIs(v))trocaCod(v);else if(o)trocaCod(o.dataset.ivcs);return}
+
       if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();var b=$('iv-ok');if(b&&!b.disabled)b.click()}});
     w.addEventListener('click',function(e){
       if(e.target===w||e.target.closest('[data-x]')){ivClose();return}
@@ -4050,12 +4059,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(b.hasAttribute('data-ivds')){st.ds=!st.ds;ivDsT(b,st.ds);return}
       if(b.dataset.ivfa){st.fa=b.dataset.ivfa;st.arm=false;paint();return}
       if(b.dataset.ivc){ivOpen(b.dataset.ivc,endK,r,cs);return}
-      if(b.id==='iv-ok'){var o=calc();if(o.qt==null||o.err)return;
+      if(b.id==='iv-ok'){var o=calc();if((o.qt==null&&!c)||o.err)return;
         if(faL().length>1&&!st.fa){var fe=$('iv-fa');if(fe){fe.classList.add('iv-need');fe.scrollIntoView({block:'center',behavior:'smooth'})}toast(tl('Escolha o endereço completo.'));return}
         if(!st.arm){st.arm=true;inputOnly();clearTimeout(st.at);st.at=setTimeout(function(){if(ivW===w&&st.arm){st.arm=false;inputOnly()}},5000);return}
         var rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),cod:c,end:st.end,lb:lbOf(st.end),r:r||null,m:st.m,ta:st.ta,tk:o.t.kg,br:o.br,pu:i.un==='KG'?null:o.pu,pm:!!st.pm,qt:o.qt,sd:i.sd,un:i.un};if(st.end.indexOf('AD|')===0)rec.fa=st.end.slice(3);else if(st.fa)rec.fa=st.fa;if(pk0)rec.pk=pk0;if(st.ds)rec.ds=1;if(!c){rec.cod='#SEMCODIGO';rec.sc=1;rec.dt=tl('Sem código')}if(st.end==='AV'){var ea=String(st.ea||'').toUpperCase().replace(/\s+/g,'');if(ea){rec.ea=ea;var mr=/^R(\d\d)/.exec(ea);if(mr)rec.r=mr[1]}}
+        if(o.qt==null){rec.so=1;rec.m='q'}/* caio 29/12: salvar só o código, sem quantidade */
         ivAdd(rec);ivClose();invRender();
-        toast(tl('Contagem salva: {0} {1} {2}.',c,ivF(o.qt),i.un));
+        toast(o.qt==null?tl('Código salvo: {0}.',c):tl('Contagem salva: {0} {1} {2}.',c,ivF(o.qt),i.un));
       }
     });
     document.addEventListener('keydown',ivEsc);
@@ -4224,13 +4234,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     if(hd)out.push(FXC[hd]);if(rp)out.push('ROSCA PARCIAL');if(FXM[suf])out.push(FXM[suf]);
     return out.join(' ')}
   function ivSxList(){if(ivSx&&ivSx.ix===ivIndex())return ivSx.L;var seen={},L=[];
-    [ivIndex(),IVP,state.px||{},state.ct||{},state.inf||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c)+' '+ivHay(i.d+' '+ivFix(c)),f:ivNorm(String(i.d).split(/\s+/)[0]),sd:i.sd,un:i.un})})});
+    [ivIndex(),IVP,state.px||{},state.ct||{},state.inf||{},IVBR||{}].forEach(function(o){Object.keys(o).forEach(function(c){if(seen[c]||!c||c===SC)return;seen[c]=1;var i=ivInfo(c);L.push({c:c,d:i.d,n:ivNorm(c)+' '+ivHay(i.d+' '+ivFix(c)),f:ivNorm(String(i.d).split(/\s+/)[0]),sd:i.sd,un:i.un})})});
     ivSx={ix:ivIndex(),L:L};return L}
   /* Cada pedaço digitado tem que aparecer no código/descritivo, sem número colado antes ("5X25" não acha "15X25") */
   function ivHas(n,t){var i=-1,e=/\d$/.test(t);while((i=n.indexOf(t,i+1))>=0){if((!/\d/.test(t[0])||i===0||!/\d/.test(n[i-1]))&&(!e||!/^\.?\d/.test(n.slice(i+t.length))))return true}return false}
-  function ivBusca(q){var T=ivDim(q,1).split(/\s+/).map(ivNorm).filter(Boolean);if(!T.length)return [];
+  function ivBusca(q,lim){var T=ivDim(q,1).split(/\s+/).map(ivNorm).filter(Boolean);if(!T.length)return [];
     var c0=ivNorm(q),t0=T[0],st=function(x){return x.f&&(x.f.indexOf(t0)===0||IVSIN[x.f.replace(/[.(),\/]+$/,'')]===t0)?1:0},mb=function(x){return T.some(function(t){return /^\d/.test(t)&&ivHas(x.n,'M'+t)})?1:0};
-    return ivSxList().filter(function(x){return T.every(function(t){return ivHas(x.n,t)})}).sort(function(a,b){return (b.c===c0)-(a.c===c0)||st(b)-st(a)||mb(b)-mb(a)||(b.sd!=null)-(a.sd!=null)||a.d.length-b.d.length}).slice(0,8)}
+    return ivSxList().filter(function(x){return T.every(function(t){return ivHas(x.n,t)})}).sort(function(a,b){return (b.c===c0)-(a.c===c0)||st(b)-st(a)||mb(b)-mb(a)||(b.sd!=null)-(a.sd!=null)||a.d.length-b.d.length}).slice(0,lim||8)}
   /* "1.299 + 722 + 10.048" → 12069 (ponto de milhar) */
   function ivSoma(s){var p=String(s||'').split('+'),t=0,ok=false;for(var j=0;j<p.length;j++){var x=p[j].trim();if(!x)continue;x=x.replace(/\.(?=\d{3}(?!\d))/g,'');var v=ivNum(x);if(v==null||isNaN(v)||v<0)return NaN;t+=v;ok=true}return ok?t:null}
   function ivFast(d,n0){
