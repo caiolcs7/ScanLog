@@ -48,7 +48,7 @@ LINES.forEach((L) => { L.bw = L.bw || BW; L.z1 = L.z0 - L.nb * L.bw; L.c = Math.
 function wx(L, x, z) { return [L.tx + x * L.c + z * L.s, L.tz - x * L.s + z * L.c]; }
 function tr(L, t) { const [x, z] = wx(L, t[0], t[2]); const o = t.slice(); o[0] = x; o[2] = z; o[6] = (t[6] || 0) + L.rot; return o; }
 function lineBox(L, m) { m = m || 0; const a = wx(L, L.x0 - m, L.z0 + m), b = wx(L, L.x1 + m, L.z1 - m); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
-const PILLARS = [[7.0, -9.4], [19.5, -11.7], [17.0, -7.9], [20.3, -7.9]]; // o do corredor do LD1/LD2 (caio 29/12)
+const PILLARS = [[7.0, -9.4], [19.5, -11.7], [17.0, -6.35], [20.3, -6.35]]; // o do corredor do LD1/LD2 (caio 29/12)
 const START = { x: 6.15, z: -0.7, yaw: 0, pitch: -0.05 };
 function levelY(L, k) { return 0.11 + k * ((RH - 0.11) / L.n); } // topo do deck da prateleira k (0 = P01)
 function levelGap(L) { return (RH - 0.11) / L.n; }
@@ -404,13 +404,13 @@ function buildHall() {
   const cgeo = new T.PlaneGeometry(W, D); cgeo.rotateX(Math.PI / 2); cgeo.translate(W / 2, 0, -D / 2);
   const cu = cgeo.attributes.uv, cp = cgeo.attributes.position; for (let i = 0; i < cu.count; i++) cu.setXY(i, cp.getX(i) / 2.4, -cp.getZ(i) / 0.55);
   const ce = new T.Mesh(cgeo, M.ceil); ce.position.set(0, CH, 0); G.ceil.add(ce);
-  const vb = [[W / 2, CH - 0.17, -7.9, W, 0.34, 0.3], [W / 2, CH - 0.17, -11.7, W, 0.34, 0.3]];
+  const vb = [[W / 2, CH - 0.17, -6.35, W, 0.34, 0.3], [W / 2, CH - 0.17, -11.7, W, 0.34, 0.3]];
   inst(boxUV(1, 1, 1, 1), M.conc, vb, G.ceil);
   const pg = boxUV(0.4, CH, 0.4, CH); X.pillar.offset.y = 0.5;
   PILLARS.forEach(([x, z]) => { addMesh(pg, M.pillar, G.wall, x, CH / 2, z, true); COLL.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]); });
   /* extintores (nos pilares e perto da porta) com placa */
   const ext = makeExtinguisher();
-  [[17.0, -8.14, Math.PI], [19.5, -11.46, 0], [W - 0.11, -13.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = ext.clone(); e.position.set(x, 0, z); e.rotation.y = ry; G.wall.add(e);
+  [[17.0, -6.11, 0], [19.5, -11.46, 0], [W - 0.11, -13.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = ext.clone(); e.position.set(x, 0, z); e.rotation.y = ry; G.wall.add(e);
     const pl = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), M.fireSign); pl.position.set(x + (ry ? -0.006 : 0), 1.85, z + (ry ? 0 : 0.006)); pl.rotation.y = ry; G.wall.add(pl); });
 }
 
