@@ -9,18 +9,25 @@
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../fontes/fontes.css">
 <link rel="stylesheet" href="macled-3d.css">
+<link rel="preload" as="image" href="abertura.webp" type="image/webp">
+<script src="abertura.js"></script>
 </head>
 <body>
 <canvas id="cv" aria-label="Galpão MACLED em 3D"></canvas>
 
 <div id="load" role="status" aria-live="polite">
+  <div class="ld-bg" aria-hidden="true"></div>
   <div class="ld-in">
-    <div class="ld-h"><span class="ld-n">MACLED</span><span class="ld-m">Porão · LD1 a LD4</span></div>
-    <svg id="ld-plan" class="ld-plan" aria-hidden="true"></svg>
+    <p class="ld-k">Stoq · Galpão</p>
+    <h2 class="ld-n">MACLED</h2>
+    <p class="ld-m">Porão · ruas LD1 a LD4 · 3D navegável</p>
+    <ol class="ld-st" id="ld-st"></ol>
     <div class="ld-f"><span class="ld-s" id="ld-s">Carregando…</span><span class="ld-p" id="ld-p">0%</span></div>
     <div class="ld-bar"><i id="ld-i"></i></div>
+    <p class="ld-d" id="ld-d"></p>
+    <div class="ld-a" id="ld-a" hidden><button type="button" id="ld-r">Tentar de novo</button><button type="button" id="ld-l">Abrir no modo leve</button></div>
   </div>
-  <p class="ld-brand">Stoq · LCA Solutions</p>
+  <p class="ld-brand">© 2026 LCA Solutions</p>
 </div>
 
 <header class="top">
