@@ -1692,3 +1692,7 @@ html.iv-lk,html.iv-lk body{overscroll-behavior:none}
 /* Aparelho fraco (caio 29/12): sem desfoque atrás de barras (caro no scroll) e container parado enquanto rola */
 html.lo *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.lo.scr .cx *{animation-play-state:paused!important}
+/* Título dos Containers em 3 linhas: INVENTÁRIO / DOS (recuado) / CONTAINERS (caio 29/12) */
+.ttl.ttl-3 .ttl-dos{display:block;padding-left:2.1em}
+.ttl.ttl-3{line-height:.98}
+@media (min-width:860px){.ttl.ttl-3{font-size:74px;margin-top:20px}}
