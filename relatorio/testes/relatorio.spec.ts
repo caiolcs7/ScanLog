@@ -199,6 +199,36 @@ test('espelho: aba Inventário conta pelo peso e mostra saldo e diferença', asy
   await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
 });
 
+test('espelho: trocar o código do galão na contagem (caio 29/12)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as { ESPELHO: number }).ESPELHO = 1;
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  await expect(page.locator('#iv-t')).toHaveText('TESTPAR001');
+  await expect(page.locator('#iv-cd')).toHaveCount(0);
+  await page.locator('[data-ivtc]').click();
+  await expect(page.locator('#iv-cd')).toBeFocused();
+  await page.locator('#iv-cd').fill('TESTCAB001');
+  await page.locator('#iv-cd').press('Enter');
+  await expect(page.locator('#iv-t')).toHaveText('TESTCAB001');
+  await expect(page.locator('.iv-de')).toContainText('TESTPAR001');
+  await page.locator('[data-ivmd="q"]').click();
+  await page.locator('#iv-qt').fill('7');
+  await page.locator('#iv-ok').click();
+  await page.locator('#iv-ok').click();
+  await expect(page.locator('#iv-grid [data-ivp="G|1"]')).not.toHaveAttribute(
+    'data-v',
+    'todo',
+  );
+  // galão trocado reabre no código certo
+  await page.locator('#iv-grid [data-ivp="G|1"]').click();
+  await expect(page.locator('#iv-t')).toHaveText('TESTCAB001');
+  await expect(page.locator('.iv-de')).toContainText('TESTPAR001');
+});
+
 test('Relatório normal não tem aba Inventário', async ({ page }) => {
   await expect(page.locator('.tabs [data-tab="inv"]')).toHaveCount(0);
 });
