@@ -508,7 +508,7 @@ test('espelho: Barras da Usinagem por material, em ordem de tamanho', async ({ p
   await page.locator('.iv-w .iv-x').click();
 });
 
-test('espelho: R12 A2 mostra paletes na grade e Adicionar produto por galão', async ({
+test('espelho: R12 A2 mostra paletes na grade e botão Adicionar produto', async ({
   page,
 }) => {
   // página abre como arquivo: fetch de paletes.json não passa pelo route, então troca o fetch
@@ -536,9 +536,7 @@ test('espelho: R12 A2 mostra paletes na grade e Adicionar produto por galão', a
   const it = page.locator('#iv-grid [data-ivlc="TESTPAL001"]');
   await expect(it).toContainText('R12A2C02EP03');
   await expect(it).toContainText('7.000');
-  // um botão só: escolhe galão que falta ou endereço completo
-  await page.locator('#iv-pl [data-ivpa="o"]').click();
-  await page.locator('#iv-pl input').fill('7');
-  await page.locator('#iv-pl [type="submit"]').click();
-  await expect(page.locator('#iv-ea')).toHaveValue('R12A2G007');
+  // um botão só: abre a calculadora com a rua no endereço
+  await page.locator('#iv-pl [data-ivpa]').click();
+  await expect(page.locator('#iv-ea')).toHaveValue('R12A2');
 });

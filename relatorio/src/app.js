@@ -3732,23 +3732,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     return out.sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:x.c<y.c?-1:1})}
   function ivPlTile(x,r,vi){var i=ivInfo(x.c),dd=core(i.d)||core(ivPlD(x.c)),q=ivLcQ(x.c,x.a),un=ivUnN(i.un).toLowerCase();
     return '<button class="ct gl gx ivt iv-plt" type="button" style="--i:'+Math.min(vi,24)+'" data-ivlc="'+esc(x.c)+'" data-ivlce="'+esc(x.a)+'" data-s="ok" data-v="'+(r?'ct':'todo')+'" aria-label="'+esc(x.a)+', '+esc(tl(r?'contado':'não contado'))+'">'
-      +'<span class="gx-h"><span class="iv-nw">'+(function(){var m=/C(\d+)([DE])P(\d+)$/.exec(x.a);return m?'<b class="gx-n iv-pla">C'+m[1]+m[2]+'<br>P'+m[3]+'</b>':'<b class="gx-n iv-pla">'+esc(x.a)+'</b>'})()+'<small class="iv-cod">'+esc(x.a)+'</small></span><span class="iv-st" aria-hidden="true">'+(r?'✓':'')+'</span></span>'
-      +'<span class="gx-b"><span class="gx-t gx-c"><span>'+esc(x.c)+(dd?'<small class="iv-dd">'+esc(dd)+'</small>':'')+'<em class="iv-q">'+(r?ivF(r.qt)+' '+esc(r.un||''):q==null?'':ivF(q)+' '+esc(un))+'</em></span></span></span></button>'}
-  /* caio 29/12: um botão só, "Adicionar produto"; a pessoa escolhe se é um galão que falta ou um endereço completo */
-  var ivPlAdd=null;
+      +'<span class="gx-h"><span class="iv-nw">'+(function(){var m=/C(\d+)([DE])P(\d+)$/.exec(x.a);return m?'<b class="gx-n iv-pla">C'+m[1]+m[2]+'<br>P'+m[3]+'</b>':'<b class="gx-n iv-pla">'+esc(x.a)+'</b>'})()+'</span><span class="iv-st" aria-hidden="true">'+(r?'✓':'')+'</span></span>'
+      +'<span class="gx-b"><span class="gx-t gx-c"><span>'+esc(x.c)+'<small class="iv-ad">'+esc(x.a)+'</small>'+(dd?'<small class="iv-dd">'+esc(dd)+'</small>':'')+'<em class="iv-q">'+(r?ivF(r.qt)+' '+esc(r.un||''):q==null?'':ivF(q)+' '+esc(un))+'</em></span></span></span></button>'}
+  /* caio 29/12: um botão só, "Adicionar produto" */
   function ivPlRender(d,H){var el=$('iv-pl');if(!el){var g=$('iv-grid');if(!g)return;el=document.createElement('div');el.id='iv-pl';el.className='iv-plp';g.parentNode.insertBefore(el,g.nextSibling)}
     el.hidden=!!d.ld;if(d.ld)return;var pre='R'+d.r+d.a;
-    if(!ivPlAdd){el.innerHTML='<button type="button" class="iv-add" data-ivpa="o"><span aria-hidden="true">+</span>'+esc(tl('Adicionar produto'))+'</button>';return}
-    var g=ivPlAdd==='g';
-    el.innerHTML='<form class="iv-pla-f" data-ivpaf><p class="iv-pla-t">'+esc(tl('Onde está o produto?'))+'</p>'
-      +'<div class="iv-pla-s" role="radiogroup"><button type="button" role="radio" data-ivpa="g" aria-checked="'+g+'">'+esc(tl('Galão que falta'))+'</button><button type="button" role="radio" data-ivpa="e" aria-checked="'+!g+'">'+esc(tl('Endereço completo'))+'</button></div>'
-      +'<label class="iv-pla-l"><span>'+esc(g?pre+'G':tl('Endereço'))+'</span><input name="v" '+(g?'inputmode="numeric" placeholder="'+esc(tl('Número do galão'))+'"':'value="'+esc(pre)+'" autocapitalize="characters" spellcheck="false"')+' autocomplete="off" required></label>'
-      +'<div class="iv-pla-b"><button type="button" class="btn-link" data-ivpa="x">'+esc(tl('Cancelar'))+'</button><button type="submit" class="iv-pla-go">'+esc(tl('Continuar'))+'</button></div></form>';
-    var inp=el.querySelector('input');if(inp){inp.focus();if(!g)inp.setSelectionRange(inp.value.length,inp.value.length)}}
-  function ivPlGo(v){var d=ivD(ivSel);if(!d)return;v=String(v||'').trim().toUpperCase().replace(/\s+/g,'');if(!v)return;var ea;
-    if(ivPlAdd==='g'){var n=v.replace(/^G/,'');if(!/^\d+[A-Z]?$/.test(n))return toast(tl('Digite o número do galão.'));ea='R'+d.r+d.a+'G'+n.replace(/^\d+/,function(x){return ('00'+x).slice(-Math.max(3,x.length))})}
-    else ea=v;
-    ivPlAdd=null;invRender();ivOpen('','AV',null,null,ea,'AVN|'+Date.now().toString(36),ivTa0())}
+    /* abre a calculadora (código, endereço já com a rua, quantidade) */
+    el.innerHTML='<button type="button" class="iv-add" data-ivpa="'+esc(pre)+'"><span aria-hidden="true">+</span>'+esc(tl('Adicionar produto'))+'</button>'}
   function ivTile(d,k,n,p,vi){
     var gc=d.ld?ivLDa(d,n):gcode(d,k,n),body,badge='';
     /* caio 21/12: código padrão do galão, pequeno, embaixo do número (R14A1G001) */
@@ -3956,10 +3946,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(sxM&&sxM[bc]){fiCnt={c:bc,go:go};openFi(bc)}else go();return}
     var g2=t.closest('[data-ivlg]');if(g2){ivLcS[ivMode]=g2.dataset.ivlg;ivLcQ0='';invRender();return}
     var ug=t.closest('[data-ivug]');if(ug){ivUgOpen(+ug.dataset.ivug);return}
-    var pa=t.closest('[data-ivpa]');if(pa){var m0=pa.dataset.ivpa;ivPlAdd=m0==='x'?null:m0==='o'?'g':m0;invRender();return}
+    var pa=t.closest('[data-ivpa]');if(pa){ivOpen('','AV',null,null,pa.dataset.ivpa,'AVN|'+Date.now().toString(36),ivTa0());return}
     var it=t.closest('[data-ivlc]');if(it)ivOpen(it.dataset.ivlc,'AV',null,null,it.dataset.ivlce)});
   document.addEventListener('input',function(e){var t=e.target;if(!vinv||!t.hasAttribute||!t.hasAttribute('data-ivlq')||!vinv.contains(t))return;ivLcQ0=t.value;var X=ivLcIdx()[ivMode],L=X[ivLcS[ivMode]]||[],bx=t.closest('.iv-cxd,.iv-usd');if(bx)bx.querySelector('.iv-cxl').innerHTML=ivLcRows(ivHist(),L,ivLcQ0)});
-  document.addEventListener('submit',function(e){var f=e.target;if(f.hasAttribute&&f.hasAttribute('data-ivpaf')){e.preventDefault();ivPlGo(f.querySelector('input').value);return}if(!f.hasAttribute||!f.hasAttribute('data-ivcgo'))return;e.preventDefault();var v=f.querySelector('input').value.trim().toUpperCase().replace(/^C/,'');if(!v)return;var g='C'+(/^\d$/.test(v)?'0'+v:v);var gs=typeof IDS!=='undefined'?IDS:[];if(gs.indexOf(g)<0&&!ivLcIdx().cn[g]){toast(tl('Container {0} não existe.',g));return}ivCnF='all';ivCxOpen(g)});
+  document.addEventListener('submit',function(e){var f=e.target;if(!f.hasAttribute||!f.hasAttribute('data-ivcgo'))return;e.preventDefault();var v=f.querySelector('input').value.trim().toUpperCase().replace(/^C/,'');if(!v)return;var g='C'+(/^\d$/.test(v)?'0'+v:v);var gs=typeof IDS!=='undefined'?IDS:[];if(gs.indexOf(g)<0&&!ivLcIdx().cn[g]){toast(tl('Container {0} não existe.',g));return}ivCnF='all';ivCxOpen(g)});
 
   /* Data Matrix do produto: GS1 251<produto> (+ 37<qtd>), separador GS ou "~1". Etiqueta de endereço (A1;R02A1...) não é produto. */
   function ivParse(raw){var s=String(raw||'').trim();if(!s)return null;
