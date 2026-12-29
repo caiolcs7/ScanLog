@@ -39,7 +39,7 @@ const LINES = [
   xl({ id: 'LD3D', zf: -3.3, f: -1, xs: 7.7, nb: 6, bw: 1.6, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
   xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 2, bw: 1.6, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4D', xf: 23.5, f: -1, z0: -2.5, nb: 4, bw: 2.15, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
-  xl({ id: 'LD4B', zf: -11.1, f: 1, xs: 14.6, nb: 6, bw: 1.5, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD4B', zf: -8.6, f: 1, xs: 14.6, nb: 6, bw: 1.5, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4DN', xf: 23.5, f: -1, z0: -12.4, nb: 1, bw: 1.6, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   xl({ id: 'LD4E', zf: -14.9, f: 1, xs: 9.8, nb: 12, bw: 1.21, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
 ];
@@ -931,7 +931,7 @@ function startTour() {
     { x: 18.6, z: -4.4, cap: 'Começo do LD4 é aqui', sub: 'Depois da estante cinza' },
     { x: 20.6, z: -5.6, cap: 'LD4', sub: 'O quadrado do LD4 · estante nos três lados', bias: -0.3 },
     { x: 21.9, z: -8.0, bias: -0.4 },
-    { x: 16.0, z: -9.6, bias: 0.4 },
+    { x: 16.0, z: -7.6, bias: 0.4 },
     { x: 14.0, z: -13.5, cap: 'LD4 · colunas 01 a 12', sub: 'Na parede do fundo' },
     { x: 22.4, z: -13.5, bias: 0.45 },
     { x: 3.0, z: -13.6, cap: 'LD4 continua', sub: 'No fundo e na parede da esquerda · o LD4 é o mais comprido' },
