@@ -3442,7 +3442,7 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   function ivGcur(){return ivG.k?ivG.sc[ivG.k]:null}
   function ivGearsRun(on){var k=on&&(ivArea==='us'||ivArea==='ml')?ivArea:null;ivG.k=k;ivG.want=!!k&&!ivG.rm;var c=ivGcur();if(c&&c.size)c.size();ivGTick()}
   function ivGTick(){var c=ivGcur(),go=!!(ivG.want&&c&&c.vis&&!document.hidden&&c.draw);
-    if(go&&!ivG.on){ivG.on=true;var last=performance.now();(function f(now){if(!ivG.on)return;var c=ivGcur();if(!c||!c.draw){ivG.on=false;return}if(c.lo&&now-last<30){ivG.raf=requestAnimationFrame(f);return}var dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;c.draw(dt);ivG.raf=requestAnimationFrame(f)})(last)}
+    if(go&&!ivG.on){ivG.on=true;var last=performance.now();(function f(now){if(!ivG.on)return;var c=ivGcur();if(!c||!c.draw){ivG.on=false;return}if(ivG.scr||(c.lo&&now-last<30)){if(ivG.scr)last=now;ivG.raf=requestAnimationFrame(f);return}var dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;c.draw(dt);ivG.raf=requestAnimationFrame(f)})(last)}
     else if(!go&&ivG.on){ivG.on=false;cancelAnimationFrame(ivG.raf)}}
   document.addEventListener('visibilitychange',ivGTick);
   function ivGears(sc,k){k=k||'us';var o=ivG.sc[k];
@@ -3476,6 +3476,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
   }
   /* aparelho fraco: pouca memória/núcleos ou Android antigo → sem antialias, DPR 1, sombra 512 e 30 qps */
   function ivLow(){var n=navigator,m=/Android (\d+)/.exec(n.userAgent||'');return !!((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(m&&+m[1]<11))}
+  /* Scroll liso (caio 29/12): enquanto a página rola, o 3D não desenha (a GPU fica toda pro scroll) e volta 150 ms depois.
+     Em aparelho fraco (html.lo) o vidro desfocado vira fundo sólido e o container para de girar durante o scroll. */
+  (function(){var tm=0,de=document.documentElement;if(ivLow())de.classList.add('lo');
+    addEventListener('scroll',function(){if(!ivG.scr){ivG.scr=true;de.classList.add('scr')}clearTimeout(tm);tm=setTimeout(function(){ivG.scr=false;de.classList.remove('scr')},150)},{passive:true,capture:true})})();
   var ivG3P=null;function ivG3Mods(){return ivG3P||(ivG3P=Promise.all([import(new URL('vendor/three.module.min.js',location.href).href),import(new URL('vendor/stoq-3d.js',location.href).href)]))}
   /* baixa e prepara os módulos 3D com o aparelho ocioso, antes de abrir MACLED/Usinagem */
   (window.requestIdleCallback||function(f){setTimeout(f,2500)})(function(){if(typeof IVON!=='undefined'&&IVON)ivG3Mods().catch(function(){ivG3P=null})},{timeout:6000});
