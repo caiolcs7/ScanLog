@@ -25,7 +25,7 @@ const nf = (v, d) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 
    e, no fundo à direita, o LD4 com as colunas 01 a 12 na parede. Medidas estimadas.
    Cada estante é desenhada no seu sistema local (colunas para -z, frente em x) e girada para o lugar (rot). */
 const BW = 2.0, RD = 1.0, CH = 3.5, RH = 3.0; // largura do quadrado (coluna), profundidade, pé-direito, altura do porta-palete
-const HALLX = 24.5, HALLZ = -15.0;
+const HALLX = 23.0, HALLZ = -15.0;
 const DOOR = { x0: 5.3, x1: 6.95 }; // entrada: portão de correr (galpão), entre o LD1 e o LD3
 /* estante ao longo de z (colunas indo para o fundo), frente em xf, f = +1 olha para +x */
 function zl(o) { return Object.assign({ rot: 0, tx: 0, tz: 0, x0: o.f > 0 ? o.xf - RD : o.xf, x1: o.f > 0 ? o.xf : o.xf + RD, col0: 1 }, o); }
@@ -37,18 +37,18 @@ const LINES = [
   zl({ id: 'LD2D', xf: 8.8, f: -1, z0: -5.2, nb: 4, bw: 2.17, n: 4, beam: 'or', rua: 'LD2', lado: 'D' }),
   xl({ id: 'LD4NL', zf: -13.9, f: 1, xs: 1.2, nb: 4, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   xl({ id: 'LD3D', zf: -3.3, f: -1, xs: 7.7, nb: 6, bw: 1.6, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
-  xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 2, bw: 1.6, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
-  zl({ id: 'LD4D', xf: 23.5, f: -1, z0: -2.5, nb: 4, bw: 2.15, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
-  xl({ id: 'LD4B', zf: -9.4, f: -1, xs: 14.6, nb: 6, bw: 1.5, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  zl({ id: 'LD4DN', xf: 23.5, f: -1, z0: -11.1, nb: 1, bw: 1.6, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
-  xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 12, bw: 1.21, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
+  xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 2, bw: 1.1, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
+  zl({ id: 'LD4D', xf: 22.0, f: -1, z0: -2.5, nb: 4, bw: 2.15, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
+  xl({ id: 'LD4B', zf: -9.4, f: -1, xs: 14.6, nb: 6, bw: 1.25, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  zl({ id: 'LD4DN', xf: 22.0, f: -1, z0: -11.1, nb: 1, bw: 1.6, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 12, bw: 1.08, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
 ];
 LINES.forEach((L) => { L.bw = L.bw || BW; L.z1 = L.z0 - L.nb * L.bw; L.c = Math.cos(L.rot); L.s = Math.sin(L.rot); });
 /* local -> mundo */
 function wx(L, x, z) { return [L.tx + x * L.c + z * L.s, L.tz - x * L.s + z * L.c]; }
 function tr(L, t) { const [x, z] = wx(L, t[0], t[2]); const o = t.slice(); o[0] = x; o[2] = z; o[6] = (t[6] || 0) + L.rot; return o; }
 function lineBox(L, m) { m = m || 0; const a = wx(L, L.x0 - m, L.z0 + m), b = wx(L, L.x1 + m, L.z1 - m); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
-const PILLARS = [[7.0, -9.4], [20.1, -11.7], [17.6, -7.9], [21.3, -7.9]]; // o do corredor do LD1/LD2 (caio 29/12)
+const PILLARS = [[7.0, -9.4], [19.5, -11.7], [17.0, -7.9], [20.3, -7.9]]; // o do corredor do LD1/LD2 (caio 29/12)
 const START = { x: 6.15, z: -0.7, yaw: 0, pitch: -0.05 };
 function levelY(L, k) { return 0.11 + k * ((RH - 0.11) / L.n); } // topo do deck da prateleira k (0 = P01)
 function levelGap(L) { return (RH - 0.11) / L.n; }
@@ -410,7 +410,7 @@ function buildHall() {
   PILLARS.forEach(([x, z]) => { addMesh(pg, M.pillar, G.wall, x, CH / 2, z, true); COLL.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]); });
   /* extintores (nos pilares e perto da porta) com placa */
   const ext = makeExtinguisher();
-  [[17.6, -7.66, 0], [20.1, -11.46, 0], [W - 0.11, -13.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = ext.clone(); e.position.set(x, 0, z); e.rotation.y = ry; G.wall.add(e);
+  [[17.0, -7.66, 0], [19.5, -11.46, 0], [W - 0.11, -13.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = ext.clone(); e.position.set(x, 0, z); e.rotation.y = ry; G.wall.add(e);
     const pl = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), M.fireSign); pl.position.set(x + (ry ? -0.006 : 0), 1.85, z + (ry ? 0 : 0.006)); pl.rotation.y = ry; G.wall.add(pl); });
 }
 
@@ -771,7 +771,7 @@ function buildCabinet() {
   const cart = new T.Group();
   [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.35], [-0.25, -0.35]].forEach(([x, z]) => { const l = new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 0.95, 8), M.steel); l.position.set(x, 0.5, z); cart.add(l); });
   [0.15, 0.55, 0.95].forEach((y) => { const s0 = new T.Mesh(new T.BoxGeometry(0.55, 0.02, 0.65), M.steel); s0.position.set(0, y, -0.05); cart.add(s0); });
-  cart.position.set(13.0, 0, -6.2); cart.rotation.y = 0.25; cart.traverse((m) => { m.castShadow = true; }); G.base.add(cart); COLL.push([12.6, -6.7, 13.4, -5.7]);
+  cart.position.set(13.0, 0, -6.2); cart.rotation.y = 0.25; cart.traverse((m) => { m.castShadow = true; }); // mesa retirada (caio 29/12)
 }
 
 /* ===================== destaque (seleção) ===================== */
@@ -929,11 +929,11 @@ function startTour() {
     { x: 10.0, z: -4.8, cap: 'LD3', sub: 'Encostado no muro de tijolo · longarina amarela' },
     { x: 15.6, z: -4.5, bias: -0.5 },
     { x: 18.6, z: -4.4, cap: 'Começo do LD4 é aqui', sub: 'Depois da estante cinza' },
-    { x: 20.6, z: -5.6, cap: 'LD4', sub: 'O quadrado do LD4 · estante nos três lados', bias: -0.3 },
-    { x: 21.9, z: -8.0, bias: -0.4 },
+    { x: 19.6, z: -5.6, cap: 'LD4', sub: 'O quadrado do LD4 · estante nos três lados', bias: -0.3 },
+    { x: 20.6, z: -8.0, bias: -0.4 },
     { x: 16.0, z: -10.6, bias: 0.4 },
     { x: 14.0, z: -12.5, cap: 'LD4 · colunas 01 a 12', sub: 'Na parede do fundo' },
-    { x: 22.4, z: -12.5, bias: 0.45 },
+    { x: 21.0, z: -12.5, bias: 0.45 },
     { x: 3.0, z: -12.6, cap: 'LD4 continua', sub: 'No fundo e na parede da esquerda · o LD4 é o mais comprido' },
     { x: 2.35, z: -2.6, cap: 'Final do LD4', sub: 'E aí acabam todos os LD · lado é igual a LD', bias: -0.35 },
   ];
