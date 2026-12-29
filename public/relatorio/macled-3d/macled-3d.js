@@ -11,6 +11,16 @@ import * as T from '../vendor/three.module.min.js';
 import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, SMAAPass, ShaderPass, BufferGeometryUtils } from '../vendor/three-addons.js';
 
 const $ = (id) => document.getElementById(id);
+/* proteção de GPU: em placas/drivers do Windows (Direct3D) um único NaN/Inf num pixel do HDR se espalha pelo reflexo
+   e a tela fica toda branca. Todo material passa a limpar a cor (NaN/Inf viram 0, teto 64) e o ambiente lido também. */
+{
+  const C = T.ShaderChunk, SAFE_FN = 'vec3 mlSafe(vec3 c){uvec3 b=floatBitsToUint(c)&uvec3(0x7f800000u);c=mix(c,vec3(0.0),vec3(equal(b,uvec3(0x7f800000u))));return clamp(c,0.0,64.0);}\n';
+  C.common = C.common + '\n' + SAFE_FN;
+  C.opaque_fragment = C.opaque_fragment.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( mlSafe( outgoingLight ), clamp( diffuseColor.a, 0.0, 1.0 ) );');
+  C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace('return PI * envMapColor.rgb * envMapIntensity;', 'return PI * mlSafe( envMapColor.rgb ) * envMapIntensity;').replace('return envMapColor.rgb * envMapIntensity;', 'return mlSafe( envMapColor.rgb ) * envMapIntensity;');
+}
+/* modo seguro: se a placa de vídeo derrubou o 3D uma vez nesta aba, volta sem sombras, sem sonda HDR e sem pós */
+const SAFE = /[?&]seguro\b/.test(location.search) || sessionStorage.getItem('ml3d-safe') === '1';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const API = 'https://pygedyytlcplfweibenv.supabase.co/rest/v1/rpc/protheus_consulta';
@@ -107,9 +117,17 @@ async function refreshLive() {
 
 /* ===================== renderizador, cena, câmera ===================== */
 const cv = $('cv');
-const R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false });
-/* GPU perdeu o contexto (tela preta/branca): avisa e recarrega sozinho quando ela volta */
-cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const h = $('hint'); if (h) { h.textContent = 'Recarregando o 3D…'; h.hidden = false; } }, false);
+function fatal(msg) { const l = $('load'); if (l) { l.classList.remove('out'); l.style.opacity = ''; $('ld-s').textContent = msg; $('ld-p').textContent = ''; } }
+let R;
+try { R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: SAFE ? 'default' : 'high-performance', stencil: false, failIfMajorPerformanceCaveat: false }); }
+catch (e) { fatal('O navegador está com o 3D (WebGL) desligado. Ative “Usar aceleração de hardware” nas configurações do Chrome e reinicie.'); throw e; }
+/* a placa de vídeo derrubou o 3D (tela branca/preta): reabre sozinho no modo seguro; se cair de novo, explica */
+let lostOnce = false;
+cv.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault(); if (lostOnce) return; lostOnce = true;
+  if (SAFE) { fatal('A placa de vídeo deste computador parou o 3D. Feche outras abas pesadas e recarregue a página.'); return; }
+  sessionStorage.setItem('ml3d-safe', '1'); fatal('Reabrindo o 3D no modo seguro…'); setTimeout(() => location.reload(), 900);
+}, false);
 cv.addEventListener('webglcontextrestored', () => location.reload(), false);
 /* GPU fraca (integrada/celular): começa no modo leve */
 const GPU = (() => { try { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; } catch { return ''; } })();
@@ -125,8 +143,12 @@ S.fog = new T.Fog(0x1a1c1f, 24, 58);
 const cam = new T.PerspectiveCamera(66, 1, 0.05, 120);
 /* alta só em placa de vídeo dedicada; o resto abre no leve (dá para trocar no menu) */
 const STRONG = !TOUCH && /NVIDIA|GeForce|Quadro|RTX|GTX|Radeon RX|Radeon Pro|Apple M\d/i.test(GPU);
-let quality = STRONG && !WEAK ? 'a' : 'b';
+/* sem placa de vídeo (Chrome desenhando no processador): resolução menor e sem efeitos, para continuar andando liso */
+const SOFT = /SwiftShader|llvmpipe|Software|Microsoft Basic/i.test(GPU);
+const LITE = SAFE || SOFT;
+let quality = STRONG && !WEAK && !LITE ? 'a' : 'b';
 if (!STRONG) R.shadowMap.type = T.PCFShadowMap;
+if (LITE) R.shadowMap.enabled = false;
 
 /* ===================== texturas geradas ===================== */
 let seed = 11;
@@ -848,7 +870,7 @@ function advance(dt) {
 let last0 = 0;
 let frozen = false; // testes: quadro a quadro, sem o laço
 function loop(now) {
-  raf = 0; if (frozen) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  raf = 0; if (frozen) return; const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const moving = advance(dt);
   if (moving || dirty) { const t0 = performance.now(); updateCam(); render(); dirty = false; drawMM(); if (moving) budget(now - last0); last0 = t0; }
   if (moving) raf = requestAnimationFrame(loop);
@@ -981,7 +1003,7 @@ const GradeShader = { uniforms: { tDiffuse: { value: null }, res: { value: new T
   fragmentShader: 'uniform sampler2D tDiffuse;uniform vec2 res;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,1.06);c=(c-0.5)*1.05+0.5;c+=vec3(-0.006,0.0,0.012)*(1.0-l);vec2 d=vUv-0.5;c*=1.0-0.32*dot(d,d)*1.6;c+=(h(vUv*res)-0.5)*0.012;gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}' };
 let grade = null;
 const MAXPX = 2.4e6; // teto de pixels renderizados (1080p cheio); acima disso a GPU engasga
-function prFor(w, h) { const want = quality === 'a' ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 1); return Math.max(0.6, Math.min(want, Math.sqrt(MAXPX / (w * h))) * dyn); }
+function prFor(w, h) { const want = SOFT ? 0.55 : quality === 'a' ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 1); return Math.max(0.45, Math.min(want, Math.sqrt(MAXPX / (w * h))) * dyn); }
 let dyn = 1; // resolução dinâmica: cai se o quadro passar do orçamento
 function makeComposer() {
   const w = innerWidth, h = innerHeight, pr = R.getPixelRatio();
@@ -1009,10 +1031,10 @@ function resize() {
 /* orçamento de quadro: mede só enquanto mexe; se ficar lento baixa a resolução e depois o AO, nunca trava */
 let ft = 0, fn = 0, lastRs = 0;
 function budget(ms) {
-  if (ms > 200) return; ft += ms; fn++; if (fn < 20) return;
+  if (ms > 400) return; ft += ms; fn++; if (fn < 10) return;
   const avg = ft / fn; ft = 0; fn = 0;
-  const nowT = performance.now(); if (nowT - lastRs < 2000) return;
-  if (avg > 40 && dyn > 0.6) { dyn = Math.max(0.6, dyn - 0.15); lastRs = nowT; resize(); }
+  const nowT = performance.now(); if (nowT - lastRs < 1200) return;
+  if (avg > 40 && dyn > 0.5) { dyn = Math.max(0.5, dyn - 0.2); lastRs = nowT; resize(); }
   else if (avg > 40 && quality === 'a' && gtao && gtao.enabled) { gtao.enabled = false; }
   else if (avg < 14 && dyn < 1) { dyn = Math.min(1, dyn + 0.1); lastRs = nowT; resize(); }
 }
@@ -1258,7 +1280,7 @@ async function start() {
   rackUprights = G.rack.children.filter((m) => m.isInstancedMesh);
   prog(0.7, 'Colocando os produtos nas prateleiras…'); await frame();
   palletList = []; buildProducts(); buildPallets(); R.shadowMap.needsUpdate = true;
-  bakeProbe();
+  if (!LITE) bakeProbe();
   /* as luminárias acesas já ficaram gravadas no HDR e no mapa de luz do piso: tira as luzes de tempo real (shader bem mais leve) */
   LIGHTS.forEach((l) => S.remove(l)); LIGHTS.length = 0;
   buildLevelButtons();
@@ -1268,7 +1290,8 @@ async function start() {
   setQuality(quality); applyLayers(); hint();
   prog(0.95, 'Preparando os gráficos…'); await (R.compileAsync ? R.compileAsync(S, cam) : Promise.resolve(R.compile(S, cam))).catch(() => {});
   prog(1); await frame();
-  $('load').classList.add('out'); setTimeout(() => $('load').remove(), 700);
+  if (!LITE) await checkPicture();
+  $('load').classList.add('out');
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
   if (h && SLOT[h]) setTimeout(() => { select(h); goTo(h); }, 400);
   else if (h && DATA.it[h]) { const a = Object.keys(DATA.ad).find((x) => DATA.ad[x].some((r) => r[0] === h)); if (a) setTimeout(() => { select(a, h); goTo(a); }, 400); }
@@ -1280,6 +1303,25 @@ async function start() {
   }).catch(() => {});
 }
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+/* confere a primeira imagem numa miniatura: se saiu toda estourada (branca) ou vazia, troca o reflexo HDR pelo
+   ambiente simples; se ainda assim falhar, reabre no modo seguro. Nunca deixa a tela branca. */
+function pictureBad() {
+  const w = 48, h = 27, rt = new T.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4);
+  const ow = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, cam); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(ow); rt.dispose();
+  let hi = 0, lo = 0; for (let i = 0; i < px.length; i += 4) { const m = Math.min(px[i], px[i + 1], px[i + 2]), M2 = Math.max(px[i], px[i + 1], px[i + 2]); if (m > 245) hi++; if (M2 < 2) lo++; }
+  const n = w * h; if (window.__mlForceBad > 0) { window.__mlForceBad--; return true; } // só testes
+  return hi > n * 0.6 || lo > n * 0.97;
+}
+async function checkPicture() {
+  try {
+    updateCam();
+    if (!pictureBad()) return;
+    console.warn('MACLED 3D: imagem estourada, trocando o reflexo HDR pelo ambiente simples');
+    makeEnv(); Object.values(M).forEach((m) => { if (m && m.isMaterial) m.needsUpdate = true; }); quality = 'b'; resize(); await frame();
+    if (!pictureBad()) return;
+    sessionStorage.setItem('ml3d-safe', '1'); location.reload(); await new Promise(() => {});
+  } catch (e) { console.warn(e); }
+}
 start().catch((e) => { console.error(e); $('ld-s').textContent = 'Não consegui montar o 3D neste aparelho.'; });
 
 /* para testes automáticos */
