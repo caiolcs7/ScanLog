@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121417">
+<title>MACLED em 3D · Stoq</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<link rel="stylesheet" href="macled-3d.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Galpão MACLED em 3D"></canvas>
+
+<div id="load" role="status"><div class="ld-in"><p class="ld-k">Stoq · MACLED</p><p class="ld-t">Montando o galpão</p><div class="ld-bar"><i id="ld-i"></i></div><p class="ld-s" id="ld-s">Carregando…</p></div></div>
+
+<header class="top">
+  <a class="back" href="../" aria-label="Voltar para o Stoq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Stoq</span></a>
+  <div class="ttl"><h1>MACLED</h1><p id="sub">Galpão · LD1 a LD4</p></div>
+  <div class="srch">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Procurar código, produto ou endereço" aria-label="Procurar produto">
+    <div id="res" class="res" hidden></div>
+  </div>
+</header>
+
+<nav class="tools" aria-label="Controles">
+  <div class="seg" role="group" aria-label="Modo de visão">
+    <button type="button" id="m-walk" aria-pressed="true">Andar</button>
+    <button type="button" id="m-top" aria-pressed="false">Vista de cima</button>
+  </div>
+  <button type="button" class="tb" id="b-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>Tour guiado</button>
+  <button type="button" class="tb" id="b-lay" aria-expanded="false" aria-controls="lay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>Camadas</button>
+  <button type="button" class="tb" id="b-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8h-5v-5H9v5H4z"/></svg>Entrada</button>
+</nav>
+
+<section id="lay" class="lay" hidden aria-label="Camadas">
+  <h2>Camadas</h2>
+  <label><input type="checkbox" data-l="prod" checked><span>Produtos com saldo</span></label>
+  <label><input type="checkbox" data-l="gen" checked><span>Estoque sem endereço</span></label>
+  <label><input type="checkbox" data-l="rack" checked><span>Porta-paletes</span></label>
+  <label><input type="checkbox" data-l="tag" checked><span>Etiquetas e placas</span></label>
+  <label><input type="checkbox" data-l="ceil" checked><span>Teto e luminárias</span></label>
+  <label><input type="checkbox" data-l="wall" checked><span>Paredes e pilares</span></label>
+  <h3>Prateleira</h3>
+  <div class="lv" id="lv" role="group" aria-label="Prateleira"></div>
+  <h3>Separar prateleiras</h3>
+  <input type="range" id="ex" min="0" max="100" value="0" aria-label="Separar prateleiras">
+  <h3>Qualidade</h3>
+  <div class="seg sm" role="group" aria-label="Qualidade">
+    <button type="button" id="qa" aria-pressed="true">Alta</button>
+    <button type="button" id="qb" aria-pressed="false">Leve</button>
+  </div>
+</section>
+
+<aside id="info" class="info" hidden aria-live="polite">
+  <button type="button" class="x" id="info-x" aria-label="Fechar">×</button>
+  <p class="i-k" id="i-k"></p>
+  <h2 id="i-t"></h2>
+  <p class="i-s" id="i-s"></p>
+  <ul id="i-l"></ul>
+  <button type="button" class="go" id="i-go">Me leve até aqui</button>
+</aside>
+
+<div class="mm" id="mm"><canvas id="mmc" width="440" height="520" aria-label="Mapa do galpão"></canvas><p>Toque no mapa para ir</p></div>
+<div class="joy" id="joy" hidden><i></i></div>
+<p class="cap" id="cap" hidden></p>
+<p class="hint" id="hint"></p>
+<footer class="leg">© 2026 LCA Solutions · <a href="../../legal/#termos">Termos</a> · <a href="../../legal/#privacidade">Privacidade</a> · <a href="../../legal/#aviso">Direitos autorais</a></footer>
+
+<script type="module" src="macled-3d.js"></script>
+</body>
+</html>

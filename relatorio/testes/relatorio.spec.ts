@@ -399,6 +399,8 @@ test('aba MACLED mostra ruas LD, endereços e produtos', async ({ page }) => {
   await expect(page.locator('#ml-list .ml-ad')).toHaveText(['LD1A0C01EP02']);
   await expect(page.locator('#ml-list')).toContainText('TESTML002');
   await expect(page.locator('#ml-list')).toContainText('¥ 0,12');
+  // caio 29/12: botão para o galpão em 3D
+  await expect(page.locator('#ml-lane a.ml-3d')).toHaveAttribute('href', 'macled-3d/');
   await page.locator('[data-ml="LD4"]').click();
   await expect(page.locator('#ml-list .ml-ad')).toHaveText(['LD4A0ARMEP04']);
   await page.locator('#ml-q').fill('nada-assim');
@@ -414,6 +416,7 @@ test('espelho: ruas LD da MACLED no Inventário com endereço completo no lugar 
   await page.reload({ waitUntil: 'domcontentloaded' });
   // caio 28/12: as ruas LD ficam na área MACLED
   await page.locator('[data-ivarea="ml"]').click();
+  await expect(page.locator('.sc-ia a.ia-go')).toHaveAttribute('href', 'macled-3d/');
   await page.locator('[data-ivr="LD1"]').click();
   await expect(page.locator('#iv-title')).toContainText('LD1 · MACLED');
   const t = page.locator('#iv-grid .ivt').first();
