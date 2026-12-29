@@ -39,7 +39,7 @@ const LINES = [
   xl({ id: 'LD3D', zf: -3.3, f: -1, xs: 7.7, nb: 6, bw: 1.6, n: 4, beam: 'ye', rua: 'LD3', lado: 'D' }),
   xl({ id: 'LD4S', zf: -3.3, f: -1, xs: 19.8, nb: 2, bw: 1.1, n: 4, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4D', xf: 22.0, f: -1, z0: -2.5, nb: 4, bw: 2.15, n: 3, beam: 'ye', rua: 'LD4', lado: 'D', col0: 6 }),
-  xl({ id: 'LD4B', zf: -9.4, f: -1, xs: 14.6, nb: 6, bw: 1.25, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
+  xl({ id: 'LD4B', zf: -7.6, f: -1, xs: 14.6, nb: 6, bw: 1.25, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   zl({ id: 'LD4DN', xf: 22.0, f: -1, z0: -11.1, nb: 2, bw: 1.4, n: 5, beam: 'ye', rua: 'LD4', lado: null }),
   xl({ id: 'LD4E', zf: -13.9, f: 1, xs: 9.8, nb: 12, bw: 1.0, n: 5, beam: 'ye', rua: 'LD4', lado: 'E' }),
 ];
@@ -410,7 +410,7 @@ function buildHall() {
   PILLARS.forEach(([x, z]) => { addMesh(pg, M.pillar, G.wall, x, CH / 2, z, true); COLL.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]); });
   /* extintores (nos pilares e perto da porta) com placa */
   const ext = makeExtinguisher();
-  [[17.0, -7.66, 0], [19.5, -11.46, 0], [W - 0.11, -13.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = ext.clone(); e.position.set(x, 0, z); e.rotation.y = ry; G.wall.add(e);
+  [[17.0, -8.14, Math.PI], [19.5, -11.46, 0], [W - 0.11, -13.4, -Math.PI / 2]].forEach(([x, z, ry]) => { const e = ext.clone(); e.position.set(x, 0, z); e.rotation.y = ry; G.wall.add(e);
     const pl = new T.Mesh(new T.PlaneGeometry(0.3, 0.3), M.fireSign); pl.position.set(x + (ry ? -0.006 : 0), 1.85, z + (ry ? 0 : 0.006)); pl.rotation.y = ry; G.wall.add(pl); });
 }
 
