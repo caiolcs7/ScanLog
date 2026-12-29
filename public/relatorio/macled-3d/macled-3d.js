@@ -8,7 +8,7 @@
    Técnicas de jogo: luz do piso assada com sombra das estantes, AO de contato, uma luz com sombra (sol da porta) em mapa
    estático, instâncias para tudo que repete, atlas único de etiquetas, desenho só quando algo muda. */
 import * as T from '../vendor/three.module.min.js';
-import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, SMAAPass, BufferGeometryUtils } from '../vendor/three-addons.js';
+import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass, SMAAPass, ShaderPass, BufferGeometryUtils } from '../vendor/three-addons.js';
 
 const $ = (id) => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,7 +103,13 @@ async function refreshLive() {
 
 /* ===================== renderizador, cena, câmera ===================== */
 const cv = $('cv');
-const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+const R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false });
+/* GPU perdeu o contexto (tela preta/branca): avisa e recarrega sozinho quando ela volta */
+cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const h = $('hint'); if (h) { h.textContent = 'Recarregando o 3D…'; h.hidden = false; } }, false);
+cv.addEventListener('webglcontextrestored', () => location.reload(), false);
+/* GPU fraca (integrada/celular): começa no modo leve */
+const GPU = (() => { try { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; } catch { return ''; } })();
+const WEAK = TOUCH || /SwiftShader|llvmpipe|Mali|Adreno|PowerVR|Intel\(R\) (HD|UHD)|Intel HD|Microsoft Basic/i.test(GPU) || (navigator.hardwareConcurrency || 8) <= 4;
 R.outputColorSpace = T.SRGBColorSpace;
 R.toneMapping = T.ACESFilmicToneMapping; // ACES Filmic, como nos jogos
 R.toneMappingExposure = 1.15;
@@ -113,7 +119,7 @@ const S = new T.Scene();
 S.background = new T.Color(0x0f1113);
 S.fog = new T.Fog(0x1a1c1f, 24, 58);
 const cam = new T.PerspectiveCamera(66, 1, 0.05, 120);
-let quality = TOUCH ? 'b' : 'a';
+let quality = WEAK ? 'b' : 'a';
 
 /* ===================== texturas geradas ===================== */
 let seed = 11;
@@ -832,11 +838,12 @@ function advance(dt) {
   }
   return moving;
 }
+let last0 = 0;
 let frozen = false; // testes: quadro a quadro, sem o laço
 function loop(now) {
   raf = 0; if (frozen) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const moving = advance(dt);
-  if (moving || dirty) { updateCam(); render(); dirty = false; drawMM(); }
+  if (moving || dirty) { const t0 = performance.now(); updateCam(); render(); dirty = false; drawMM(); if (moving) budget(now - last0); last0 = t0; }
   if (moving) raf = requestAnimationFrame(loop);
 }
 
@@ -959,26 +966,48 @@ function caption(t, s) { const c = $('cap'); c.textContent = t; if (s) { const s
 
 /* ===================== render e pós-processamento ===================== */
 let composer = null, gtao = null, bloom = null;
+/* limpa NaN/infinito e estoura no máximo 32 em HDR antes do bloom (era o que deixava a tela toda branca ou preta) */
+const ClampShader = { uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(c.r!=c.r||c.r>65000.0,c.g!=c.g||c.g>65000.0,c.b!=c.b||c.b>65000.0);c.rgb=mix(c.rgb,vec3(0.0),vec3(bad));gl_FragColor=vec4(clamp(c.rgb,0.0,32.0),1.0);}' };
+/* acabamento de cinema (estilo UE5): leve contraste, sombras um pouco frias, vinheta e grão bem fraco */
+const GradeShader = { uniforms: { tDiffuse: { value: null }, res: { value: new T.Vector2(1, 1) } }, vertexShader: ClampShader.vertexShader,
+  fragmentShader: 'uniform sampler2D tDiffuse;uniform vec2 res;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,1.06);c=(c-0.5)*1.05+0.5;c+=vec3(-0.006,0.0,0.012)*(1.0-l);vec2 d=vUv-0.5;c*=1.0-0.32*dot(d,d)*1.6;c+=(h(vUv*res)-0.5)*0.012;gl_FragColor=vec4(clamp(c,0.0,1.0),1.0);}' };
+let grade = null;
+const MAXPX = 2.4e6; // teto de pixels renderizados (1080p cheio); acima disso a GPU engasga
+function prFor(w, h) { const want = quality === 'a' ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 1); return Math.max(0.6, Math.min(want, Math.sqrt(MAXPX / (w * h))) * dyn); }
+let dyn = 1; // resolução dinâmica: cai se o quadro passar do orçamento
 function makeComposer() {
   const w = innerWidth, h = innerHeight, pr = R.getPixelRatio();
-  const rt = new T.WebGLRenderTarget(w * pr, h * pr, { type: T.HalfFloatType, samples: 4 });
+  const rt = new T.WebGLRenderTarget(w * pr, h * pr, { type: T.HalfFloatType, samples: 2 });
   composer = new EffectComposer(R, rt);
   composer.addPass(new RenderPass(S, cam));
   gtao = new GTAOPass(S, cam, w, h); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.9;
-  gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
-  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+  gtao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 8, distanceFallOff: 1, screenSpaceRadius: false });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 8 });
   composer.addPass(gtao);
+  composer.addPass(new ShaderPass(ClampShader));
   /* bloom seletivo: só o que passa de 1.0 em HDR (luminárias e a luz do dia na porta) */
-  bloom = new UnrealBloomPass(new T.Vector2(w, h), 0.24, 0.4, 1.0); composer.addPass(bloom);
+  bloom = new UnrealBloomPass(new T.Vector2(w / 2, h / 2), 0.24, 0.4, 1.0); composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  composer.addPass(new SMAAPass(w * pr, h * pr)); // MSAA 4x na geometria + SMAA nas bordas depois do pós
+  grade = new ShaderPass(GradeShader); composer.addPass(grade);
+  composer.addPass(new SMAAPass(w * pr, h * pr)); // MSAA 2x na geometria + SMAA nas bordas depois do pós
 }
 function resize() {
   const w = innerWidth, h = innerHeight;
-  R.setPixelRatio(quality === 'a' ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.25));
+  R.setPixelRatio(prFor(w, h));
   R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  if (quality === 'a') { if (!composer) makeComposer(); composer.setPixelRatio(R.getPixelRatio()); composer.setSize(w, h); }
+  if (quality === 'a') { if (!composer) makeComposer(); composer.setPixelRatio(R.getPixelRatio()); composer.setSize(w, h); grade.uniforms.res.value.set(w, h); }
   wake();
+}
+/* orçamento de quadro: mede só enquanto mexe; se ficar lento baixa a resolução e depois o AO, nunca trava */
+let ft = 0, fn = 0;
+function budget(ms) {
+  if (ms > 200) return; ft += ms; fn++; if (fn < 20) return;
+  const avg = ft / fn; ft = 0; fn = 0;
+  if (avg > 40 && dyn > 0.6) { dyn = Math.max(0.6, dyn - 0.15); resize(); }
+  else if (avg > 40 && quality === 'a' && gtao && gtao.enabled) { gtao.enabled = false; }
+  else if (avg > 55 && quality === 'a') { setQuality('b'); }
+  else if (avg < 18 && dyn < 1) { dyn = Math.min(1, dyn + 0.1); resize(); }
 }
 function render() { if (quality === 'a' && composer) composer.render(); else R.render(S, cam); }
 function setQuality(q) {
