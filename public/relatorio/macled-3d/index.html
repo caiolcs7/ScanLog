@@ -13,7 +13,15 @@
 <body>
 <canvas id="cv" aria-label="Galpão MACLED em 3D"></canvas>
 
-<div id="load" role="status"><div class="ld-in"><p class="ld-k">Stoq · MACLED</p><p class="ld-t">Montando o galpão</p><div class="ld-bar"><i id="ld-i"></i></div><p class="ld-s" id="ld-s">Carregando…</p></div></div>
+<div id="load" role="status" aria-live="polite">
+  <div class="ld-in">
+    <div class="ld-h"><span class="ld-n">MACLED</span><span class="ld-m">Porão · LD1 a LD4</span></div>
+    <svg id="ld-plan" class="ld-plan" aria-hidden="true"></svg>
+    <div class="ld-f"><span class="ld-s" id="ld-s">Carregando…</span><span class="ld-p" id="ld-p">0%</span></div>
+    <div class="ld-bar"><i id="ld-i"></i></div>
+  </div>
+  <p class="ld-brand">Stoq · LCA Solutions</p>
+</div>
 
 <header class="top">
   <a class="back" href="../" aria-label="Voltar para o Stoq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Stoq</span></a>
