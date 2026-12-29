@@ -25,11 +25,9 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const API = 'https://pygedyytlcplfweibenv.supabase.co/rest/v1/rpc/protheus_consulta';
 const KEY = 'sb_publishable_Wo0BJpc1B3O8Feog9to3yQ_PcBZfNcQ';
-let ldR = [];
-function prog(p, s) {
-  $('ld-i').style.width = Math.round(p * 100) + '%'; $('ld-p').textContent = Math.round(p * 100) + '%'; if (s) $('ld-s').textContent = s;
-  const n = Math.round(Math.min(1, p / 0.9) * ldR.length); ldR.forEach((r, i) => r.classList.toggle('on', i < n));
-}
+/* a abertura (abertura.js) mostra o progresso e os erros */
+const LD = window.ML_LOAD || { set() {}, fail() {}, done() { $('load')?.classList.add('out'); } };
+function prog(p, s) { LD.set(p, s); }
 const nf = (v, d) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d == null ? 3 : d });
 
 /* ===================== planta do porão (metros; x = da esquerda p/ direita de quem entra, z = para o fundo, frente em z=0) =====================
@@ -117,10 +115,16 @@ async function refreshLive() {
 
 /* ===================== renderizador, cena, câmera ===================== */
 const cv = $('cv');
-function fatal(msg) { const l = $('load'); if (l) { l.classList.remove('out'); l.style.opacity = ''; $('ld-s').textContent = msg; $('ld-p').textContent = ''; } }
+function fatal(msg, d) { LD.fail(msg, d); }
 let R;
-try { R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: SAFE ? 'default' : 'high-performance', stencil: false, failIfMajorPerformanceCaveat: false }); }
-catch (e) { fatal('O navegador está com o 3D (WebGL) desligado. Ative “Usar aceleração de hardware” nas configurações do Chrome e reinicie.'); throw e; }
+for (const pp of SAFE ? ['default', 'low-power'] : ['high-performance', 'default', 'low-power']) {
+  try { R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: pp, stencil: false }); break; } catch (e) { console.warn('WebGL ' + pp, e); }
+}
+if (!R) {
+  const gl1 = (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch { return false; } })();
+  fatal('O Chrome bloqueou o 3D neste site (isso acontece depois que a placa de vídeo trava). Feche todas as janelas do Chrome e abra de novo.', gl1 ? 'WebGL 2 indisponível' : 'WebGL indisponível');
+  throw new Error('sem WebGL');
+}
 /* a placa de vídeo derrubou o 3D (tela branca/preta): reabre sozinho no modo seguro; se cair de novo, explica */
 let lostOnce = false;
 cv.addEventListener('webglcontextlost', (e) => {
@@ -288,8 +292,8 @@ function mats() {
   M.conc = std({ map: X.floor, roughness: 0.9, color: 0xd8d5cd, envMapIntensity: 0.30 });
   M.up = std({ map: X.up, roughnessMap: X.grime, normalMap: X.upN, normalScale: new T.Vector2(0.6, 0.6), roughness: 0.45, metalness: 0.35, envMapIntensity: 0.54 });
   M.brace = std({ color: 0x1f4c9c, roughnessMap: X.grime, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.48 });
-  M.or = new T.MeshPhysicalMaterial({ color: 0xd9531c, roughnessMap: X.grime, roughness: 0.42, metalness: 0.25, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.54 });
-  M.ye = new T.MeshPhysicalMaterial({ color: 0xf0b90c, roughnessMap: X.grime, roughness: 0.42, metalness: 0.25, clearcoat: 0.4, clearcoatRoughness: 0.35, envMapIntensity: 0.54 });
+  M.or = new T.MeshStandardMaterial({ color: 0xd9531c, roughnessMap: X.grime, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.54 });
+  M.ye = new T.MeshStandardMaterial({ color: 0xf0b90c, roughnessMap: X.grime, roughness: 0.42, metalness: 0.25, envMapIntensity: 0.54 });
   M.mdf = std({ map: X.mdf, roughness: 0.85, envMapIntensity: 0.30 });
   M.wood = std({ map: X.wood, roughness: 0.9, envMapIntensity: 0.30 });
   M.kraft = std({ map: X.kraft, normalMap: X.kraftN, normalScale: new T.Vector2(0.25, 0.25), roughness: 0.88, envMapIntensity: 0.33 });
@@ -299,7 +303,7 @@ function mats() {
   M.dark = std({ color: 0x2a2d31, roughnessMap: X.grime, roughness: 0.55, metalness: 0.6 });
   M.grey = std({ color: 0x9da2a6, roughnessMap: X.grime, roughness: 0.42, metalness: 0.65 });
   M.steel = std({ color: 0xc9cdd0, roughnessMap: X.grime, roughness: 0.28, metalness: 0.95 });
-  M.red = new T.MeshPhysicalMaterial({ color: 0xb5121b, roughness: 0.35, clearcoat: 0.8 });
+  M.red = new T.MeshStandardMaterial({ color: 0xb5121b, roughness: 0.35 });
   M.lamp = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e2, emissiveIntensity: 3.2 });
   M.door = std({ color: 0x7f878c, roughnessMap: X.grime, roughness: 0.5, metalness: 0.55 });
   M.hit = new T.MeshBasicMaterial({ visible: false });
@@ -453,7 +457,7 @@ function buildHall() {
    manômetro, trava com lacre, mangueira preta até o difusor, rótulo, suporte de parede e marcação de piso vermelha/amarela */
 function makeExtinguisher() {
   const g = new T.Group();
-  const red = new T.MeshPhysicalMaterial({ color: 0xb3120f, roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const red = new T.MeshStandardMaterial({ color: 0xb3120f, roughness: 0.32, metalness: 0.15 });
   const chrome = new T.MeshStandardMaterial({ color: 0xd9dbde, roughness: 0.16, metalness: 1 });
   const black = new T.MeshStandardMaterial({ color: 0x151515, roughness: 0.55, metalness: 0 });
   /* corpo torneado: fundo arredondado, ombro em cúpula, gargalo */
@@ -514,7 +518,6 @@ function lampSpots() {
   }
   return s;
 }
-const LIGHTS = [];
 let sun = null;
 function buildLamps() {
   const body = new T.CylinderGeometry(0.2, 0.2, 0.05, 32), disc = new T.CylinderGeometry(0.175, 0.175, 0.008, 32);
@@ -522,7 +525,7 @@ function buildLamps() {
   spots.forEach(([x, z]) => { bodies.push([x, CH - 0.025, z]); discs.push([x, CH - 0.053, z]); });
   inst(body, M.grey, bodies, G.ceil); inst(disc, M.lamp, discs, G.ceil);
   /* luzes de verdade (as outras já estão no mapa de luz do piso e no HDR) */
-  spots.forEach(([x, z], i) => { if (i % 3) return; const l = new T.PointLight(0xeef1ff, 3.4, 9, 1.8); l.position.set(x, CH - 0.35, z); S.add(l); LIGHTS.push(l); });
+  /* sem luzes pontuais: a luz das luminárias vem do mapa de luz do piso e do reflexo HDR (cada luz a mais deixa todos os shaders mais pesados de compilar no Windows) */
   /* sol entrando pelo portão: a única luz com sombra dinâmica (mapa de sombra feito uma vez) */
   sun = new T.SpotLight(0xfff0d8, 60, 26, 0.62, 0.6, 1.4); const dcx = (DOOR.x0 + DOOR.x1) / 2; sun.position.set(dcx, 2.6, 5.5); sun.target.position.set(dcx - 0.4, 0, -9); S.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.camera.near = 1; sun.shadow.camera.far = 26;
@@ -1257,20 +1260,7 @@ function hint() {
 }
 
 /* ===================== início ===================== */
-/* planta da tela de abertura, feita com as mesmas medidas do 3D */
-function ldPlan() {
-  const sv = $('ld-plan'); if (!sv) return; const NS = 'http://www.w3.org/2000/svg', W = HALLX, D = -HALLZ, k = 20;
-  sv.setAttribute('viewBox', '-6 -6 ' + (W * k + 12) + ' ' + (D * k + 12));
-  const X = (x) => x * k, Z = (z) => (z - HALLZ) * k;
-  const el = (t, a, c) => { const e = document.createElementNS(NS, t); for (const n in a) e.setAttribute(n, a[n]); if (c) e.setAttribute('class', c); sv.appendChild(e); return e; };
-  el('rect', { x: X(7.6), y: Z(-2.3), width: X(W - 7.6), height: Z(0) - Z(-2.3) }, 'mu');
-  el('rect', { x: 0, y: 0, width: X(W), height: Z(0) }, 'w');
-  el('line', { x1: X(DOOR.x0), y1: Z(0), x2: X(DOOR.x1), y2: Z(0) }, 'g');
-  PILLARS.forEach(([x, z]) => el('rect', { x: X(x) - 3, y: Z(z) - 3, width: 6, height: 6 }, 'pi'));
-  ldR = LINES.map((L) => { const b = lineBox(L, 0); return el('rect', { x: X(b[0]), y: Z(b[1]), width: X(b[2]) - X(b[0]), height: Z(b[3]) - Z(b[1]), pathLength: 1 }, 'r ' + L.beam); });
-}
 async function start() {
-  ldPlan();
   prog(0.05, 'Carregando os produtos…');
   await Promise.all([loadData(), document.fonts.load('800 40px "Funnel Display"'), document.fonts.load('700 20px "Geist Mono"'), document.fonts.load('600 20px "Geist"')].map((p) => p.catch(() => {})));
   prog(0.2, 'Gerando texturas…'); await frame();
@@ -1282,7 +1272,6 @@ async function start() {
   palletList = []; buildProducts(); buildPallets(); R.shadowMap.needsUpdate = true;
   if (!LITE) bakeProbe();
   /* as luminárias acesas já ficaram gravadas no HDR e no mapa de luz do piso: tira as luzes de tempo real (shader bem mais leve) */
-  LIGHTS.forEach((l) => S.remove(l)); LIGHTS.length = 0;
   buildLevelButtons();
   const nP = Object.keys(DATA.it).length, nA = Object.keys(DATA.ad).length;
   $('sub').textContent = 'Galpão · LD1 a LD4 · ' + nP + ' produtos com saldo em ' + nA + ' endereços';
@@ -1290,8 +1279,8 @@ async function start() {
   setQuality(quality); applyLayers(); hint();
   prog(0.95, 'Preparando os gráficos…'); await (R.compileAsync ? R.compileAsync(S, cam) : Promise.resolve(R.compile(S, cam))).catch(() => {});
   prog(1); await frame();
-  if (!LITE) await checkPicture();
-  $('load').classList.add('out');
+  await heal();
+  LD.done();
   const h = decodeURIComponent(location.hash.slice(1)).toUpperCase();
   if (h && SLOT[h]) setTimeout(() => { select(h); goTo(h); }, 400);
   else if (h && DATA.it[h]) { const a = Object.keys(DATA.ad).find((x) => DATA.ad[x].some((r) => r[0] === h)); if (a) setTimeout(() => { select(a, h); goTo(a); }, 400); }
@@ -1303,26 +1292,52 @@ async function start() {
   }).catch(() => {});
 }
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
-/* confere a primeira imagem numa miniatura: se saiu toda estourada (branca) ou vazia, troca o reflexo HDR pelo
-   ambiente simples; se ainda assim falhar, reabre no modo seguro. Nunca deixa a tela branca. */
-function pictureBad() {
-  const w = 48, h = 27, rt = new T.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4);
-  const ow = R.getRenderTarget(); R.setRenderTarget(rt); R.render(S, cam); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(ow); rt.dispose();
-  let hi = 0, lo = 0; for (let i = 0; i < px.length; i += 4) { const m = Math.min(px[i], px[i + 1], px[i + 2]), M2 = Math.max(px[i], px[i + 1], px[i + 2]); if (m > 245) hi++; if (M2 < 2) lo++; }
-  const n = w * h; if (window.__mlForceBad > 0) { window.__mlForceBad--; return true; } // só testes
-  return hi > n * 0.6 || lo > n * 0.97;
+/* confere a imagem de verdade (a da tela, depois do tom e do pós) e, se a placa de vídeo entregar tudo branco,
+   tudo preto ou uma cor só, desce de nível até aparecer: ambiente simples → sem sombras e sem pós → material leve → básico. */
+function outputBad() {
+  render();
+  const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  let n = 0, wh = 0, bk = 0, sum = 0, sq = 0;
+  for (let i = 0; i < px.length; i += 4 * 7) { const l = (px[i] + px[i + 1] + px[i + 2]) / 3; n++; sum += l; sq += l * l; if (l > 244) wh++; if (l < 3) bk++; }
+  const sd = Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2));
+  if (window.__mlForceBad > 0) { window.__mlForceBad--; return true; } // só testes
+  return wh > n * 0.6 || bk > n * 0.9 || sd < 3;
 }
-async function checkPicture() {
+let healLv = 0;
+function simpleMats(kind) {
+  const cache = new Map();
+  const conv = (m) => {
+    if (!m || !m.isMaterial || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) return m;
+    if (cache.has(m)) return cache.get(m);
+    const C = kind === 'basic' ? T.MeshBasicMaterial : T.MeshLambertMaterial;
+    const n = new C({ color: m.color, map: m.map, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, vertexColors: m.vertexColors, depthWrite: m.depthWrite, lightMap: m.lightMap, lightMapIntensity: m.lightMapIntensity || 1, aoMap: m.aoMap, aoMapIntensity: m.aoMapIntensity == null ? 1 : m.aoMapIntensity });
+    if (kind !== 'basic' && m.emissive) { n.emissive = m.emissive; n.emissiveMap = m.emissiveMap; n.emissiveIntensity = Math.min(1.5, m.emissiveIntensity || 1); }
+    if (kind === 'basic' && m.emissive && (m.emissiveIntensity || 0) > 1) n.color = new T.Color(0xfff6e8);
+    cache.set(m, n); return n;
+  };
+  S.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); });
+  for (const k in M) M[k] = conv(M[k]);
+}
+async function heal() {
+  const steps = [
+    () => { makeEnv(); },
+    () => { quality = 'b'; R.shadowMap.enabled = false; resize(); },
+    () => { S.environment = null; simpleMats('lambert'); S.add(new T.AmbientLight(0xffffff, 1.1), new T.HemisphereLight(0xf2f4f7, 0x55504a, 0.9)); },
+    () => { simpleMats('basic'); R.toneMapping = T.NoToneMapping; },
+  ];
   try {
     updateCam();
-    if (!pictureBad()) return;
-    console.warn('MACLED 3D: imagem estourada, trocando o reflexo HDR pelo ambiente simples');
-    makeEnv(); Object.values(M).forEach((m) => { if (m && m.isMaterial) m.needsUpdate = true; }); quality = 'b'; resize(); await frame();
-    if (!pictureBad()) return;
-    sessionStorage.setItem('ml3d-safe', '1'); location.reload(); await new Promise(() => {});
+    while (outputBad()) {
+      if (healLv >= steps.length) { fatal('A placa de vídeo deste computador não está desenhando o 3D.', 'Abra chrome://gpu e mande um print para o suporte · ' + GPU); await new Promise(() => {}); }
+      console.warn('MACLED 3D: imagem errada, descendo para o nível ' + (healLv + 1));
+      steps[healLv++]();
+      S.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); });
+      await frame(); updateCam();
+    }
   } catch (e) { console.warn(e); }
 }
-start().catch((e) => { console.error(e); $('ld-s').textContent = 'Não consegui montar o 3D neste aparelho.'; });
+start().catch((e) => { console.error(e); fatal('Não consegui montar o 3D neste computador.', (e && e.message) + ' · ' + GPU); });
 
 /* para testes automáticos */
 window.__ml3d = { freeze: (v) => { frozen = v; }, step: (dt) => { advance(dt); updateCam(); render(); drawMM(); }, P, O, setMode, goTo, select, startTour, wake, get SLOT() { return SLOT; }, get DATA() { return DATA; }, setQuality, applyLayers, lay };
