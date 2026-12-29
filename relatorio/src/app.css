@@ -1689,3 +1689,6 @@ html.iv-lk,html.iv-lk body{overscroll-behavior:none}
 .iv-brq .iv-pr-ok{margin:0;white-space:nowrap}
 .fi-ct{width:100%;min-height:48px;margin-top:4px}
 @media (prefers-reduced-motion:no-preference){.iv-brl li{animation:ivOut .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*18ms)}}
+/* Aparelho fraco (caio 29/12): sem desfoque atrás de barras (caro no scroll) e container parado enquanto rola */
+html.lo *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lo.scr .cx *{animation-play-state:paused!important}
