@@ -1771,3 +1771,8 @@ html.lo.scr .cx *{animation-play-state:paused!important}
   #sx-print td.w{width:70px}
   #sx-print tr{break-inside:avoid}
 }
+
+/* caio 30/12: Marcar como vazio, longe do Salvar e discreto */
+.iv-vzw{margin:20px 0 4px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08)}
+.iv-vzb{display:block;width:100%;min-height:44px;font:inherit;font-size:15px;font-weight:600;padding:.55em 1em;border:1px solid #94a3b8;border-radius:.5em;background:transparent;color:#334155;cursor:pointer}
+.iv-vzb.iv-arm{border-color:#2563eb;background:#2563eb;color:#fff}
