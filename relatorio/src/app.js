@@ -4161,10 +4161,13 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         +'<div class="seg seg2 iv-md" role="group" aria-label="'+esc(tl('Como contar'))+'"><button type="button" data-ivmd="p" aria-pressed="'+(st.m==='p')+'">'+esc(tl('Pesar'))+'</button><button type="button" data-ivmd="q" aria-pressed="'+(st.m==='q')+'">'+esc(tl('Só quantidade'))+'</button></div>'
         +taras+'<div class="iv-in">'+puF+main+'</div>'
         +'<div class="iv-res" aria-live="polite">'+res+'</div>'+hs+who
+        +(vzOk()?'<div class="iv-vzw"><button type="button" class="iv-vzb'+(st.vzArm?' iv-arm':'')+'" data-ivvz>'+esc(tl(st.vzArm?'Toque de novo para confirmar':'Marcar como vazio'))+'</button></div>':'')
         +'<div class="cf-a"><button class="btn-ghost" type="button" data-x>'+esc(tl('Cancelar'))+'</button><button class="btn'+(st.arm?' iv-arm':'')+'" type="button" id="iv-ok"'+((o.qt==null&&!c)||o.err?' disabled':'')+'>'+esc(okTxt(o,hh))+'</button></div></div>';
       var nb=w.querySelector('.cf-box');if(nb&&sy)nb.scrollTop=sy;
     }
     /* Enquanto digita: troca só o resultado e o botão (não perde o foco nem fecha o teclado) */
+    function vzKey(){return pk0||st.end}
+    function vzOk(){var k=vzKey();return !!k&&k!=='AV'}
     function inputOnly(){var o=calc(),r=w.querySelector('.iv-res'),b=$('iv-ok'),em=w.querySelector('.iv-pu em');if(r)r.innerHTML=resHtml(o);
       if(b){b.disabled=(o.qt==null&&!c)||!!o.err;b.textContent=okTxt(o,hist());b.classList.toggle('iv-arm',st.arm)}
       if(em&&st.pm){em.textContent=tl('digitado');em.dataset.x='ed'}}
@@ -4206,6 +4209,10 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
         w.querySelectorAll('[data-ivt]').forEach(function(x){x.setAttribute('aria-checked',x.dataset.ivt===st.ta)});inputOnly();return}
       if(b.dataset.ive){st.end=b.dataset.ive;st.arm=false;faIni();paint();return}
       if(b.hasAttribute('data-ivds')){st.ds=!st.ds;ivDsT(b,st.ds);return}
+      /* caio 30/12: marcar o galao como vazio; precisa de 2 toques (nao marca por esbarrao) */
+      if(b.hasAttribute('data-ivvz')){if(!st.vzArm){st.vzArm=true;b.classList.add('iv-arm');b.textContent=tl('Toque de novo para confirmar');clearTimeout(st.vt);st.vt=setTimeout(function(){if(ivW===w&&st.vzArm){st.vzArm=false;var x=w.querySelector('[data-ivvz]');if(x){x.classList.remove('iv-arm');x.textContent=tl('Marcar como vazio')}}},4000);return}
+        var pz=vzKey(),ci=c?i:null,rz={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),t:Date.now(),cod:c||'#VAZIO',end:pz,pk:pz,lb:pz.indexOf('AD|')===0?pz.slice(3):lbOf(pz),r:r||null,m:'q',ta:st.ta,tk:0,br:null,pu:null,pm:false,qt:0,sd:ci?ci.sd:null,un:ci?ci.un:'UN',vz:1};if(st.fa)rz.fa=st.fa;
+        ivAdd(rz);ivClose();invRender();toast(tl('Marcado como vazio.'));return}
       if(b.dataset.ivfa){st.fa=b.dataset.ivfa;st.arm=false;paint();return}
       if(b.dataset.ivc){ivOpen(b.dataset.ivc,endK,r,cs);return}
       if(b.id==='iv-ok'){var o=calc();if((o.qt==null&&!c)||o.err)return;
