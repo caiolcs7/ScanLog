@@ -3773,9 +3773,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
     ['todo','feito'].forEach(function(k){$('iv-n-'+k).textContent=c[k]});
     [].forEach.call(vinv.querySelectorAll('[data-ivf]'),function(b){b.setAttribute('aria-pressed',String(b.dataset.ivf===ivF0))});
     var fn=$('iv-fnote');fn.hidden=ivF0==='all';if(ivF0!=='all')fn.innerHTML=esc(tl('Mostrando só: {0}.',tl(IVN[ivF0]).toLowerCase()))+' <button type="button" data-ivf="all">'+esc(tl('Mostrar todos'))+'</button>';
-    var tot=0;ruas[d.r].forEach(function(id){var x=ivD(id);ivKs(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
-    $('iv-out-d').textContent=tl('Rua {0} inteira (todos os andares): {1} posições contadas.',d.r,tot);
-    $('iv-xr').textContent=d.ld?tl('Baixar planilha da {0}',d.r):tl('Baixar planilha da R{0}',d.r);
+    var tot=0;ruas[d.r].forEach(function(id){if(!d.ld&&id!==ivSel)return;var x=ivD(id);ivKs(x).forEach(function(k){nums(x,k).forEach(function(n){var p=ivPos(x,k,n,H);if(p.s!=='vz'&&p.s!=='todo')tot++})})});
+    $('iv-out-d').textContent=d.ld?tl('Rua {0} inteira (todos os andares): {1} posições contadas.',d.r,tot):tl('Só R{0} {1}: {2} posições contadas.',d.r,d.a,tot);
+    $('iv-xr').textContent=d.ld?tl('Baixar planilha da {0}',d.r):tl('Baixar planilha da R{0}',d.r)+' '+d.a;
     ivPlRender(d,H);
   }
   /* ===== Paletes R09–R15 A2, prateleira P03 pra cima (caio 29/12) =====
@@ -4513,14 +4513,15 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       if(df!=null){o.df=df;o.pc=i.sd?df/i.sd:null}}
     return o}
   function ivExpRua(){
-    var d=ivD(ivSel);if(!d)return;var R=ivLinhasRua(d.r),r=d.r,linhas=R.linhas,cont=R.cont,dv=R.dv;
+    var d=ivD(ivSel);if(!d)return;var R=ivLinhasRua(d.r,d.ld?null:ivSel),r=d.r,linhas=R.linhas,cont=R.cont,dv=R.dv,an=d.ld?'':' '+d.a;
     var dt=new Date(),hoje=p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'/'+dt.getFullYear();
-    ivXlsx('Inventario R'+r+' '+hoje.replace(/\//g,'-'),tl('Inventário · Rua {0}',r),tl('{0} linhas · {1} contadas · {2} com diferença · gerado em {3}',linhas.length,cont,dv,hoje),linhas).catch(function(e){toast((e&&e.user)||'Não consegui gerar a planilha.')});
+    ivXlsx('Inventario R'+r+an+' '+hoje.replace(/\//g,'-'),tl('Inventário · Rua {0}',r)+an,tl('{0} linhas · {1} contadas · {2} com diferença · gerado em {3}',linhas.length,cont,dv,hoje),linhas).catch(function(e){toast((e&&e.user)||'Não consegui gerar a planilha.')});
   }
-  function ivLinhasRua(r){
-    var H=ivHist(),linhas=[],cont=0,dv=0,cache={};
+  /* caio 30/12: só = id do andar (ex. R02A2): a planilha traz só aquele andar; A1 e A2 são materiais diferentes */
+  function ivLinhasRua(r,so){
+    var H=ivHist(),linhas=[],cont=0,dv=0,cache={},pa=so?'R'+r+ivD(so).a:'R'+r;
     function code(c){return cache[c]||(cache[c]=ivCode(c,H))}
-    ivIds().filter(function(id){return ivD(id).r===r}).forEach(function(id){var x=ivD(id);
+    ivIds().filter(function(id){return ivD(id).r===r&&(!so||id===so)}).forEach(function(id){var x=ivD(id);
       if(x.z){nums(x,'G').forEach(function(n){var z=ivZr(H,x.e+'|G'+n),e='R'+x.r+' '+x.a+' G'+p2(n);
         if(!z){linhas.push({e:e,fa:gEnd(x.r,x.a,n),c:'',d:'',k:'todo',sl:IVSL.todo});return}cont++;
         var i=z.sc||z.vz?null:ivInfo(z.cod),o={e:e,fa:z.fa||gEnd(x.r,x.a,n),c:z.sc||z.vz?'':z.cod,d:z.vz?tl('Vazio'):z.sc?tl('A identificar: {0}',z.dt):core(i.d||''),un:z.un,qt:z.qt,sd:i?i.sd:null,t:z.t,k:'ct',sl:IVSL.ct,ds:!!z.ds};
@@ -4528,9 +4529,9 @@ return {tira:tira,keyframes:keyframes,ladoPara:ladoPara,QUADROS:QUADROS};})();
       ivCodes(x,k,n).forEach(function(c){var h=H[c+'@'+x.e+'|'+k+n],l=h&&h[h.length-1],cd=l?code(c):null;if(l){cont++;if(cd.s==='dv'||cd.s==='cf')dv++}
         var o=ivLinha(c,'R'+x.r+' '+x.a+' '+k+p2(n),l,h&&h.length,H,cd);o.fa=l&&l.fa?l.fa:k==='G'&&x.a==='A2'&&/^(09|1[0-6])$/.test(String(x.r))?gEnd(x.r,x.a,n):addrs(c,x).join(', ');linhas.push(o)})})})});
     /* Prateleiras desta rua contadas (endereço do Painel) */
-    Object.keys(H).forEach(function(key){var p=key.split('@'),e=p[1]||'';if(e.indexOf('AD|R'+r)!==0)return;var h=H[key],l=h[h.length-1];cont++;linhas.push(ivLinha(p[0],e.slice(3),l,h.length,H,code(p[0])))});
+    Object.keys(H).forEach(function(key){var p=key.split('@'),e=p[1]||'';if(e.indexOf('AD|'+pa)!==0)return;var h=H[key],l=h[h.length-1];cont++;linhas.push(ivLinha(p[0],e.slice(3),l,h.length,H,code(p[0])))});
     /* Avulsos lidos nesta rua (endereço digitado começa com R{rua}) */
-    var la={},na={};ivAtivos().forEach(function(x){if(x.end==='AV'&&x.ea&&x.ea.indexOf('R'+r)===0){var g=ivAvG(x);la[g]=x;na[g]=(na[g]||0)+1}});
+    var la={},na={};ivAtivos().forEach(function(x){if(x.end==='AV'&&x.ea&&(x.ea.indexOf(pa)===0||(so&&x.ea==='R'+r))){var g=ivAvG(x);la[g]=x;na[g]=(na[g]||0)+1}});
     Object.keys(la).sort().forEach(function(g){var x=la[g];cont++;linhas.push(ivLinha(x.cod,tl('Avulso'),x,na[g],H,null))});
     return {linhas:linhas,cont:cont,dv:dv};
   }
